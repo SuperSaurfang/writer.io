@@ -1,0 +1,64 @@
+.project-overview {
+  padding: 1rem;
+}
+
+.project-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.project-header h2,
+.sidebar-section h3 {
+  margin: 0;
+}
+
+.project-header h2 {
+  overflow-wrap: anywhere;
+}
+
+.sidebar-section {
+  margin-bottom: 1.5rem;
+}
+
+.book-tree-action-menu {
+  margin-left: auto;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.book-tree {
+  background: transparent;
+}
+
+.book-tree-node {
+  gap: 0.25rem;
+}
+
+.book-title {
+  overflow-wrap: anywhere;
+}
+
+.book-tree-children {
+  padding-inline-start: 3rem;
+}
+
+.book-description {
+  overflow-wrap: anywhere;
+}
+
+.sidebar-message {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.book-tree-children h4,
+.book-tree-children .sidebar-message,
+.book-description {
+  margin-bottom: 0;
+}

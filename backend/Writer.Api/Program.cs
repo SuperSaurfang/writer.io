@@ -39,6 +39,7 @@ var cookiePrefix = builder.Environment.IsDevelopment() ? "Writer" : "__Host-Writ
 builder.Services.AddDbContext<WriterDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddScoped<IUserAccountService, UserAccountService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddScoped<IBookService, BookService>();
 builder.Services.AddValidation();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
@@ -127,5 +128,6 @@ if (app.Environment.IsDevelopment())
 app.MapHealthEndpoints();
 app.MapAuthEndpoints(frontendUri);
 app.MapProjectEndpoints();
+app.MapBookEndpoints();
 
 app.Run();

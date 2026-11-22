@@ -52,6 +52,25 @@ describe('ProjectsServiceImpl', () => {
     expect(response).toEqual(projects);
   });
 
+  it('loads a project by ID', () => {
+    const service = TestBed.inject(ProjectsService);
+    const http = TestBed.inject(HttpTestingController);
+
+    service.getById('project-id').subscribe();
+
+    const request = http.expectOne(`${projectsUrl}/project-id`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.withCredentials).toBe(true);
+    request.flush({
+      id: 'project-id',
+      name: 'My project',
+      description: null,
+      genre: null,
+      createdAt: '2026-01-01T10:00:00Z',
+      lastEditedAt: '2026-01-01T10:00:00Z',
+    });
+  });
+
   it('creates a project with the session cookie', () => {
     const service = TestBed.inject(ProjectsService);
     const http = TestBed.inject(HttpTestingController);

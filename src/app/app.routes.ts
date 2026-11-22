@@ -14,6 +14,11 @@ export const routes: Routes = [
         pathMatch: 'full',
       },
       {
+        path: 'write/:projectId',
+        loadComponent: () =>
+          import('@app/features/story-editor').then((module) => module.StoryEditor),
+      },
+      {
         path: 'write',
         loadComponent: () =>
           import('@app/features/story-editor').then((module) => module.StoryEditor),

@@ -1,1 +1,107 @@
-<p>left-side-bar works!</p>
+<aside class="project-overview" aria-label="Projektübersicht">
+  @if (isLoading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Projektübersicht wird geladen" />
+  } @else if (error(); as errorMessage) {
+    <p class="sidebar-message" role="alert">{{ errorMessage }}</p>
+    <button matButton="outlined" type="button" (click)="retry()">Erneut versuchen</button>
+  } @else if (project(); as currentProject) {
+    <header class="project-header">
+      <mat-icon aria-hidden="true">auto_stories</mat-icon>
+      <h2>{{ currentProject.name }}</h2>
+    </header>
+
+    <section class="sidebar-section" aria-labelledby="characters-heading">
+      <h3 id="characters-heading">Charaktere</h3>
+      <p class="sidebar-message">Noch keine Charaktere angelegt.</p>
+    </section>
+
+    <section class="sidebar-section" aria-labelledby="books-heading">
+      <header class="section-header">
+        <h3 id="books-heading">Bücher</h3>
+        <button
+          matIconButton
+          type="button"
+          aria-label="Bücheraktionen"
+          [matMenuTriggerFor]="booksMenu"
+        >
+          <mat-icon aria-hidden="true">more_vert</mat-icon>
+        </button>
+      </header>
+
+      <mat-menu #booksMenu="matMenu">
+        <button mat-menu-item type="button" (click)="openCreateBookDialog()">
+          <mat-icon aria-hidden="true">add</mat-icon>
+          <span>Buch anlegen</span>
+        </button>
+      </mat-menu>
+
+      <mat-menu #bookActionsMenu="matMenu">
+        <button mat-menu-item type="button">
+          <mat-icon aria-hidden="true">edit</mat-icon>
+          <span>Buch bearbeiten</span>
+        </button>
+        <button mat-menu-item type="button">
+          <mat-icon aria-hidden="true">add</mat-icon>
+          <span>Kapitel anlegen</span>
+        </button>
+        <button mat-menu-item type="button">
+          <mat-icon aria-hidden="true">delete</mat-icon>
+          <span>Buch löschen</span>
+        </button>
+      </mat-menu>
+
+      @if (books().length === 0) {
+        <p class="sidebar-message">Noch keine Bücher angelegt.</p>
+      } @else {
+        <mat-tree
+          #bookTree
+          class="book-tree"
+          aria-label="Bücher und Kapitel"
+          [dataSource]="bookTreeData()"
+          [childrenAccessor]="getBookTreeChildren"
+          [trackBy]="trackBookTreeNode"
+        >
+          <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding>
+            <button matIconButton disabled></button>
+            {{ node.title }}
+            <button
+              class="book-tree-action-menu"
+              matIconButton
+              type="button"
+              aria-label="Buchaktionen"
+              [matMenuTriggerFor]="bookActionsMenu"
+              >
+                <mat-icon aria-hidden="true">more_vert</mat-icon>
+              </button>
+          </mat-tree-node>
+
+          <mat-tree-node
+            *matTreeNodeDef="let node; when: hasChild"
+            matTreeNodePadding
+            matTreeNodeToggle
+            [cdkTreeNodeTypeaheadLabel]="node.name"
+            class="book-tree-node"
+          >
+            <button
+              matIconButton
+              matTreeNodeToggle
+              type="button"
+              [attr.aria-label]="
+                bookTree.isExpanded(node)
+                  ? 'Kapitel von ' + node.title + ' ausblenden'
+                  : 'Kapitel von ' + node.title + ' anzeigen'
+              "
+            >
+              <mat-icon aria-hidden="true">
+                {{ bookTree.isExpanded(node) ? 'expand_more' : 'chevron_right' }}
+              </mat-icon>
+            </button>
+            <span class="book-title">{{ node.title }}</span>
+          </mat-tree-node>
+        </mat-tree>
+      }
+    </section>
+  } @else {
+    <p class="sidebar-message">Öffne ein Projekt, um dessen Übersicht anzuzeigen.</p>
+  }
+</aside>

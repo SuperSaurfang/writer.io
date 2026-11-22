@@ -22,6 +22,10 @@ export class ProjectsServiceImpl extends ProjectsService {
     return this.http.get<readonly Project[]>(this.projectsUrl, { withCredentials: true });
   }
 
+  override getById(projectId: string): Observable<Project> {
+    return this.http.get<Project>(`${this.projectsUrl}/${projectId}`, { withCredentials: true });
+  }
+
   override create(request: CreateProjectRequest): Observable<Project> {
     return this.http
       .get<AntiforgeryTokenResponse>(`${this.authUrl}/antiforgery`, { withCredentials: true })

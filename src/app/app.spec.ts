@@ -8,6 +8,7 @@ import {
   AuthService,
   SideBarToggleService,
   provideAuthService,
+  provideBooksService,
   provideProjectsService,
   provideSideBarToggleService,
 } from '@app/core/services';
@@ -29,6 +30,7 @@ describe('App', () => {
         provideRouter(routes),
         { provide: APP_ENVIRONMENT, useValue: testEnvironment },
         provideAuthService(),
+        provideBooksService(),
         provideProjectsService(),
         provideSideBarToggleService(),
       ],
@@ -110,9 +112,10 @@ describe('App', () => {
     );
   });
 
-  it('should hide both sidebars on the project list and restore the left sidebar in the editor', async () => {
+  it('should show the project overview in the sidebar and restore it from the project editor', async () => {
     const fixture = createAuthenticatedFixture();
     const router = TestBed.inject(Router);
+    const http = TestBed.inject(HttpTestingController);
     const sideBarToggleService = TestBed.inject(SideBarToggleService);
     sideBarToggleService.setSideBarOpen('left', true);
     sideBarToggleService.setSideBarOpen('right', true);
@@ -123,10 +126,23 @@ describe('App', () => {
 
     expect(sideBarToggleService.isSideBarOpen()).toEqual({ left: false, right: false });
 
-    await router.navigateByUrl('/app/write');
+    await router.navigateByUrl('/app/write/project-id');
+    fixture.detectChanges();
+    http.expectOne('/api/projects/project-id').flush({
+      id: 'project-id',
+      name: 'The Clockwork Garden',
+      description: null,
+      genre: 'Fantasy',
+      createdAt: '2026-01-01T10:00:00Z',
+      lastEditedAt: '2026-01-01T10:00:00Z',
+    });
+    http.expectOne('/api/projects/project-id/books').flush([]);
     fixture.detectChanges();
 
     expect(sideBarToggleService.isSideBarOpen()).toEqual({ left: true, right: false });
+    expect(fixture.nativeElement.querySelector('.project-header h2')?.textContent?.trim()).toBe(
+      'The Clockwork Garden',
+    );
   });
 
   it('should show initials when the user has no profile picture', () => {

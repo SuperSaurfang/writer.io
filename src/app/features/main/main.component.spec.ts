@@ -1,16 +1,33 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { provideSideBarToggleService } from '@app/core/services';
+import {
+  provideBooksService,
+  provideProjectsService,
+  provideSideBarToggleService,
+} from '@app/core/services';
+import { APP_ENVIRONMENT } from '@environments';
+import type { AppEnvironment } from '@environments';
 import { MainComponent } from './main.component';
 
 describe('MainComponent', () => {
+  const testEnvironment: AppEnvironment = { apiBaseUrl: '' };
   let component: MainComponent;
   let fixture: ComponentFixture<MainComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MainComponent],
-      providers: [provideRouter([]), provideSideBarToggleService()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: APP_ENVIRONMENT, useValue: testEnvironment },
+        provideBooksService(),
+        provideProjectsService(),
+        provideSideBarToggleService(),
+      ],
     }).compileComponents();
   });
 

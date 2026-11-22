@@ -139,7 +139,7 @@ describe('Projects', () => {
     const openButton = fixture.nativeElement.querySelector(
       '.open-project-button',
     ) as HTMLAnchorElement | null;
-    expect(openButton?.getAttribute('href')).toBe('/app/write');
+    expect(openButton?.getAttribute('href')).toBe('/app/write/project-id');
     expect(openButton?.getAttribute('aria-label')).toBe(
       'Projekt The Clockwork Garden öffnen',
     );

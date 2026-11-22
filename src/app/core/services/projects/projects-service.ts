@@ -18,6 +18,8 @@ export interface CreateProjectRequest {
 export abstract class ProjectsService {
   abstract getAll(): Observable<readonly Project[]>;
 
+  abstract getById(projectId: string): Observable<Project>;
+
   abstract create(request: CreateProjectRequest): Observable<Project>;
 
   abstract deleteProject(projectId: string): Observable<void>;

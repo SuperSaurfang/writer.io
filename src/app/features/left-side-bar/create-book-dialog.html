@@ -1,0 +1,42 @@
+<h2 mat-dialog-title>Buch für {{ data.projectName }} anlegen</h2>
+
+<form id="create-book-form" [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content>
+    <mat-form-field appearance="outline">
+      <mat-label>Titel</mat-label>
+      <input matInput formControlName="title" maxlength="200" required />
+      @if (form.controls.title.hasError('required') || form.controls.title.hasError('pattern')) {
+        <mat-error>Bitte gib einen Buchtitel ein.</mat-error>
+      } @else if (form.controls.title.hasError('maxlength')) {
+        <mat-error>Der Titel darf höchstens 200 Zeichen lang sein.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Beschreibung</mat-label>
+      <textarea matInput formControlName="description" rows="4" maxlength="4000"></textarea>
+      <mat-hint>Optional</mat-hint>
+      @if (form.controls.description.hasError('maxlength')) {
+        <mat-error>Die Beschreibung darf höchstens 4000 Zeichen lang sein.</mat-error>
+      }
+    </mat-form-field>
+
+    @if (error(); as errorMessage) {
+      <p class="form-error" role="alert">{{ errorMessage }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton="text" type="button" [disabled]="isSaving()" (click)="cancel()">
+      Abbrechen
+    </button>
+    <button
+      matButton="filled"
+      type="submit"
+      form="create-book-form"
+      [disabled]="form.invalid || isSaving()"
+    >
+      {{ isSaving() ? 'Wird erstellt …' : 'Buch erstellen' }}
+    </button>
+  </mat-dialog-actions>
+</form>

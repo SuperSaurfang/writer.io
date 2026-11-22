@@ -22,6 +22,37 @@ namespace Writer.Api.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Writer.Api.Models.Book", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset>("LastEditedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId", "CreatedAt");
+
+                    b.ToTable("Books");
+                });
+
             modelBuilder.Entity("Writer.Api.Models.ExternalLogin", b =>
                 {
                     b.Property<Guid>("Id")
@@ -115,6 +146,17 @@ namespace Writer.Api.Data.Migrations
                     b.ToTable("UserAccounts");
                 });
 
+            modelBuilder.Entity("Writer.Api.Models.Book", b =>
+                {
+                    b.HasOne("Writer.Api.Models.Project", "Project")
+                        .WithMany("Books")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
             modelBuilder.Entity("Writer.Api.Models.ExternalLogin", b =>
                 {
                     b.HasOne("Writer.Api.Models.UserAccount", "UserAccount")
@@ -135,6 +177,11 @@ namespace Writer.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("UserAccount");
+                });
+
+            modelBuilder.Entity("Writer.Api.Models.Project", b =>
+                {
+                    b.Navigation("Books");
                 });
 
             modelBuilder.Entity("Writer.Api.Models.UserAccount", b =>

@@ -1,0 +1,23 @@
+@baseUrl = http://localhost:5170
+@projectId = 00000000-0000-0000-0000-000000000001
+@bookId = 00000000-0000-0000-0000-000000000002
+
+### List books in the current user's project
+GET {{baseUrl}}/api/projects/{{projectId}}/books
+
+### Get a book owned by the current user
+GET {{baseUrl}}/api/projects/{{projectId}}/books/{{bookId}}
+
+### Get an antiforgery token before creating a book
+# @name bookAntiforgery
+GET {{baseUrl}}/api/auth/antiforgery
+
+### Create a book
+POST {{baseUrl}}/api/projects/{{projectId}}/books
+Content-Type: application/json
+X-CSRF-TOKEN: {{bookAntiforgery.response.body.requestToken}}
+
+{
+  "title": "The Clockwork Garden",
+  "description": "The first volume of the story."
+}

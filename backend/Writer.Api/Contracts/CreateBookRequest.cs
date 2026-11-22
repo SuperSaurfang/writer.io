@@ -1,0 +1,15 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace Writer.Api.Contracts;
+
+/// <summary>Payload for creating a book in a project.</summary>
+public sealed record CreateBookRequest
+{
+    /// <summary>The required title of the book.</summary>
+    [Required, StringLength(200)]
+    public required string Title { get; init; }
+
+    /// <summary>An optional description of the book.</summary>
+    [StringLength(4000)]
+    public string? Description { get; init; }
+}
