@@ -1,17 +1,6 @@
 <mat-toolbar class="app-toolbar">
-  <span>{{title()}}</span>
+  <span>{{ title() }}</span>
 </mat-toolbar>
 
-<mat-sidenav-container class="main-container" autosize>
-  <mat-sidenav mode="side" opened>
-    <app-actions-bar></app-actions-bar>
-  </mat-sidenav>
-
-  <mat-sidenav-content class="sidenav-content">
-    <app-main></app-main>
-  </mat-sidenav-content>
-</mat-sidenav-container>
-
-
-
+<router-outlet></router-outlet>
 

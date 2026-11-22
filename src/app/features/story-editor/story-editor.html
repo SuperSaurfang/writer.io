@@ -1,0 +1,30 @@
+<section class="editor-page" aria-label="Geschichte schreiben">
+  @if (editorError(); as error) {
+    <p class="editor-error" role="alert">{{ error }}</p>
+  } @else if (!editorReady()) {
+    <p class="editor-status" role="status">Editor wird geladen...</p>
+  }
+
+  <div class="editor-content">
+    <button
+      type="button"
+      class="mode-toggle"
+      [disabled]="!editorReady()"
+      [attr.aria-pressed]="isRawMarkdown()"
+      (click)="toggleEditorMode()"
+    >
+      <mat-icon aria-hidden="true">{{ isRawMarkdown() ? 'edit_note' : 'code' }}</mat-icon>
+    </button>
+
+    <div class="editor-surface">
+      <div #editorMount class="milkdown-mount" [hidden]="isRawMarkdown()"></div>
+      <textarea
+        [hidden]="!isRawMarkdown()"
+        [value]="markdown()"
+        (input)="updateMarkdown($event)"
+        aria-label="Markdown-Quelltext der Geschichte"
+        spellcheck="false"
+      ></textarea>
+    </div>
+  </div>
+</section>

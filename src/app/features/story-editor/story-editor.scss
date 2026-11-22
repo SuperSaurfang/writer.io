@@ -1,0 +1,108 @@
+:host {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.editor-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+}
+
+.editor-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.mode-toggle {
+  display: inline-flex;
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 10;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+  box-shadow: var(--mat-sys-level2);
+  font: var(--mat-sys-label-large);
+  cursor: pointer;
+  transition:
+    box-shadow 120ms ease,
+    transform 120ms ease;
+}
+
+.mode-toggle mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  line-height: 20px;
+}
+
+.mode-toggle:hover:not(:disabled) {
+  box-shadow: var(--mat-sys-level3);
+  transform: translateY(-1px);
+}
+
+.mode-toggle:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}
+
+.mode-toggle:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.editor-status,
+.editor-error {
+  margin: 0;
+}
+
+.editor-error {
+  color: var(--mat-sys-error);
+}
+
+.editor-surface {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+
+.milkdown-mount {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.milkdown-mount[hidden],
+.editor-surface textarea[hidden] {
+  display: none;
+}
+
+.editor-surface textarea {
+  display: block;
+  flex: 1;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  padding: 60px 120px;
+  border: 0;
+  background: rgb(255, 253, 251);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-large);
+  resize: none;
+}

@@ -23,13 +23,22 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
+            "define": {
+              "__VUE_OPTIONS_API__": "true",
+              "__VUE_PROD_DEVTOOLS__": "false",
+              "__VUE_PROD_HYDRATION_MISMATCH_DETAILS__": "false"
+            },
             "assets": [
               {
                 "glob": "**/*",
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss"]
+            "styles": [
+              "src/styles.scss",
+              "node_modules/@milkdown/crepe/lib/theme/common/style.css",
+              "node_modules/@milkdown/crepe/lib/theme/crepe/style.css"
+            ]
           },
           "configurations": {
             "production": {

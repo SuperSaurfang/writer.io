@@ -37,3 +37,14 @@ body {
   height: 100%;
 }
 
+.editor-page .milkdown-mount > .milkdown {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.editor-page .milkdown-mount > .milkdown > .ProseMirror {
+  flex: 1;
+  min-height: 100%;
+}
+
