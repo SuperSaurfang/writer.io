@@ -1,0 +1,11 @@
+@use '@angular/material' as mat;
+
+:host {
+    @include mat.sidenav-overrides((
+        container-background-color: var(--mat-sys-surface),
+    ));
+
+  .drawer-container {
+    height: 100%;
+  }
+}
