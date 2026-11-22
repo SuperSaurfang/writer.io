@@ -38,6 +38,16 @@ describe('App', () => {
     return fixture;
   }
 
+  function createAnonymousFixture() {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne(`${authUrl}/me`)
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+    fixture.detectChanges();
+    return fixture;
+  }
+
   it('should create the app', () => {
     const fixture = createAuthenticatedFixture();
     const app = fixture.componentInstance;
@@ -86,7 +96,21 @@ describe('App', () => {
     logoutRequest.flush(null);
 
     fixture.detectChanges();
+    await fixture.whenStable();
     expect(TestBed.inject(AuthService).status()).toBe('anonymous');
+  });
+
+  it('should show the login page for anonymous users and protect app routes', async () => {
+    const fixture = createAnonymousFixture();
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/app/write');
+    fixture.detectChanges();
+
+    expect(router.url).toBe('/');
+    expect(fixture.nativeElement.querySelector('app-login')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('mat-card')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.google-login-button')).toBeTruthy();
   });
 
   it('should render the write view inside the main section', async () => {
@@ -96,7 +120,7 @@ describe('App', () => {
     await router.navigateByUrl('/');
     fixture.detectChanges();
 
-    expect(router.url).toBe('/write');
+    expect(router.url).toBe('/app/write');
     expect(fixture.nativeElement.querySelector('app-main-section app-story-editor')).toBeTruthy();
   });
 });

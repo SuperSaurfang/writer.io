@@ -1,10 +1,12 @@
 import { Routes } from '@angular/router';
-import { MainComponent } from '@app/features/main';
+import { authGuard, guestGuard } from '@app/core/guards';
 
 export const routes: Routes = [
   {
-    path: '',
-    component: MainComponent,
+    path: 'app',
+    canActivate: [authGuard],
+    canActivateChild: [authGuard],
+    loadComponent: () => import('@app/features/main').then((module) => module.MainComponent),
     children: [
       {
         path: '',
@@ -13,9 +15,15 @@ export const routes: Routes = [
       },
       {
         path: 'write',
-        loadComponent: () => import('@app/features/story-editor').then((module) => module.StoryEditor),
+        loadComponent: () =>
+          import('@app/features/story-editor').then((module) => module.StoryEditor),
       },
     ],
   },
-  { path: '**', redirectTo: 'write' },
+  {
+    path: '',
+    canActivate: [guestGuard],
+    loadComponent: () => import('@app/features/login').then((module) => module.Login),
+  },
+  { path: '**', redirectTo: '' },
 ];
