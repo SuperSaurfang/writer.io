@@ -71,7 +71,7 @@ internal sealed class WriterDbContext(DbContextOptions<WriterDbContext> options)
             entity.HasKey(chapter => chapter.Id);
             entity.Property(chapter => chapter.Title).HasMaxLength(200).IsRequired();
             entity.Property(chapter => chapter.MarkdownContent).IsRequired();
-            entity.HasIndex(chapter => new { chapter.BookId, chapter.CreatedAt });
+            entity.HasIndex(chapter => new { chapter.BookId, chapter.SortOrder });
             entity.HasOne(chapter => chapter.Book)
                 .WithMany(book => book.Chapters)
                 .HasForeignKey(chapter => chapter.BookId)

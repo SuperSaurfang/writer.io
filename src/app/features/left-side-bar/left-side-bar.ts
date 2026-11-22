@@ -7,6 +7,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { CdkDrag, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import type { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -23,7 +25,7 @@ import {
 import { NavigationEnd, Router } from '@angular/router';
 import { BooksService, ProjectsService } from '@app/core/services';
 import { ChaptersService } from '@app/core/services';
-import type { Book, Chapter, Project } from '@app/core/services';
+import type { Book, ChapterSummary, Project } from '@app/core/services';
 import {
   catchError,
   distinctUntilChanged,
@@ -38,6 +40,7 @@ import {
   tap,
 } from 'rxjs';
 import { DeleteBookDialog } from './delete-book-dialog';
+import { DeleteChapterDialog } from './delete-chapter-dialog';
 import { CreateChapterDialog } from './create-chapter-dialog';
 import { CreateBookDialog } from './create-book-dialog';
 
@@ -62,6 +65,8 @@ type ProjectTreeNode = BookTreeNode | ChapterTreeNode;
 @Component({
   selector: 'app-left-side-bar',
   imports: [
+    CdkDrag,
+    CdkDropList,
     MatButton,
     MatIcon,
     MatIconButton,
@@ -119,6 +124,8 @@ export class LeftSideBar {
   protected readonly lastOpenedProjectError = signal<string | null>(null);
   protected readonly bookActionError = signal<string | null>(null);
   protected readonly isDeletingBook = signal(false);
+  protected readonly isDeletingChapter = signal(false);
+  protected readonly isReorderingChapters = signal(false);
   hasChild = (_: number, node: ProjectTreeNode) =>
     node.kind === 'book' && node.children.length > 0;
 
@@ -262,7 +269,7 @@ export class LeftSideBar {
       .open<
         CreateChapterDialog,
         { projectId: string; bookId: string; bookTitle: string },
-        Chapter
+        ChapterSummary
       >(CreateChapterDialog, {
         data: { projectId, bookId: book.id, bookTitle: book.title },
         width: '560px',
@@ -277,19 +284,7 @@ export class LeftSideBar {
         this.books.update((books) =>
           books.map((currentBook) =>
             currentBook.id === chapter.bookId
-              ? {
-                  ...currentBook,
-                  chapters: [
-                    ...currentBook.chapters,
-                    {
-                      id: chapter.id,
-                      bookId: chapter.bookId,
-                      title: chapter.title,
-                      createdAt: chapter.createdAt,
-                      lastEditedAt: chapter.lastEditedAt,
-                    },
-                  ],
-                }
+              ? { ...currentBook, chapters: [...currentBook.chapters, chapter] }
               : currentBook,
           ),
         );
@@ -320,6 +315,121 @@ export class LeftSideBar {
       });
   }
 
+  protected openChapterContextMenu(event: MouseEvent, trigger: MatMenuTrigger): void {
+    event.preventDefault();
+    trigger.openMenu();
+  }
+
+  protected openEditChapterTitleDialog(chapterNode: ChapterTreeNode): void {
+    const project = this.project();
+    const projectId = this.projectId();
+    const book = this.books().find((currentBook) => currentBook.id === chapterNode.bookId);
+    if (!project || !projectId || !book) {
+      return;
+    }
+
+    this.bookActionError.set(null);
+    this.dialog
+      .open<
+        CreateChapterDialog,
+        {
+          projectId: string;
+          bookId: string;
+          bookTitle: string;
+          chapter: Pick<ChapterSummary, 'id' | 'title'>;
+        },
+        ChapterSummary
+      >(CreateChapterDialog, {
+        data: {
+          projectId,
+          bookId: book.id,
+          bookTitle: book.title,
+          chapter: { id: chapterNode.id, title: chapterNode.title },
+        },
+        width: '560px',
+        maxWidth: 'calc(100vw - 32px)',
+      })
+      .afterClosed()
+      .subscribe((updatedChapter) => {
+        if (updatedChapter) {
+          this.updateChapterSummary(updatedChapter);
+        }
+      });
+  }
+
+  protected deleteChapter(chapterNode: ChapterTreeNode): void {
+    const projectId = this.projectId();
+    const book = this.books().find((currentBook) => currentBook.id === chapterNode.bookId);
+    if (!projectId || !book || this.isDeletingChapter()) {
+      return;
+    }
+
+    this.dialog
+      .open<DeleteChapterDialog, { chapterTitle: string }, boolean>(DeleteChapterDialog, {
+        data: { chapterTitle: chapterNode.title },
+        maxWidth: 'calc(100vw - 32px)',
+      })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (confirmed !== true || this.isDeletingChapter()) {
+          return;
+        }
+
+        this.bookActionError.set(null);
+        this.isDeletingChapter.set(true);
+        this.chaptersService.delete(projectId, book.id, chapterNode.id).subscribe({
+          next: () => {
+            this.books.update((books) =>
+              books.map((currentBook) =>
+                currentBook.id === book.id
+                  ? {
+                      ...currentBook,
+                      chapters: currentBook.chapters.filter(
+                        (chapter) => chapter.id !== chapterNode.id,
+                      ),
+                    }
+                  : currentBook,
+              ),
+            );
+            this.isDeletingChapter.set(false);
+
+            if (this.router.url.includes(`/books/${book.id}/chapters/${chapterNode.id}`)) {
+              void this.router
+                .navigateByUrl(`/app/write/${encodeURIComponent(projectId)}`)
+                .catch((error: unknown) => {
+                  console.error('Gelöschtes Kapitel konnte nicht verlassen werden.', error);
+                  this.bookActionError.set(
+                    'Das Kapitel wurde gelöscht, die Editoransicht konnte aber nicht verlassen werden.',
+                  );
+                });
+            }
+          },
+          error: (error: unknown) => {
+            console.error('Kapitel konnte nicht gelöscht werden.', error);
+            this.bookActionError.set(
+              'Das Kapitel konnte nicht gelöscht werden. Bitte versuche es erneut.',
+            );
+            this.isDeletingChapter.set(false);
+          },
+        });
+      });
+  }
+
+  private updateChapterSummary(chapter: ChapterSummary): void {
+    this.books.update((books) =>
+      books.map((book) =>
+        book.id === chapter.bookId
+          ? {
+              ...book,
+              chapters: book.chapters.map((currentChapter) =>
+                currentChapter.id === chapter.id ? chapter : currentChapter,
+              ),
+            }
+          : book,
+      ),
+    );
+  }
+
   protected openChapter(chapterNode: ChapterTreeNode): void {
     const projectId = this.projectId();
     if (!projectId) {
@@ -334,6 +444,143 @@ export class LeftSideBar {
         console.error('Kapitel konnte nicht geöffnet werden.', error);
         this.bookActionError.set('Das Kapitel konnte nicht geöffnet werden.');
       });
+  }
+
+  protected readonly canSortChapter = (
+    index: number,
+    drag: CdkDrag<ProjectTreeNode>,
+    drop: CdkDropList<ProjectTreeNode[]>,
+  ): boolean => {
+    const draggedChapter = drag.data;
+    if (draggedChapter.kind !== 'chapter') {
+      return false;
+    }
+
+    const chapterIndexes = drop
+      .getSortedItems()
+      .map((item, itemIndex) =>
+        item.data.kind === 'chapter' && item.data.bookId === draggedChapter.bookId
+          ? itemIndex
+          : -1,
+      )
+      .filter((itemIndex) => itemIndex >= 0);
+    if (chapterIndexes.length === 0) {
+      return false;
+    }
+
+    return index >= Math.min(...chapterIndexes) && index <= Math.max(...chapterIndexes);
+  };
+
+  protected reorderChapters(event: CdkDragDrop<ProjectTreeNode[]>): void {
+    const draggedChapter = event.item.data;
+    if (draggedChapter.kind !== 'chapter') {
+      return;
+    }
+
+    const projectId = this.projectId();
+    const book = this.books().find((currentBook) => currentBook.id === draggedChapter.bookId);
+    if (!projectId || !book || this.isReorderingChapters()) {
+      return;
+    }
+
+    const sortedItems = event.container.getSortedItems().map((item) => item.data as ProjectTreeNode);
+    const currentChapterIds = book.chapters.map((chapter) => chapter.id);
+    const originalChapterPositions = sortedItems
+      .map((node, index) =>
+        node.kind === 'chapter' && node.bookId === book.id ? index : -1,
+      )
+      .filter((index) => index >= 0);
+    const firstChapterPosition = originalChapterPositions[0];
+    const lastChapterPosition = originalChapterPositions.at(-1);
+    if (
+      firstChapterPosition === undefined ||
+      lastChapterPosition === undefined ||
+      event.currentIndex < firstChapterPosition ||
+      event.currentIndex > lastChapterPosition
+    ) {
+      return;
+    }
+
+    if (
+      event.previousIndex < 0 ||
+      event.previousIndex >= sortedItems.length ||
+      event.currentIndex < 0 ||
+      event.currentIndex >= sortedItems.length
+    ) {
+      return;
+    }
+
+    moveItemInArray(sortedItems, event.previousIndex, event.currentIndex);
+    const bookChapterItems = sortedItems
+      .filter(
+        (node): node is ChapterTreeNode => node.kind === 'chapter' && node.bookId === book.id,
+      );
+    if (bookChapterItems.length !== currentChapterIds.length) {
+      return;
+    }
+
+    const chapterPositions = sortedItems
+      .map((node, index) => (node.kind === 'chapter' && node.bookId === book.id ? index : -1))
+      .filter((index) => index >= 0);
+    const firstReorderedChapterPosition = chapterPositions[0];
+    const lastReorderedChapterPosition = chapterPositions.at(-1);
+    if (
+      firstReorderedChapterPosition === undefined ||
+      lastReorderedChapterPosition === undefined ||
+      lastReorderedChapterPosition - firstReorderedChapterPosition + 1 !==
+        bookChapterItems.length
+    ) {
+      return;
+    }
+
+    const orderedChapterIds = bookChapterItems.map((chapter) => chapter.id);
+    if (orderedChapterIds.every((chapterId, index) => chapterId === currentChapterIds[index])) {
+      return;
+    }
+
+    const chaptersById = new Map(book.chapters.map((chapter) => [chapter.id, chapter]));
+    const orderedChapters = orderedChapterIds
+      .map((chapterId) => chaptersById.get(chapterId))
+      .filter((chapter): chapter is ChapterSummary => chapter !== undefined);
+    if (orderedChapters.length !== book.chapters.length) {
+      return;
+    }
+
+    this.isReorderingChapters.set(true);
+    this.books.update((books) =>
+      books.map((currentBook) =>
+        currentBook.id === book.id ? { ...currentBook, chapters: orderedChapters } : currentBook,
+      ),
+    );
+    this.chaptersService.reorder(projectId, book.id, orderedChapterIds).subscribe({
+      next: () => this.isReorderingChapters.set(false),
+      error: (error: unknown) => {
+        console.error('Kapitelreihenfolge konnte nicht gespeichert werden.', error);
+        const originalChapterIds = new Set(currentChapterIds);
+        this.books.update((books) =>
+          books.map((currentBook) => {
+            if (currentBook.id !== book.id) {
+              return currentBook;
+            }
+
+            const currentChaptersById = new Map(
+              currentBook.chapters.map((chapter) => [chapter.id, chapter]),
+            );
+            const restoredChapters = currentChapterIds
+              .map((chapterId) => currentChaptersById.get(chapterId))
+              .filter((chapter): chapter is ChapterSummary => chapter !== undefined);
+            const addedChapters = currentBook.chapters.filter(
+              (chapter) => !originalChapterIds.has(chapter.id),
+            );
+            return { ...currentBook, chapters: [...restoredChapters, ...addedChapters] };
+          }),
+        );
+        this.isReorderingChapters.set(false);
+        this.bookActionError.set(
+          'Die Kapitelreihenfolge konnte nicht gespeichert werden. Die vorherige Reihenfolge wurde wiederhergestellt.',
+        );
+      },
+    });
   }
 
   protected deleteBook(bookNode: BookTreeNode): void {

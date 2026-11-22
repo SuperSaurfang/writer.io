@@ -72,6 +72,9 @@ namespace Writer.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -79,7 +82,7 @@ namespace Writer.Api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BookId", "CreatedAt");
+                    b.HasIndex("BookId", "SortOrder");
 
                     b.ToTable("Chapters");
                 });

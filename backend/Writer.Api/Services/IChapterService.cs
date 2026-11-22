@@ -25,4 +25,26 @@ internal interface IChapterService
         Guid chapterId,
         ChapterRequest request,
         CancellationToken cancellationToken);
+
+    Task<ChapterSummaryResponse?> UpdateTitleAsync(
+        Guid userId,
+        Guid projectId,
+        Guid bookId,
+        Guid chapterId,
+        ChapterTitleRequest request,
+        CancellationToken cancellationToken);
+
+    Task<bool> DeleteAsync(
+        Guid userId,
+        Guid projectId,
+        Guid bookId,
+        Guid chapterId,
+        CancellationToken cancellationToken);
+
+    Task<bool?> ReorderAsync(
+        Guid userId,
+        Guid projectId,
+        Guid bookId,
+        ChapterOrderRequest request,
+        CancellationToken cancellationToken);
 }

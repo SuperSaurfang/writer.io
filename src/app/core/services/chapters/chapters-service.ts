@@ -32,4 +32,19 @@ export abstract class ChaptersService {
     chapterId: string,
     request: ChapterRequest,
   ): Observable<Chapter>;
+
+  abstract updateTitle(
+    projectId: string,
+    bookId: string,
+    chapterId: string,
+    title: string,
+  ): Observable<ChapterSummary>;
+
+  abstract delete(projectId: string, bookId: string, chapterId: string): Observable<void>;
+
+  abstract reorder(
+    projectId: string,
+    bookId: string,
+    chapterIds: readonly string[],
+  ): Observable<void>;
 }

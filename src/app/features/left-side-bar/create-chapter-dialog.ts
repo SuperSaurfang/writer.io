@@ -11,12 +11,13 @@ import {
 import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { ChaptersService } from '@app/core/services';
-import type { Chapter } from '@app/core/services';
+import type { ChapterSummary } from '@app/core/services';
 
 export interface CreateChapterDialogData {
   projectId: string;
   bookId: string;
   bookTitle: string;
+  chapter?: Pick<ChapterSummary, 'id' | 'title'>;
 }
 
 @Component({
@@ -39,13 +40,16 @@ export interface CreateChapterDialogData {
 export class CreateChapterDialog {
   private readonly formBuilder = inject(FormBuilder);
   private readonly chaptersService = inject(ChaptersService);
-  private readonly dialogRef = inject(MatDialogRef<CreateChapterDialog, Chapter>);
+  private readonly dialogRef = inject(MatDialogRef<CreateChapterDialog, ChapterSummary>);
 
   protected readonly data = inject<CreateChapterDialogData>(MAT_DIALOG_DATA);
   protected readonly isSaving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly form = this.formBuilder.nonNullable.group({
-    title: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200)]],
+    title: [
+      this.data.chapter?.title ?? '',
+      [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200)],
+    ],
   });
 
   protected save(): void {
@@ -56,22 +60,36 @@ export class CreateChapterDialog {
 
     this.isSaving.set(true);
     this.error.set(null);
+    const title = this.form.controls.title.value.trim();
+
+    if (this.data.chapter) {
+      this.chaptersService
+        .updateTitle(this.data.projectId, this.data.bookId, this.data.chapter.id, title)
+        .subscribe({
+          next: (chapter) => this.dialogRef.close(chapter),
+          error: (error: unknown) => this.handleSaveError(error),
+        });
+      return;
+    }
+
     this.chaptersService
       .create(this.data.projectId, this.data.bookId, {
-        title: this.form.controls.title.value.trim(),
+        title,
         markdownContent: '',
       })
       .subscribe({
         next: (chapter) => this.dialogRef.close(chapter),
-        error: (error: unknown) => {
-          console.error('Kapitel konnte nicht erstellt werden.', error);
-          this.isSaving.set(false);
-          this.error.set('Das Kapitel konnte nicht erstellt werden. Bitte versuche es erneut.');
-        },
+        error: (error: unknown) => this.handleSaveError(error),
       });
   }
 
   protected cancel(): void {
     this.dialogRef.close();
+  }
+
+  private handleSaveError(error: unknown): void {
+    console.error('Kapitel konnte nicht gespeichert werden.', error);
+    this.isSaving.set(false);
+    this.error.set('Das Kapitel konnte nicht gespeichert werden. Bitte versuche es erneut.');
   }
 }

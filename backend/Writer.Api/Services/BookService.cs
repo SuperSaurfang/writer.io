@@ -31,7 +31,8 @@ internal sealed class BookService(WriterDbContext dbContext) : IBookService
                 book.CreatedAt,
                 book.LastEditedAt,
                 book.Chapters
-                    .OrderBy(chapter => chapter.CreatedAt)
+                    .OrderBy(chapter => chapter.SortOrder)
+                    .ThenBy(chapter => chapter.CreatedAt)
                     .Select(chapter => new ChapterSummaryResponse(
                         chapter.Id,
                         chapter.BookId,
@@ -156,7 +157,8 @@ internal sealed class BookService(WriterDbContext dbContext) : IBookService
             book.CreatedAt,
             book.LastEditedAt,
             book.Chapters
-                .OrderBy(chapter => chapter.CreatedAt)
+                .OrderBy(chapter => chapter.SortOrder)
+                .ThenBy(chapter => chapter.CreatedAt)
                 .Select(chapter => new ChapterSummaryResponse(
                     chapter.Id,
                     chapter.BookId,

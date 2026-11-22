@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -8,6 +9,7 @@ import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatDialogHarness } from '@angular/material/dialog/testing';
 import { MatInputHarness } from '@angular/material/input/testing';
 import { MatMenuHarness } from '@angular/material/menu/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router, RouterOutlet } from '@angular/router';
 import {
   provideBooksService,
@@ -288,8 +290,194 @@ describe('LeftSideBar', () => {
       'Kapitel von The Clockwork Garden ausblenden',
     );
     expect(fixture.nativeElement.textContent).toContain('The Arrival');
-    expect(TestBed.inject(Router).url).toBe(
-      '/app/write/project-id/books/book-id/chapters/chapter-id',
+
+    const chapterLink = fixture.nativeElement.querySelector(
+      '.chapter-tree-link',
+    ) as HTMLButtonElement;
+    const contextMenuEvent = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+    });
+    expect(chapterLink.dispatchEvent(contextMenuEvent)).toBe(false);
+
+    const chapterMenu = await pageLoader.getHarness(
+      MatMenuHarness.with({ selector: '.chapter-tree-context-trigger' }),
     );
+    const menuItemTexts = await Promise.all(
+      (await chapterMenu.getItems()).map((item) => item.getText()),
+    );
+    expect(menuItemTexts.join(' ')).toContain('Titel ändern');
+    expect(menuItemTexts.join(' ')).toContain('Kapitel löschen');
+    await chapterMenu.clickItem({ text: /Titel ändern/ });
+
+    const editChapterDialog = await pageLoader.getHarness(MatDialogHarness);
+    const chapterTitleInput = await editChapterDialog.getHarness(MatInputHarness);
+    expect(await chapterTitleInput.getValue()).toBe('The Arrival');
+    await chapterTitleInput.setValue('The Arrival - Revised');
+    await editChapterDialog
+      .getHarness(MatButtonHarness.with({ text: 'Änderungen speichern' }))
+      .then((button) => button.click());
+
+    http.expectOne('/api/auth/antiforgery').flush({ requestToken: 'request-token' });
+    const renameRequest = http.expectOne(
+      '/api/projects/project-id/books/book-id/chapters/chapter-id/title',
+    );
+    expect(renameRequest.request.method).toBe('PATCH');
+    expect(renameRequest.request.body).toEqual({ title: 'The Arrival - Revised' });
+    renameRequest.flush({
+      id: 'chapter-id',
+      bookId: 'book-id',
+      title: 'The Arrival - Revised',
+      createdAt: '2026-01-01T10:00:00Z',
+      lastEditedAt: '2026-01-02T10:00:00Z',
+    });
+
+    await fixture.whenStable();
+    await fixture.whenRenderingDone();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('The Arrival - Revised');
+
+    await chapterMenu.open();
+    await chapterMenu.clickItem({ text: /Kapitel löschen/ });
+    const deleteChapterDialog = await pageLoader.getHarness(MatDialogHarness);
+    expect(await deleteChapterDialog.getText()).toContain('The Arrival - Revised');
+    await deleteChapterDialog
+      .getHarness(MatButtonHarness.with({ text: 'Kapitel löschen' }))
+      .then((button) => button.click());
+
+    http.expectOne('/api/auth/antiforgery').flush({ requestToken: 'request-token' });
+    const deleteChapterRequest = http.expectOne(
+      '/api/projects/project-id/books/book-id/chapters/chapter-id',
+    );
+    expect(deleteChapterRequest.request.method).toBe('DELETE');
+    deleteChapterRequest.flush(null, { status: 204, statusText: 'No Content' });
+
+    await fixture.whenStable();
+    await fixture.whenRenderingDone();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain('The Arrival - Revised');
+    expect(TestBed.inject(Router).url).toBe(
+      '/app/write/project-id',
+    );
+  });
+
+  it('only allows chapter drags within the same book', async () => {
+    await TestBed.inject(Router).navigateByUrl('/app/write/project-id');
+    fixture.detectChanges();
+
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/auth/antiforgery').flush({ requestToken: 'request-token' });
+    http.expectOne('/api/projects/project-id/last-opened').flush(null, {
+      status: 204,
+      statusText: 'No Content',
+    });
+    http.expectOne('/api/projects/project-id').flush({
+      id: 'project-id',
+      name: 'The Clockwork Garden',
+      description: null,
+      genre: 'Fantasy',
+      createdAt: '2026-01-01T10:00:00Z',
+      lastEditedAt: '2026-01-01T10:00:00Z',
+    });
+    http.expectOne('/api/projects/project-id/books').flush([
+      {
+        id: 'book-one',
+        projectId: 'project-id',
+        title: 'Book One',
+        description: null,
+        createdAt: '2026-01-01T10:00:00Z',
+        lastEditedAt: '2026-01-01T10:00:00Z',
+        chapters: [
+          {
+            id: 'chapter-one-a',
+            bookId: 'book-one',
+            title: 'Chapter One A',
+            createdAt: '2026-01-01T10:00:00Z',
+            lastEditedAt: '2026-01-01T10:00:00Z',
+          },
+          {
+            id: 'chapter-one-b',
+            bookId: 'book-one',
+            title: 'Chapter One B',
+            createdAt: '2026-01-01T10:00:00Z',
+            lastEditedAt: '2026-01-01T10:00:00Z',
+          },
+        ],
+      },
+      {
+        id: 'book-two',
+        projectId: 'project-id',
+        title: 'Book Two',
+        description: null,
+        createdAt: '2026-01-01T10:00:00Z',
+        lastEditedAt: '2026-01-01T10:00:00Z',
+        chapters: [
+          {
+            id: 'chapter-two-a',
+            bookId: 'book-two',
+            title: 'Chapter Two A',
+            createdAt: '2026-01-01T10:00:00Z',
+            lastEditedAt: '2026-01-01T10:00:00Z',
+          },
+          {
+            id: 'chapter-two-b',
+            bookId: 'book-two',
+            title: 'Chapter Two B',
+            createdAt: '2026-01-01T10:00:00Z',
+            lastEditedAt: '2026-01-01T10:00:00Z',
+          },
+        ],
+      },
+    ]);
+    fixture.detectChanges();
+
+    const bookToggles = fixture.nativeElement.querySelectorAll(
+      'button[aria-label^="Kapitel von"]',
+    ) as NodeListOf<HTMLButtonElement>;
+    bookToggles.forEach((toggle) => toggle.click());
+    fixture.detectChanges();
+    await fixture.whenRenderingDone();
+
+    const dropList = fixture.debugElement
+      .query(By.directive(CdkDropList))
+      .injector.get(CdkDropList);
+    const chapterDrags = fixture.debugElement
+      .queryAll(By.directive(CdkDrag))
+      .map((debugElement) => debugElement.injector.get(CdkDrag));
+    vi.spyOn(dropList, 'getSortedItems').mockReturnValue(chapterDrags);
+
+    expect(dropList.sortPredicate(1, chapterDrags[0], dropList)).toBe(true);
+    expect(dropList.sortPredicate(2, chapterDrags[0], dropList)).toBe(false);
+    expect(dropList.sortPredicate(1, chapterDrags[2], dropList)).toBe(false);
+    expect(dropList.sortPredicate(3, chapterDrags[2], dropList)).toBe(true);
+
+    dropList.dropped.emit({
+      previousIndex: 0,
+      currentIndex: 1,
+      item: chapterDrags[0],
+      container: dropList,
+      previousContainer: dropList,
+      isPointerOverContainer: true,
+      distance: { x: 0, y: 0 },
+      dropPoint: { x: 0, y: 0 },
+      event: new MouseEvent('mouseup'),
+    });
+
+    http.expectOne('/api/auth/antiforgery').flush({ requestToken: 'request-token' });
+    const reorderRequest = http.expectOne('/api/projects/project-id/books/book-one/chapters/order');
+    expect(reorderRequest.request.method).toBe('PUT');
+    expect(reorderRequest.request.body).toEqual({
+      chapterIds: ['chapter-one-b', 'chapter-one-a'],
+    });
+    reorderRequest.flush(null, { status: 204, statusText: 'No Content' });
+
+    await fixture.whenStable();
+    await fixture.whenRenderingDone();
+    fixture.detectChanges();
+    const chapterTitles = Array.from(
+      fixture.nativeElement.querySelectorAll('.chapter-tree-link'),
+      (link: HTMLButtonElement) => link.textContent?.replace('description', '').trim(),
+    );
+    expect(chapterTitles.slice(0, 2)).toEqual(['Chapter One B', 'Chapter One A']);
   });
 });

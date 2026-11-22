@@ -10,6 +10,8 @@ internal sealed class Chapter
 
     public string MarkdownContent { get; set; } = string.Empty;
 
+    public int SortOrder { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset LastEditedAt { get; set; }

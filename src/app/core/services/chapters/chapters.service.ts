@@ -5,7 +5,7 @@ import type { Observable } from 'rxjs';
 
 import { APP_ENVIRONMENT } from '@environments';
 import { ChaptersService } from './chapters-service';
-import type { Chapter, ChapterRequest } from './chapters-service';
+import type { Chapter, ChapterRequest, ChapterSummary } from './chapters-service';
 
 interface AntiforgeryTokenResponse {
   requestToken: string;
@@ -49,6 +49,50 @@ export class ChaptersServiceImpl extends ChaptersService {
       this.http.put<Chapter>(
         `${this.chaptersUrl(projectId, bookId)}/${chapterId}`,
         request,
+        {
+          headers: new HttpHeaders({ 'X-CSRF-TOKEN': requestToken }),
+          withCredentials: true,
+        },
+      ),
+    );
+  }
+
+  override updateTitle(
+    projectId: string,
+    bookId: string,
+    chapterId: string,
+    title: string,
+  ): Observable<ChapterSummary> {
+    return this.withAntiforgeryToken((requestToken) =>
+      this.http.patch<ChapterSummary>(
+        `${this.chaptersUrl(projectId, bookId)}/${chapterId}/title`,
+        { title },
+        {
+          headers: new HttpHeaders({ 'X-CSRF-TOKEN': requestToken }),
+          withCredentials: true,
+        },
+      ),
+    );
+  }
+
+  override delete(projectId: string, bookId: string, chapterId: string): Observable<void> {
+    return this.withAntiforgeryToken((requestToken) =>
+      this.http.delete<void>(`${this.chaptersUrl(projectId, bookId)}/${chapterId}`, {
+        headers: new HttpHeaders({ 'X-CSRF-TOKEN': requestToken }),
+        withCredentials: true,
+      }),
+    );
+  }
+
+  override reorder(
+    projectId: string,
+    bookId: string,
+    chapterIds: readonly string[],
+  ): Observable<void> {
+    return this.withAntiforgeryToken((requestToken) =>
+      this.http.put<void>(
+        `${this.chaptersUrl(projectId, bookId)}/order`,
+        { chapterIds },
         {
           headers: new HttpHeaders({ 'X-CSRF-TOKEN': requestToken }),
           withCredentials: true,

@@ -29,3 +29,28 @@ X-CSRF-TOKEN: {{chapterAntiforgery.response.body.requestToken}}
   "title": "The Arrival",
   "markdownContent": "# A Different Heading\n\nUpdated chapter text goes here."
 }
+
+### Change only the chapter's display title
+PATCH {{baseUrl}}/api/projects/{{projectId}}/books/{{bookId}}/chapters/{{chapterId}}/title
+Content-Type: application/json
+X-CSRF-TOKEN: {{chapterAntiforgery.response.body.requestToken}}
+
+{
+  "title": "The Arrival - Revised"
+}
+
+### Persist the chapter order in a book
+PUT {{baseUrl}}/api/projects/{{projectId}}/books/{{bookId}}/chapters/order
+Content-Type: application/json
+X-CSRF-TOKEN: {{chapterAntiforgery.response.body.requestToken}}
+
+{
+  "chapterIds": [
+    "{{chapterId}}",
+    "00000000-0000-0000-0000-000000000004"
+  ]
+}
+
+### Delete a chapter
+DELETE {{baseUrl}}/api/projects/{{projectId}}/books/{{bookId}}/chapters/{{chapterId}}
+X-CSRF-TOKEN: {{chapterAntiforgery.response.body.requestToken}}
