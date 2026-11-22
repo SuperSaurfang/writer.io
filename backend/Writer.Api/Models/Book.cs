@@ -15,4 +15,6 @@ internal sealed class Book
     public DateTimeOffset LastEditedAt { get; set; }
 
     public Project Project { get; set; } = null!;
+
+    public ICollection<Chapter> Chapters { get; } = [];
 }

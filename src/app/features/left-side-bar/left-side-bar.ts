@@ -1,4 +1,12 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -6,16 +14,16 @@ import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import {
-  MatNestedTreeNode,
   MatTree,
   MatTreeNode,
   MatTreeNodeDef,
-  MatTreeNodeOutlet,
+  MatTreeNodePadding,
   MatTreeNodeToggle,
 } from '@angular/material/tree';
 import { NavigationEnd, Router } from '@angular/router';
 import { BooksService, ProjectsService } from '@app/core/services';
-import type { Book, Project } from '@app/core/services';
+import { ChaptersService } from '@app/core/services';
+import type { Book, Chapter, Project } from '@app/core/services';
 import {
   catchError,
   distinctUntilChanged,
@@ -30,15 +38,26 @@ import {
   tap,
 } from 'rxjs';
 import { DeleteBookDialog } from './delete-book-dialog';
+import { CreateChapterDialog } from './create-chapter-dialog';
 import { CreateBookDialog } from './create-book-dialog';
+
+type ChapterTreeNode = {
+  id: string;
+  bookId: string;
+  kind: 'chapter';
+  title: string;
+  children: [];
+};
 
 type BookTreeNode = {
   id: string;
   kind: 'book';
   title: string;
   description: string | null;
-  children: BookTreeNode[];
+  children: ChapterTreeNode[];
 };
+
+type ProjectTreeNode = BookTreeNode | ChapterTreeNode;
 
 @Component({
   selector: 'app-left-side-bar',
@@ -54,6 +73,7 @@ type BookTreeNode = {
     MatTree,
     MatTreeNodeDef,
     MatTreeNode,
+    MatTreeNodePadding,
     MatTreeNodeToggle,
   ],
   templateUrl: './left-side-bar.html',
@@ -61,31 +81,41 @@ type BookTreeNode = {
 })
 export class LeftSideBar {
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
   private readonly projectsService = inject(ProjectsService);
   private readonly booksService = inject(BooksService);
+  private readonly chaptersService = inject(ChaptersService);
+  private readonly bookTree = viewChild<MatTree<ProjectTreeNode>>('bookTree');
   private readonly dialog = inject(MatDialog);
   private readonly refreshOverview = new Subject<void>();
 
   protected readonly projectId = signal<string | null>(null);
   protected readonly project = signal<Project | null>(null);
   protected readonly books = signal<readonly Book[]>([]);
-  protected readonly bookTreeData = computed<BookTreeNode[]>(() =>
+  protected readonly bookTreeData = computed<ProjectTreeNode[]>(() =>
     this.books().map((book) => ({
       id: book.id,
       kind: 'book',
       title: book.title,
       description: book.description,
-      children: [],
+      children: book.chapters.map((chapter) => ({
+        id: chapter.id,
+        bookId: book.id,
+        kind: 'chapter',
+        title: chapter.title,
+        children: [],
+      })),
     })),
   );
-  protected readonly getBookTreeChildren = (node: BookTreeNode) => node.children;
-  protected readonly trackBookTreeNode = (_: number, node: BookTreeNode) => node.id;
+  protected readonly getBookTreeChildren = (node: ProjectTreeNode) => node.children;
+  protected readonly trackBookTreeNode = (_: number, node: ProjectTreeNode) => node.id;
   protected readonly isLoading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly lastOpenedProjectError = signal<string | null>(null);
   protected readonly bookActionError = signal<string | null>(null);
   protected readonly isDeletingBook = signal(false);
-  hasChild = (_: number, node: BookTreeNode) => !!node.children && node.children.length > 0;
+  hasChild = (_: number, node: ProjectTreeNode) =>
+    node.kind === 'book' && node.children.length > 0;
 
   constructor() {
     const activeProjectIds = this.router.events.pipe(
@@ -212,6 +242,92 @@ export class LeftSideBar {
             ),
           );
         }
+      });
+  }
+
+  protected openCreateChapterDialog(bookNode: BookTreeNode): void {
+    const projectId = this.projectId();
+    const book = this.books().find((currentBook) => currentBook.id === bookNode.id);
+    if (!projectId || !book) {
+      return;
+    }
+
+    this.bookActionError.set(null);
+    this.dialog
+      .open<
+        CreateChapterDialog,
+        { projectId: string; bookId: string; bookTitle: string },
+        Chapter
+      >(CreateChapterDialog, {
+        data: { projectId, bookId: book.id, bookTitle: book.title },
+        width: '560px',
+        maxWidth: 'calc(100vw - 32px)',
+      })
+      .afterClosed()
+      .subscribe((chapter) => {
+        if (!chapter) {
+          return;
+        }
+
+        this.books.update((books) =>
+          books.map((currentBook) =>
+            currentBook.id === chapter.bookId
+              ? {
+                  ...currentBook,
+                  chapters: [
+                    ...currentBook.chapters,
+                    {
+                      id: chapter.id,
+                      bookId: chapter.bookId,
+                      title: chapter.title,
+                      createdAt: chapter.createdAt,
+                      lastEditedAt: chapter.lastEditedAt,
+                    },
+                  ],
+                }
+              : currentBook,
+          ),
+        );
+
+        afterNextRender(
+          () => {
+              const bookTreeNode = this.bookTreeData().find(
+                (node): node is BookTreeNode =>
+                  node.kind === 'book' && node.id === chapter.bookId,
+              );
+              if (bookTreeNode) {
+                this.bookTree()?.expand(bookTreeNode);
+              }
+          },
+          { injector: this.injector },
+        );
+
+        void this.router
+          .navigateByUrl(
+            `/app/write/${encodeURIComponent(projectId)}/books/${encodeURIComponent(chapter.bookId)}/chapters/${encodeURIComponent(chapter.id)}`,
+          )
+          .catch((error: unknown) => {
+            console.error('Erstelltes Kapitel konnte nicht geöffnet werden.', error);
+            this.bookActionError.set(
+              'Das Kapitel wurde erstellt, konnte aber nicht geöffnet werden.',
+            );
+          });
+      });
+  }
+
+  protected openChapter(chapterNode: ChapterTreeNode): void {
+    const projectId = this.projectId();
+    if (!projectId) {
+      return;
+    }
+
+    void this.router
+      .navigateByUrl(
+        `/app/write/${encodeURIComponent(projectId)}/books/${encodeURIComponent(chapterNode.bookId)}/chapters/${encodeURIComponent(chapterNode.id)}`,
+      )
+      .catch((error: unknown) => {
+        console.error('Kapitel konnte nicht geöffnet werden.', error);
+        this.bookActionError.set('Das Kapitel konnte nicht geöffnet werden.');
       });
   }
 

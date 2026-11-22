@@ -7,6 +7,7 @@ import { routes } from './app.routes';
 import {
   provideAuthService,
   provideBooksService,
+  provideChaptersService,
   provideProjectsService,
   provideSideBarToggleService,
 } from './core/services';
@@ -19,6 +20,7 @@ export const appConfig: ApplicationConfig = {
     provideEnvironment(),
     provideAuthService(),
     provideBooksService(),
+    provideChaptersService(),
     provideProjectsService(),
     provideSideBarToggleService(),
   ],

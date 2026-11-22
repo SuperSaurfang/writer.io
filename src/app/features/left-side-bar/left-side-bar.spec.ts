@@ -9,7 +9,11 @@ import { MatDialogHarness } from '@angular/material/dialog/testing';
 import { MatInputHarness } from '@angular/material/input/testing';
 import { MatMenuHarness } from '@angular/material/menu/testing';
 import { provideRouter, Router, RouterOutlet } from '@angular/router';
-import { provideBooksService, provideProjectsService } from '@app/core/services';
+import {
+  provideBooksService,
+  provideChaptersService,
+  provideProjectsService,
+} from '@app/core/services';
 import { APP_ENVIRONMENT } from '@environments';
 import type { AppEnvironment } from '@environments';
 import { LeftSideBar } from './left-side-bar';
@@ -37,9 +41,16 @@ describe('LeftSideBar', () => {
         { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter([{ path: 'app/write/:projectId', component: ProjectRouteStub }]),
+        provideRouter([
+          {
+            path: 'app/write/:projectId/books/:bookId/chapters/:chapterId',
+            component: ProjectRouteStub,
+          },
+          { path: 'app/write/:projectId', component: ProjectRouteStub },
+        ]),
         { provide: APP_ENVIRONMENT, useValue: testEnvironment },
         provideBooksService(),
+        provideChaptersService(),
         provideProjectsService(),
       ],
     }).compileComponents();
@@ -112,6 +123,7 @@ describe('LeftSideBar', () => {
       description: 'The first volume.',
       createdAt: '2026-01-01T10:00:00Z',
       lastEditedAt: '2026-01-01T10:00:00Z',
+      chapters: [],
     });
 
     await fixture.whenStable();
@@ -150,6 +162,7 @@ describe('LeftSideBar', () => {
       description: 'The first volume.',
       createdAt: '2026-01-01T10:00:00Z',
       lastEditedAt: '2026-01-02T10:00:00Z',
+      chapters: [],
     });
 
     await fixture.whenStable();
@@ -181,5 +194,76 @@ describe('LeftSideBar', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).not.toContain('The Clockwork Garden - Revised');
     expect(fixture.nativeElement.textContent).toContain('Noch keine Bücher angelegt.');
+  });
+
+  it('creates a chapter and opens its editor route', async () => {
+    await TestBed.inject(Router).navigateByUrl('/app/write/project-id');
+    fixture.detectChanges();
+
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/auth/antiforgery').flush({ requestToken: 'request-token' });
+    http.expectOne('/api/projects/project-id/last-opened').flush(null, {
+      status: 204,
+      statusText: 'No Content',
+    });
+    http.expectOne('/api/projects/project-id').flush({
+      id: 'project-id',
+      name: 'The Clockwork Garden',
+      description: null,
+      genre: 'Fantasy',
+      createdAt: '2026-01-01T10:00:00Z',
+      lastEditedAt: '2026-01-01T10:00:00Z',
+    });
+    http.expectOne('/api/projects/project-id/books').flush([
+      {
+        id: 'book-id',
+        projectId: 'project-id',
+        title: 'The Clockwork Garden',
+        description: null,
+        createdAt: '2026-01-01T10:00:00Z',
+        lastEditedAt: '2026-01-01T10:00:00Z',
+        chapters: [],
+      },
+    ]);
+    fixture.detectChanges();
+
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const bookMenu = await loader.getHarness(
+      MatMenuHarness.with({ selector: '.book-tree-action-menu' }),
+    );
+    await bookMenu.open();
+    await bookMenu.clickItem({ text: /Kapitel anlegen/ });
+
+    const pageLoader = TestbedHarnessEnvironment.documentRootLoader(fixture);
+    const dialog = await pageLoader.getHarness(MatDialogHarness);
+    const titleInput = await dialog.getHarness(MatInputHarness);
+    await titleInput.setValue('The Arrival');
+    await dialog
+      .getHarness(MatButtonHarness.with({ text: 'Kapitel anlegen' }))
+      .then((button) => button.click());
+
+    http.expectOne('/api/auth/antiforgery').flush({ requestToken: 'request-token' });
+    const createRequest = http.expectOne('/api/projects/project-id/books/book-id/chapters');
+    expect(createRequest.request.method).toBe('POST');
+    expect(createRequest.request.body).toEqual({
+      title: 'The Arrival',
+      markdownContent: '',
+    });
+    createRequest.flush({
+      id: 'chapter-id',
+      bookId: 'book-id',
+      title: 'The Arrival',
+      markdownContent: '',
+      createdAt: '2026-01-01T10:00:00Z',
+      lastEditedAt: '2026-01-01T10:00:00Z',
+    });
+
+    await fixture.whenStable();
+    await fixture.whenRenderingDone();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('The Arrival');
+    expect(TestBed.inject(Router).url).toBe(
+      '/app/write/project-id/books/book-id/chapters/chapter-id',
+    );
   });
 });

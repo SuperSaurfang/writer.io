@@ -29,7 +29,16 @@ internal sealed class BookService(WriterDbContext dbContext) : IBookService
                 book.Title,
                 book.Description,
                 book.CreatedAt,
-                book.LastEditedAt))
+                book.LastEditedAt,
+                book.Chapters
+                    .OrderBy(chapter => chapter.CreatedAt)
+                    .Select(chapter => new ChapterSummaryResponse(
+                        chapter.Id,
+                        chapter.BookId,
+                        chapter.Title,
+                        chapter.CreatedAt,
+                        chapter.LastEditedAt))
+                    .ToList()))
             .ToListAsync(cancellationToken);
     }
 
@@ -41,6 +50,7 @@ internal sealed class BookService(WriterDbContext dbContext) : IBookService
     {
         var book = await dbContext.Books
             .AsNoTracking()
+            .Include(book => book.Chapters)
             .SingleOrDefaultAsync(
                 book =>
                     book.Id == bookId &&
@@ -90,6 +100,7 @@ internal sealed class BookService(WriterDbContext dbContext) : IBookService
     {
         var book = await dbContext.Books
             .Include(book => book.Project)
+            .Include(book => book.Chapters)
             .SingleOrDefaultAsync(
                 book =>
                     book.Id == bookId &&
@@ -143,7 +154,16 @@ internal sealed class BookService(WriterDbContext dbContext) : IBookService
             book.Title,
             book.Description,
             book.CreatedAt,
-            book.LastEditedAt);
+            book.LastEditedAt,
+            book.Chapters
+                .OrderBy(chapter => chapter.CreatedAt)
+                .Select(chapter => new ChapterSummaryResponse(
+                    chapter.Id,
+                    chapter.BookId,
+                    chapter.Title,
+                    chapter.CreatedAt,
+                    chapter.LastEditedAt))
+                .ToArray());
 
     private static string? NormalizeOptionalText(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();

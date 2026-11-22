@@ -1,4 +1,5 @@
 import type { Observable } from 'rxjs';
+import type { ChapterSummary } from '../chapters/chapters-service';
 
 export interface Book {
   id: string;
@@ -7,6 +8,7 @@ export interface Book {
   description: string | null;
   createdAt: string;
   lastEditedAt: string;
+  chapters: readonly ChapterSummary[];
 }
 
 export interface BookRequest {

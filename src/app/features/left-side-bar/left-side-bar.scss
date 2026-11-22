@@ -37,28 +37,33 @@
   background: transparent;
 }
 
-.book-tree-node {
+.book-tree mat-tree-node {
   gap: 0.25rem;
+  min-width: 0;
+}
+
+.book-tree-toggle-spacer {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+
+.chapter-tree-link {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.chapter-tree-link span {
+  overflow-wrap: anywhere;
 }
 
 .book-title {
   overflow-wrap: anywhere;
 }
 
-.book-tree-children {
-  padding-inline-start: 3rem;
-}
-
-.book-description {
-  overflow-wrap: anywhere;
-}
-
 .sidebar-message {
   color: var(--mat-sys-on-surface-variant);
-}
-
-.book-tree-children h4,
-.book-tree-children .sidebar-message,
-.book-description {
-  margin-bottom: 0;
 }

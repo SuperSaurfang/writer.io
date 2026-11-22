@@ -53,6 +53,37 @@ namespace Writer.Api.Data.Migrations
                     b.ToTable("Books");
                 });
 
+            modelBuilder.Entity("Writer.Api.Models.Chapter", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BookId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("LastEditedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MarkdownContent")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookId", "CreatedAt");
+
+                    b.ToTable("Chapters");
+                });
+
             modelBuilder.Entity("Writer.Api.Models.ExternalLogin", b =>
                 {
                     b.Property<Guid>("Id")
@@ -162,6 +193,17 @@ namespace Writer.Api.Data.Migrations
                     b.Navigation("Project");
                 });
 
+            modelBuilder.Entity("Writer.Api.Models.Chapter", b =>
+                {
+                    b.HasOne("Writer.Api.Models.Book", "Book")
+                        .WithMany("Chapters")
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+                });
+
             modelBuilder.Entity("Writer.Api.Models.ExternalLogin", b =>
                 {
                     b.HasOne("Writer.Api.Models.UserAccount", "UserAccount")
@@ -192,6 +234,11 @@ namespace Writer.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("LastOpenedProject");
+                });
+
+            modelBuilder.Entity("Writer.Api.Models.Book", b =>
+                {
+                    b.Navigation("Chapters");
                 });
 
             modelBuilder.Entity("Writer.Api.Models.Project", b =>

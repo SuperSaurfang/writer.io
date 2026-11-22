@@ -9,6 +9,7 @@ import {
   SideBarToggleService,
   provideAuthService,
   provideBooksService,
+  provideChaptersService,
   provideProjectsService,
   provideSideBarToggleService,
 } from '@app/core/services';
@@ -31,6 +32,7 @@ describe('App', () => {
         { provide: APP_ENVIRONMENT, useValue: testEnvironment },
         provideAuthService(),
         provideBooksService(),
+        provideChaptersService(),
         provideProjectsService(),
         provideSideBarToggleService(),
       ],
@@ -253,5 +255,42 @@ describe('App', () => {
 
     expect(router.url).toBe('/app/write');
     expect(fixture.nativeElement.querySelector('app-main-section app-story-editor')).toBeTruthy();
+  });
+
+  it('should load a chapter from its dedicated editor route', async () => {
+    const fixture = createAuthenticatedFixture();
+    const router = TestBed.inject(Router);
+    const http = TestBed.inject(HttpTestingController);
+
+    await router.navigateByUrl('/app/write/project-id/books/book-id/chapters/chapter-id');
+    fixture.detectChanges();
+
+    http.expectOne(`${authUrl}/antiforgery`).flush({ requestToken: 'request-token' });
+    http.expectOne('/api/projects/project-id/last-opened').flush(null, {
+      status: 204,
+      statusText: 'No Content',
+    });
+    http.expectOne('/api/projects/project-id').flush({
+      id: 'project-id',
+      name: 'The Clockwork Garden',
+      description: null,
+      genre: 'Fantasy',
+      createdAt: '2026-01-01T10:00:00Z',
+      lastEditedAt: '2026-01-01T10:00:00Z',
+    });
+    http.expectOne('/api/projects/project-id/books').flush([]);
+    http.expectOne('/api/projects/project-id/books/book-id/chapters/chapter-id').flush({
+      id: 'chapter-id',
+      bookId: 'book-id',
+      title: 'The Arrival',
+      markdownContent: '# An independent manuscript heading\n\nChapter text.',
+      createdAt: '2026-01-01T10:00:00Z',
+      lastEditedAt: '2026-01-01T10:00:00Z',
+    });
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-story-editor')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.chapter-header')).toBeNull();
   });
 });

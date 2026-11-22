@@ -40,6 +40,7 @@ builder.Services.AddDbContext<WriterDbContext>(options => options.UseNpgsql(conn
 builder.Services.AddScoped<IUserAccountService, UserAccountService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IBookService, BookService>();
+builder.Services.AddScoped<IChapterService, ChapterService>();
 builder.Services.AddValidation();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
@@ -129,5 +130,6 @@ app.MapHealthEndpoints();
 app.MapAuthEndpoints(frontendUri);
 app.MapProjectEndpoints();
 app.MapBookEndpoints();
+app.MapChapterEndpoints();
 
 app.Run();

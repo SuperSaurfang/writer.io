@@ -13,6 +13,8 @@ internal sealed class WriterDbContext(DbContextOptions<WriterDbContext> options)
 
     public DbSet<Book> Books => Set<Book>();
 
+    public DbSet<Chapter> Chapters => Set<Chapter>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<UserAccount>(entity =>
@@ -61,6 +63,18 @@ internal sealed class WriterDbContext(DbContextOptions<WriterDbContext> options)
             entity.HasOne(book => book.Project)
                 .WithMany(project => project.Books)
                 .HasForeignKey(book => book.ProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Chapter>(entity =>
+        {
+            entity.HasKey(chapter => chapter.Id);
+            entity.Property(chapter => chapter.Title).HasMaxLength(200).IsRequired();
+            entity.Property(chapter => chapter.MarkdownContent).IsRequired();
+            entity.HasIndex(chapter => new { chapter.BookId, chapter.CreatedAt });
+            entity.HasOne(chapter => chapter.Book)
+                .WithMany(book => book.Chapters)
+                .HasForeignKey(chapter => chapter.BookId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

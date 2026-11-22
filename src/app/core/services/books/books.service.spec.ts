@@ -38,6 +38,7 @@ describe('BooksServiceImpl', () => {
         description: null,
         createdAt: '2026-01-01T10:00:00Z',
         lastEditedAt: '2026-01-01T10:00:00Z',
+        chapters: [],
       },
     ];
 
@@ -74,6 +75,7 @@ describe('BooksServiceImpl', () => {
       ...requestBody,
       createdAt: '2026-01-01T10:00:00Z',
       lastEditedAt: '2026-01-01T10:00:00Z',
+      chapters: [],
     });
   });
 
@@ -99,6 +101,7 @@ describe('BooksServiceImpl', () => {
       ...requestBody,
       createdAt: '2026-01-01T10:00:00Z',
       lastEditedAt: '2026-01-02T10:00:00Z',
+      chapters: [],
     });
   });
 

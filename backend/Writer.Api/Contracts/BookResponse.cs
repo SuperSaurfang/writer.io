@@ -7,4 +7,5 @@ public sealed record BookResponse(
     string Title,
     string? Description,
     DateTimeOffset CreatedAt,
-    DateTimeOffset LastEditedAt);
+    DateTimeOffset LastEditedAt,
+    IReadOnlyList<ChapterSummaryResponse> Chapters);

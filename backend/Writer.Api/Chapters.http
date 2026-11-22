@@ -1,0 +1,31 @@
+@baseUrl = http://localhost:5170
+@projectId = 00000000-0000-0000-0000-000000000001
+@bookId = 00000000-0000-0000-0000-000000000002
+@chapterId = 00000000-0000-0000-0000-000000000003
+
+### Get a chapter with its Markdown content
+GET {{baseUrl}}/api/projects/{{projectId}}/books/{{bookId}}/chapters/{{chapterId}}
+
+### Get an antiforgery token before creating or saving a chapter
+# @name chapterAntiforgery
+GET {{baseUrl}}/api/auth/antiforgery
+
+### Create a chapter; its display title is independent of Markdown headings
+POST {{baseUrl}}/api/projects/{{projectId}}/books/{{bookId}}/chapters
+Content-Type: application/json
+X-CSRF-TOKEN: {{chapterAntiforgery.response.body.requestToken}}
+
+{
+  "title": "The Arrival",
+  "markdownContent": "# A Different Heading\n\nChapter text goes here."
+}
+
+### Save updated chapter content
+PUT {{baseUrl}}/api/projects/{{projectId}}/books/{{bookId}}/chapters/{{chapterId}}
+Content-Type: application/json
+X-CSRF-TOKEN: {{chapterAntiforgery.response.body.requestToken}}
+
+{
+  "title": "The Arrival",
+  "markdownContent": "# A Different Heading\n\nUpdated chapter text goes here."
+}

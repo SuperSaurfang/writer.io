@@ -44,7 +44,11 @@
             <mat-icon aria-hidden="true">edit</mat-icon>
             <span>Buch bearbeiten</span>
           </button>
-          <button mat-menu-item type="button">
+          <button
+            mat-menu-item
+            type="button"
+            (click)="openCreateChapterDialog(book)"
+          >
             <mat-icon aria-hidden="true">add</mat-icon>
             <span>Kapitel anlegen</span>
           </button>
@@ -74,24 +78,37 @@
           [trackBy]="trackBookTreeNode"
         >
           <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding>
-            <button matIconButton disabled></button>
-            {{ node.title }}
-            <button
-              class="book-tree-action-menu"
-              matIconButton
-              type="button"
-              [attr.aria-label]="'Aktionen für ' + node.title"
-              [matMenuTriggerFor]="bookActionsMenu"
-              [matMenuTriggerData]="{ book: node }"
-            >
-              <mat-icon aria-hidden="true">more_vert</mat-icon>
-            </button>
+            @if (node.kind === 'chapter') {
+              <button
+                matButton
+                class="chapter-tree-link"
+                type="button"
+                [attr.aria-label]="'Kapitel ' + node.title + ' öffnen'"
+                (click)="openChapter(node)"
+              >
+                <mat-icon aria-hidden="true">description</mat-icon>
+                <span>{{ node.title }}</span>
+              </button>
+            } @else {
+              <span class="book-tree-toggle-spacer" aria-hidden="true"></span>
+              <mat-icon aria-hidden="true">menu_book</mat-icon>
+              <span class="book-title">{{ node.title }}</span>
+              <button
+                class="book-tree-action-menu"
+                matIconButton
+                type="button"
+                [attr.aria-label]="'Aktionen für ' + node.title"
+                [matMenuTriggerFor]="bookActionsMenu"
+                [matMenuTriggerData]="{ book: node }"
+              >
+                <mat-icon aria-hidden="true">more_vert</mat-icon>
+              </button>
+            }
           </mat-tree-node>
 
           <mat-tree-node
             *matTreeNodeDef="let node; when: hasChild"
             matTreeNodePadding
-            matTreeNodeToggle
             [cdkTreeNodeTypeaheadLabel]="node.title"
             class="book-tree-node"
           >
@@ -109,6 +126,7 @@
                 {{ bookTree.isExpanded(node) ? 'expand_more' : 'chevron_right' }}
               </mat-icon>
             </button>
+            <mat-icon aria-hidden="true">menu_book</mat-icon>
             <span class="book-title">{{ node.title }}</span>
             <button
               class="book-tree-action-menu"
