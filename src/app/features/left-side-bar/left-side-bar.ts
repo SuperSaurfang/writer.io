@@ -108,7 +108,12 @@ export class LeftSideBar {
     })),
   );
   protected readonly getBookTreeChildren = (node: ProjectTreeNode) => node.children;
-  protected readonly trackBookTreeNode = (_: number, node: ProjectTreeNode) => node.id;
+  protected readonly getBookTreeExpansionKey = (node: ProjectTreeNode) =>
+    `${node.kind}:${node.id}`;
+  protected readonly trackBookTreeNode = (_: number, node: ProjectTreeNode) =>
+    node.kind === 'book'
+      ? `${node.id}:${node.children.length > 0 ? 'branch' : 'leaf'}`
+      : `${node.id}:chapter`;
   protected readonly isLoading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly lastOpenedProjectError = signal<string | null>(null);
@@ -291,13 +296,13 @@ export class LeftSideBar {
 
         afterNextRender(
           () => {
-              const bookTreeNode = this.bookTreeData().find(
-                (node): node is BookTreeNode =>
-                  node.kind === 'book' && node.id === chapter.bookId,
-              );
-              if (bookTreeNode) {
-                this.bookTree()?.expand(bookTreeNode);
-              }
+            const bookTreeNode = this.bookTreeData().find(
+              (node): node is BookTreeNode =>
+                node.kind === 'book' && node.id === chapter.bookId,
+            );
+            if (bookTreeNode) {
+              this.bookTree()?.expand(bookTreeNode);
+            }
           },
           { injector: this.injector },
         );

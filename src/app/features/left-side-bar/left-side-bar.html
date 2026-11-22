@@ -75,6 +75,7 @@
           aria-label="Bücher und Kapitel"
           [dataSource]="bookTreeData()"
           [childrenAccessor]="getBookTreeChildren"
+          [expansionKey]="getBookTreeExpansionKey"
           [trackBy]="trackBookTreeNode"
         >
           <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding>

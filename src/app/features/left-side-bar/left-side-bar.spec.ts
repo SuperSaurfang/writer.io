@@ -262,6 +262,32 @@ describe('LeftSideBar', () => {
     await fixture.whenRenderingDone();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('The Arrival');
+    let bookToggle = fixture.nativeElement.querySelector(
+      'button[aria-label^="Kapitel von"]',
+    ) as HTMLButtonElement;
+    expect(bookToggle.getAttribute('aria-label')).toBe(
+      'Kapitel von The Clockwork Garden ausblenden',
+    );
+    bookToggle.click();
+    fixture.detectChanges();
+    await fixture.whenRenderingDone();
+    bookToggle = fixture.nativeElement.querySelector(
+      'button[aria-label^="Kapitel von"]',
+    ) as HTMLButtonElement;
+    expect(bookToggle.getAttribute('aria-label')).toBe(
+      'Kapitel von The Clockwork Garden anzeigen',
+    );
+    expect(fixture.nativeElement.textContent).not.toContain('The Arrival');
+    bookToggle.click();
+    fixture.detectChanges();
+    await fixture.whenRenderingDone();
+    bookToggle = fixture.nativeElement.querySelector(
+      'button[aria-label^="Kapitel von"]',
+    ) as HTMLButtonElement;
+    expect(bookToggle.getAttribute('aria-label')).toBe(
+      'Kapitel von The Clockwork Garden ausblenden',
+    );
+    expect(fixture.nativeElement.textContent).toContain('The Arrival');
     expect(TestBed.inject(Router).url).toBe(
       '/app/write/project-id/books/book-id/chapters/chapter-id',
     );
