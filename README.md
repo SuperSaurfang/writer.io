@@ -54,6 +54,20 @@ ng e2e
 
 Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
 
+## Backend
+
+The ASP.NET Core API targets .NET 10. To run it locally:
+
+```bash
+dotnet run --project backend/Writer.Api
+```
+
+The API health endpoint is available at `http://localhost:5170/health`. To build the backend solution:
+
+```bash
+dotnet build writer.io.sln
+```
+
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
