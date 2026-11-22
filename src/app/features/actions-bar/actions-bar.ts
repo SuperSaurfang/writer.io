@@ -11,7 +11,7 @@ import { SideBarToggleService } from '@app/core/services';
 })
 export class ActionsBar {
   private sideBarToggleService = inject(SideBarToggleService);
-  
+
   toggleSearch() {
     this.sideBarToggleService.toggleSideBar('left');
   }

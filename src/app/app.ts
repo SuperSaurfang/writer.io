@@ -13,9 +13,9 @@ import { MainComponent } from '@app/features/main';
     MatSidenav,
     MatSidenavContainer,
     MatSidenavContent,
-],
+  ],
   templateUrl: './app.html',
-  styleUrl: './app.scss'
+  styleUrl: './app.scss',
 })
 export class App {
   protected readonly title = signal('Writer.io');
