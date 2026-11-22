@@ -38,6 +38,8 @@ var cookiePrefix = builder.Environment.IsDevelopment() ? "Writer" : "__Host-Writ
 
 builder.Services.AddDbContext<WriterDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddScoped<IUserAccountService, UserAccountService>();
+builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddValidation();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
@@ -124,5 +126,6 @@ if (app.Environment.IsDevelopment())
 
 app.MapHealthEndpoints();
 app.MapAuthEndpoints(frontendUri);
+app.MapProjectEndpoints();
 
 app.Run();

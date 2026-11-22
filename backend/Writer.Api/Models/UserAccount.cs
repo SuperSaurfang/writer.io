@@ -13,4 +13,6 @@ internal sealed class UserAccount
     public DateTimeOffset LastLoginAt { get; set; }
 
     public ICollection<ExternalLogin> ExternalLogins { get; } = [];
+
+    public ICollection<Project> Projects { get; } = [];
 }

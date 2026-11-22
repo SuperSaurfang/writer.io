@@ -1,0 +1,93 @@
+<main class="projects-page">
+  <header class="projects-header">
+    <div>
+      <h1>Meine Projekte</h1>
+      <p>Verwalte hier deine Schreibprojekte.</p>
+    </div>
+    <button class="create-project-button" matButton="elevated" (click)="openCreateDialog()">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Neues Projekt
+    </button>
+  </header>
+
+  @if (actionError(); as actionErrorMessage) {
+    <p class="action-error" role="alert">{{ actionErrorMessage }}</p>
+  }
+
+  @if (isLoading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Projekte werden geladen"></mat-progress-bar>
+  } @else if (error(); as errorMessage) {
+    <mat-card>
+      <mat-card-content>
+        <p role="alert">{{ errorMessage }}</p>
+        <button matButton="outlined" type="button" (click)="loadProjects()">
+          Erneut versuchen
+        </button>
+      </mat-card-content>
+    </mat-card>
+  } @else if (projects().length === 0) {
+    <mat-card>
+      <mat-card-content>
+        <h2>Noch keine Projekte</h2>
+        <p>Lege dein erstes Projekt an, um mit deiner Geschichte zu beginnen.</p>
+        <button matButton="outlined" type="button" (click)="openCreateDialog()">
+          Projekt erstellen
+        </button>
+      </mat-card-content>
+    </mat-card>
+  } @else {
+    <section class="project-grid" aria-label="Deine Projekte">
+      @for (project of projects(); track project.id) {
+        <mat-card class="project-card">
+          <mat-card-header>
+            <mat-card-title>{{ project.name }}</mat-card-title>
+          </mat-card-header>
+          <mat-card-content class="project-card-content">
+            <div class="project-details">
+              @if (project.description) {
+                <p>{{ project.description }}</p>
+              }
+              @if (project.genre) {
+                <p><strong>Genre:</strong> {{ project.genre }}</p>
+              }
+            </div>
+            <div class="project-dates" aria-label="Projektdaten">
+              <p>
+                <strong>Erstellt:</strong>
+                <time [attr.datetime]="project.createdAt">{{
+                  project.createdAt | date: 'mediumDate'
+                }}</time>
+              </p>
+              <p>
+                <strong>Zuletzt bearbeitet:</strong>
+                <time [attr.datetime]="project.lastEditedAt">{{
+                  project.lastEditedAt | date: 'mediumDate'
+                }}</time>
+              </p>
+            </div>
+            <div class="project-actions">
+              <a
+                matMiniFab
+                class="open-project-button"
+                routerLink="/app/write"
+                [attr.aria-label]="'Projekt ' + project.name + ' öffnen'"
+              >
+                <mat-icon aria-hidden="true">open_in_new</mat-icon>
+              </a>
+              <button
+                matMiniFab
+                class="delete-project-button"
+                type="button"
+                [attr.aria-label]="'Projekt ' + project.name + ' löschen'"
+                [disabled]="isDeleting()"
+                (click)="deleteProject(project)"
+              >
+                <mat-icon aria-hidden="true">delete</mat-icon>
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    </section>
+  }
+</main>

@@ -1,0 +1,26 @@
+@baseUrl = http://localhost:5170
+
+### List the authenticated user's projects
+GET {{baseUrl}}/api/projects
+
+### Get a project owned by the authenticated user
+GET {{baseUrl}}/api/projects/00000000-0000-0000-0000-000000000000
+
+### Get a request token before creating a project
+# @name antiforgery
+GET {{baseUrl}}/api/auth/antiforgery
+
+### Create a project
+POST {{baseUrl}}/api/projects
+Content-Type: application/json
+X-CSRF-TOKEN: {{antiforgery.response.body.requestToken}}
+
+{
+  "name": "The Clockwork Garden",
+  "description": "A novel about a botanist exploring an abandoned mechanical city.",
+  "genre": "Fantasy"
+}
+
+### Delete a project (returns 404 if it does not exist or is not owned by the current user)
+DELETE {{baseUrl}}/api/projects/00000000-0000-0000-0000-000000000000
+X-CSRF-TOKEN: {{antiforgery.response.body.requestToken}}

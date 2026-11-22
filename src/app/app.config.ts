@@ -4,7 +4,11 @@ import { provideRouter } from '@angular/router';
 
 import { provideEnvironment } from '../environments';
 import { routes } from './app.routes';
-import { provideAuthService, provideSideBarToggleService } from './core/services';
+import {
+  provideAuthService,
+  provideProjectsService,
+  provideSideBarToggleService,
+} from './core/services';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -13,6 +17,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideEnvironment(),
     provideAuthService(),
+    provideProjectsService(),
     provideSideBarToggleService(),
   ],
 };

@@ -4,7 +4,13 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { MatMenuHarness } from '@angular/material/menu/testing';
 import { provideRouter, Router } from '@angular/router';
-import { AuthService, provideAuthService, provideSideBarToggleService } from '@app/core/services';
+import {
+  AuthService,
+  SideBarToggleService,
+  provideAuthService,
+  provideProjectsService,
+  provideSideBarToggleService,
+} from '@app/core/services';
 import { APP_ENVIRONMENT } from '@environments';
 import type { AppEnvironment } from '@environments';
 import { App } from './app';
@@ -23,6 +29,7 @@ describe('App', () => {
         provideRouter(routes),
         { provide: APP_ENVIRONMENT, useValue: testEnvironment },
         provideAuthService(),
+        provideProjectsService(),
         provideSideBarToggleService(),
       ],
     }).compileComponents();
@@ -75,11 +82,51 @@ describe('App', () => {
     const items = await menu.getItems();
     expect(items).toHaveLength(2);
     expect(await items[0].getText()).toContain('Neues Projekt anlegen');
-    expect(await items[0].isDisabled()).toBe(true);
+    expect(await items[0].isDisabled()).toBe(false);
     expect(await items[1].getText()).toContain('Abmelden');
     expect(await items[1].isDisabled()).toBe(false);
 
     await menu.close();
+  });
+
+  it('should navigate to the project list from the user menu', async () => {
+    const fixture = createAuthenticatedFixture();
+    const router = TestBed.inject(Router);
+    const menu = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatMenuHarness);
+
+    await menu.open();
+    await menu.clickItem({ text: /Neues Projekt anlegen/ });
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/app/projects');
+    const projectsRequest = TestBed.inject(HttpTestingController).expectOne('/api/projects');
+    expect(projectsRequest.request.method).toBe('GET');
+    expect(projectsRequest.request.withCredentials).toBe(true);
+    projectsRequest.flush([]);
+
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-projects h1')?.textContent?.trim()).toBe(
+      'Meine Projekte',
+    );
+  });
+
+  it('should hide both sidebars on the project list and restore the left sidebar in the editor', async () => {
+    const fixture = createAuthenticatedFixture();
+    const router = TestBed.inject(Router);
+    const sideBarToggleService = TestBed.inject(SideBarToggleService);
+    sideBarToggleService.setSideBarOpen('left', true);
+    sideBarToggleService.setSideBarOpen('right', true);
+
+    await router.navigateByUrl('/app/projects');
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController).expectOne('/api/projects').flush([]);
+
+    expect(sideBarToggleService.isSideBarOpen()).toEqual({ left: false, right: false });
+
+    await router.navigateByUrl('/app/write');
+    fixture.detectChanges();
+
+    expect(sideBarToggleService.isSideBarOpen()).toEqual({ left: true, right: false });
   });
 
   it('should show initials when the user has no profile picture', () => {

@@ -17,7 +17,7 @@
             class="user-avatar"
             [src]="pictureUrl"
             alt=""
-            
+            referrerpolicy="no-referrer"
             (error)="onAvatarImageError(pictureUrl)"
           />
         } @else {
@@ -25,7 +25,7 @@
         }
       </button>
       <mat-menu #userMenu="matMenu">
-        <button mat-menu-item disabled>
+        <button mat-menu-item routerLink="/app/projects">
           <mat-icon aria-hidden="true">create_new_folder</mat-icon>
           <span>Neues Projekt anlegen</span>
         </button>

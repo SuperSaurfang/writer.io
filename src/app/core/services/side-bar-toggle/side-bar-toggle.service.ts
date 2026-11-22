@@ -11,6 +11,12 @@ export class SideBarToggleServiceImpl extends SideBarToggleService {
         }));
     }
 
+    override setSideBarOpen(side: Side, isOpen: boolean): void {
+        this.sideBarState.update((state) =>
+            state[side] === isOpen ? state : { ...state, [side]: isOpen },
+        );
+    }
+
     override get isSideBarOpen(): Signal<SideBarState> {
         return this.sideBarState;
     }

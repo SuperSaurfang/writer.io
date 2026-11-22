@@ -1,0 +1,17 @@
+using Writer.Api.Contracts;
+
+namespace Writer.Api.Services;
+
+internal interface IProjectService
+{
+    Task<IReadOnlyList<ProjectResponse>> GetAllAsync(Guid userId, CancellationToken cancellationToken);
+
+    Task<ProjectResponse?> GetByIdAsync(Guid userId, Guid projectId, CancellationToken cancellationToken);
+
+    Task<ProjectResponse> CreateAsync(
+        Guid userId,
+        CreateProjectRequest request,
+        CancellationToken cancellationToken);
+
+    Task<bool> DeleteAsync(Guid userId, Guid projectId, CancellationToken cancellationToken);
+}

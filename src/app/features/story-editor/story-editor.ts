@@ -1,7 +1,17 @@
-import { afterNextRender, Component, ElementRef, OnDestroy, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  ElementRef,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { Crepe, CrepeFeature } from '@milkdown/crepe';
 import { replaceAll } from '@milkdown/kit/utils';
+import { SideBarToggleService } from '@app/core/services';
 
 @Component({
   selector: 'app-story-editor',
@@ -9,8 +19,9 @@ import { replaceAll } from '@milkdown/kit/utils';
   templateUrl: './story-editor.html',
   styleUrl: './story-editor.scss',
 })
-export class StoryEditor implements OnDestroy {
+export class StoryEditor implements OnInit, OnDestroy {
   private readonly editorMount = viewChild.required<ElementRef<HTMLDivElement>>('editorMount');
+  private readonly sideBarToggleService = inject(SideBarToggleService);
   private editor: Crepe | null = null;
   private editorInitialized = false;
   private destroyed = false;
@@ -24,6 +35,10 @@ export class StoryEditor implements OnDestroy {
     afterNextRender(() => {
       void this.initializeEditor();
     });
+  }
+
+  ngOnInit(): void {
+    this.sideBarToggleService.setSideBarOpen('left', true);
   }
 
   ngOnDestroy(): void {

@@ -18,6 +18,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('@app/features/story-editor').then((module) => module.StoryEditor),
       },
+      {
+        path: 'projects',
+        loadComponent: () =>
+          import('@app/features/projects').then((module) => module.Projects),
+      },
     ],
   },
   {

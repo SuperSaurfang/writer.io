@@ -55,6 +55,41 @@ namespace Writer.Api.Data.Migrations
                     b.ToTable("ExternalLogins");
                 });
 
+            modelBuilder.Entity("Writer.Api.Models.Project", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("Genre")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTimeOffset>("LastEditedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("UserAccountId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserAccountId", "LastEditedAt");
+
+                    b.ToTable("Projects");
+                });
+
             modelBuilder.Entity("Writer.Api.Models.UserAccount", b =>
                 {
                     b.Property<Guid>("Id")
@@ -91,9 +126,22 @@ namespace Writer.Api.Data.Migrations
                     b.Navigation("UserAccount");
                 });
 
+            modelBuilder.Entity("Writer.Api.Models.Project", b =>
+                {
+                    b.HasOne("Writer.Api.Models.UserAccount", "UserAccount")
+                        .WithMany("Projects")
+                        .HasForeignKey("UserAccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UserAccount");
+                });
+
             modelBuilder.Entity("Writer.Api.Models.UserAccount", b =>
                 {
                     b.Navigation("ExternalLogins");
+
+                    b.Navigation("Projects");
                 });
 #pragma warning restore 612, 618
         }

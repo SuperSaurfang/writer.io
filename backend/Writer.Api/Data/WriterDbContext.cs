@@ -9,6 +9,8 @@ internal sealed class WriterDbContext(DbContextOptions<WriterDbContext> options)
 
     public DbSet<ExternalLogin> ExternalLogins => Set<ExternalLogin>();
 
+    public DbSet<Project> Projects => Set<Project>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<UserAccount>(entity =>
@@ -28,6 +30,19 @@ internal sealed class WriterDbContext(DbContextOptions<WriterDbContext> options)
             entity.HasOne(login => login.UserAccount)
                 .WithMany(user => user.ExternalLogins)
                 .HasForeignKey(login => login.UserAccountId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Project>(entity =>
+        {
+            entity.HasKey(project => project.Id);
+            entity.Property(project => project.Name).HasMaxLength(200).IsRequired();
+            entity.Property(project => project.Description).HasMaxLength(4000);
+            entity.Property(project => project.Genre).HasMaxLength(100);
+            entity.HasIndex(project => new { project.UserAccountId, project.LastEditedAt });
+            entity.HasOne(project => project.UserAccount)
+                .WithMany(user => user.Projects)
+                .HasForeignKey(project => project.UserAccountId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }
