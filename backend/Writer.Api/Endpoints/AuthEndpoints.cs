@@ -111,7 +111,8 @@ internal static class AuthEndpoints
                         user.Id,
                         user.Email,
                         user.DisplayName,
-                        principal.FindFirstValue(GooglePictureClaim)));
+                        principal.FindFirstValue(GooglePictureClaim),
+                        user.LastOpenedProjectId));
             })
             .RequireAuthorization()
             .WithName("GetCurrentUser")

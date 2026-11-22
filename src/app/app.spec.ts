@@ -37,7 +37,10 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  function createAuthenticatedFixture(pictureUrl: string | null = null) {
+  function createAuthenticatedFixture(
+    pictureUrl: string | null = null,
+    lastOpenedProjectId: string | null = null,
+  ) {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     TestBed.inject(HttpTestingController).expectOne(`${authUrl}/me`).flush({
@@ -45,6 +48,7 @@ describe('App', () => {
       email: 'ada@example.com',
       displayName: 'Ada Lovelace',
       pictureUrl,
+      lastOpenedProjectId,
     });
     fixture.detectChanges();
     return fixture;
@@ -128,6 +132,10 @@ describe('App', () => {
 
     await router.navigateByUrl('/app/write/project-id');
     fixture.detectChanges();
+    http.expectOne(`${authUrl}/antiforgery`).flush({ requestToken: 'request-token' });
+    const rememberProjectRequest = http.expectOne('/api/projects/project-id/last-opened');
+    expect(rememberProjectRequest.request.method).toBe('PUT');
+    rememberProjectRequest.flush(null, { status: 204, statusText: 'No Content' });
     http.expectOne('/api/projects/project-id').flush({
       id: 'project-id',
       name: 'The Clockwork Garden',
@@ -140,6 +148,35 @@ describe('App', () => {
     fixture.detectChanges();
 
     expect(sideBarToggleService.isSideBarOpen()).toEqual({ left: true, right: false });
+    expect(fixture.nativeElement.querySelector('.project-header h2')?.textContent?.trim()).toBe(
+      'The Clockwork Garden',
+    );
+  });
+
+  it('opens the last project automatically after login', async () => {
+    const fixture = createAuthenticatedFixture(null, 'project-id');
+    const router = TestBed.inject(Router);
+    const http = TestBed.inject(HttpTestingController);
+
+    await router.navigateByUrl('/');
+    await fixture.whenStable();
+    expect(router.url).toBe('/app/write/project-id');
+
+    http.expectOne(`${authUrl}/antiforgery`).flush({ requestToken: 'request-token' });
+    const rememberProjectRequest = http.expectOne('/api/projects/project-id/last-opened');
+    expect(rememberProjectRequest.request.method).toBe('PUT');
+    rememberProjectRequest.flush(null, { status: 204, statusText: 'No Content' });
+    http.expectOne('/api/projects/project-id').flush({
+      id: 'project-id',
+      name: 'The Clockwork Garden',
+      description: null,
+      genre: 'Fantasy',
+      createdAt: '2026-01-01T10:00:00Z',
+      lastEditedAt: '2026-01-01T10:00:00Z',
+    });
+    http.expectOne('/api/projects/project-id/books').flush([]);
+
+    fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.project-header h2')?.textContent?.trim()).toBe(
       'The Clockwork Garden',
     );

@@ -38,6 +38,36 @@ internal sealed class ProjectService(WriterDbContext dbContext) : IProjectServic
         return project is null ? null : ToResponse(project);
     }
 
+    public async Task<bool> MarkAsLastOpenedAsync(
+        Guid userId,
+        Guid projectId,
+        CancellationToken cancellationToken)
+    {
+        var user = await dbContext.UserAccounts
+            .SingleOrDefaultAsync(user => user.Id == userId, cancellationToken);
+        if (user is null)
+        {
+            return false;
+        }
+
+        var ownsProject = await dbContext.Projects
+            .AnyAsync(
+                project => project.Id == projectId && project.UserAccountId == userId,
+                cancellationToken);
+        if (!ownsProject)
+        {
+            return false;
+        }
+
+        if (user.LastOpenedProjectId != projectId)
+        {
+            user.LastOpenedProjectId = projectId;
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+        return true;
+    }
+
     public async Task<ProjectResponse> CreateAsync(
         Guid userId,
         CreateProjectRequest request,

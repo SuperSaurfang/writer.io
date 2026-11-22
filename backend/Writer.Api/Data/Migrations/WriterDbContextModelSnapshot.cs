@@ -141,7 +141,12 @@ namespace Writer.Api.Data.Migrations
                     b.Property<DateTimeOffset>("LastLoginAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("LastOpenedProjectId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("LastOpenedProjectId");
 
                     b.ToTable("UserAccounts");
                 });
@@ -177,6 +182,16 @@ namespace Writer.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("UserAccount");
+                });
+
+            modelBuilder.Entity("Writer.Api.Models.UserAccount", b =>
+                {
+                    b.HasOne("Writer.Api.Models.Project", "LastOpenedProject")
+                        .WithMany()
+                        .HasForeignKey("LastOpenedProjectId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("LastOpenedProject");
                 });
 
             modelBuilder.Entity("Writer.Api.Models.Project", b =>

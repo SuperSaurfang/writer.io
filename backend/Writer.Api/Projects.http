@@ -10,6 +10,10 @@ GET {{baseUrl}}/api/projects/00000000-0000-0000-0000-000000000000
 # @name antiforgery
 GET {{baseUrl}}/api/auth/antiforgery
 
+### Remember a project as the most recently opened one
+PUT {{baseUrl}}/api/projects/00000000-0000-0000-0000-000000000000/last-opened
+X-CSRF-TOKEN: {{antiforgery.response.body.requestToken}}
+
 ### Create a project
 POST {{baseUrl}}/api/projects
 Content-Type: application/json

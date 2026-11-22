@@ -26,6 +26,19 @@ export class ProjectsServiceImpl extends ProjectsService {
     return this.http.get<Project>(`${this.projectsUrl}/${projectId}`, { withCredentials: true });
   }
 
+  override markAsLastOpened(projectId: string): Observable<void> {
+    return this.http
+      .get<AntiforgeryTokenResponse>(`${this.authUrl}/antiforgery`, { withCredentials: true })
+      .pipe(
+        switchMap(({ requestToken }) =>
+          this.http.put<void>(`${this.projectsUrl}/${projectId}/last-opened`, null, {
+            headers: new HttpHeaders({ 'X-CSRF-TOKEN': requestToken }),
+            withCredentials: true,
+          }),
+        ),
+      );
+  }
+
   override create(request: CreateProjectRequest): Observable<Project> {
     return this.http
       .get<AntiforgeryTokenResponse>(`${this.authUrl}/antiforgery`, { withCredentials: true })

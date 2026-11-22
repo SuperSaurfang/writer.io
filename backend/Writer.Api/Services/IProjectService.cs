@@ -8,6 +8,11 @@ internal interface IProjectService
 
     Task<ProjectResponse?> GetByIdAsync(Guid userId, Guid projectId, CancellationToken cancellationToken);
 
+    Task<bool> MarkAsLastOpenedAsync(
+        Guid userId,
+        Guid projectId,
+        CancellationToken cancellationToken);
+
     Task<ProjectResponse> CreateAsync(
         Guid userId,
         CreateProjectRequest request,

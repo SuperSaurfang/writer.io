@@ -20,8 +20,18 @@ export const authGuard: CanActivateFn = () => {
 };
 
 export const guestGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
   const router = inject(Router);
   return resolvedAuthStatus().pipe(
-    map((status) => (status === 'authenticated' ? router.createUrlTree(['/app']) : true)),
+    map((status) => {
+      if (status !== 'authenticated') {
+        return true;
+      }
+
+      const lastOpenedProjectId = auth.currentUser()?.lastOpenedProjectId;
+      return lastOpenedProjectId
+        ? router.createUrlTree(['/app/write', lastOpenedProjectId])
+        : router.createUrlTree(['/app']);
+    }),
   );
 };

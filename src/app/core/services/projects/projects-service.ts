@@ -20,6 +20,8 @@ export abstract class ProjectsService {
 
   abstract getById(projectId: string): Observable<Project>;
 
+  abstract markAsLastOpened(projectId: string): Observable<void>;
+
   abstract create(request: CreateProjectRequest): Observable<Project>;
 
   abstract deleteProject(projectId: string): Observable<void>;

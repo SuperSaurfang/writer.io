@@ -9,6 +9,9 @@
       <mat-icon aria-hidden="true">auto_stories</mat-icon>
       <h2>{{ currentProject.name }}</h2>
     </header>
+    @if (lastOpenedProjectError(); as lastOpenedError) {
+      <p class="sidebar-message" role="alert">{{ lastOpenedError }}</p>
+    }
 
     <section class="sidebar-section" aria-labelledby="characters-heading">
       <h3 id="characters-heading">Charaktere</h3>

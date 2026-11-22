@@ -71,6 +71,21 @@ describe('ProjectsServiceImpl', () => {
     });
   });
 
+  it('marks a project as last opened with an antiforgery token', () => {
+    const service = TestBed.inject(ProjectsService);
+    const http = TestBed.inject(HttpTestingController);
+
+    service.markAsLastOpened('project-id').subscribe();
+
+    const antiforgeryRequest = http.expectOne(antiforgeryUrl);
+    antiforgeryRequest.flush({ requestToken: 'request-token' });
+    const request = http.expectOne(`${projectsUrl}/project-id/last-opened`);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.headers.get('X-CSRF-TOKEN')).toBe('request-token');
+    expect(request.request.withCredentials).toBe(true);
+    request.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
   it('creates a project with the session cookie', () => {
     const service = TestBed.inject(ProjectsService);
     const http = TestBed.inject(HttpTestingController);

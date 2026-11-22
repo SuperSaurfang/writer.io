@@ -63,6 +63,49 @@ internal static class ProjectEndpoints
             .Produces(StatusCodes.Status404NotFound)
             .Produces(StatusCodes.Status401Unauthorized);
 
+        group.MapPut("/{projectId:guid}/last-opened",
+                async Task<Results<
+                    NoContent,
+                    NotFound,
+                    UnauthorizedHttpResult,
+                    BadRequest<ProblemDetails>>> (
+                    Guid projectId,
+                    ClaimsPrincipal principal,
+                    IProjectService projectService,
+                    HttpContext context,
+                    IAntiforgery antiforgery,
+                    CancellationToken cancellationToken) =>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (!await antiforgery.IsRequestValidAsync(context))
+                    {
+                        return TypedResults.BadRequest(new ProblemDetails
+                        {
+                            Title = "A valid antiforgery token is required.",
+                            Status = StatusCodes.Status400BadRequest,
+                        });
+                    }
+
+                    var userId = GetUserId(principal);
+                    if (userId is null)
+                    {
+                        return TypedResults.Unauthorized();
+                    }
+
+                    var updated = await projectService.MarkAsLastOpenedAsync(
+                        userId.Value,
+                        projectId,
+                        cancellationToken);
+                    return updated ? TypedResults.NoContent() : TypedResults.NotFound();
+                })
+            .WithName("MarkProjectAsLastOpened")
+            .WithSummary("Remember a project as the current user's most recently opened project")
+            .WithDescription("Updates the preference only when the project belongs to the authenticated user.")
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status400BadRequest);
+
         group.MapPost("/", async Task<Results<
                 Created<ProjectResponse>,
                 UnauthorizedHttpResult,

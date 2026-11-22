@@ -82,6 +82,7 @@ export class LeftSideBar {
   protected readonly trackBookTreeNode = (_: number, node: BookTreeNode) => node.id;
   protected readonly isLoading = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly lastOpenedProjectError = signal<string | null>(null);
   protected readonly bookActionError = signal<string | null>(null);
   protected readonly isDeletingBook = signal(false);
   hasChild = (_: number, node: BookTreeNode) => !!node.children && node.children.length > 0;
@@ -93,6 +94,26 @@ export class LeftSideBar {
       startWith(this.getActiveProjectId()),
       distinctUntilChanged(),
     );
+
+    activeProjectIds
+      .pipe(
+        tap(() => this.lastOpenedProjectError.set(null)),
+        switchMap((projectId) =>
+          projectId
+            ? this.projectsService.markAsLastOpened(projectId).pipe(
+                catchError((error: unknown) => {
+                  console.error('Zuletzt geöffnetes Projekt konnte nicht gespeichert werden.', error);
+                  this.lastOpenedProjectError.set(
+                    'Das zuletzt geöffnete Projekt konnte nicht gespeichert werden.',
+                  );
+                  return of(undefined);
+                }),
+              )
+            : of(undefined),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe();
 
     merge(
       activeProjectIds,

@@ -5,4 +5,5 @@ public sealed record CurrentUserResponse(
     Guid Id,
     string? Email,
     string? DisplayName,
-    string? PictureUrl);
+    string? PictureUrl,
+    Guid? LastOpenedProjectId);

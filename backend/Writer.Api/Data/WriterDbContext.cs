@@ -20,6 +20,10 @@ internal sealed class WriterDbContext(DbContextOptions<WriterDbContext> options)
             entity.HasKey(user => user.Id);
             entity.Property(user => user.Email).HasMaxLength(320);
             entity.Property(user => user.DisplayName).HasMaxLength(200);
+            entity.HasOne(user => user.LastOpenedProject)
+                .WithMany()
+                .HasForeignKey(user => user.LastOpenedProjectId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<ExternalLogin>(entity =>

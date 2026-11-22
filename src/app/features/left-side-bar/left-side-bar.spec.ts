@@ -63,6 +63,10 @@ describe('LeftSideBar', () => {
     fixture.detectChanges();
 
     const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/auth/antiforgery').flush({ requestToken: 'request-token' });
+    const rememberProjectRequest = http.expectOne('/api/projects/project-id/last-opened');
+    expect(rememberProjectRequest.request.method).toBe('PUT');
+    rememberProjectRequest.flush(null, { status: 204, statusText: 'No Content' });
     http.expectOne('/api/projects/project-id').flush({
       id: 'project-id',
       name: 'The Clockwork Garden',

@@ -7,6 +7,7 @@ export interface AuthenticatedUser {
   email: string | null;
   displayName: string | null;
   pictureUrl: string | null;
+  lastOpenedProjectId: string | null;
 }
 
 export abstract class AuthService {
