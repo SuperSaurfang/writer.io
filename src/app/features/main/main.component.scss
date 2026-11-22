@@ -7,5 +7,20 @@
 
   .drawer-container {
     height: 100%;
+    width: 100%;
+  }
+
+  mat-drawer,
+  mat-drawer-content {
+    box-sizing: border-box;
+  }
+
+  mat-drawer {
+    overflow: hidden;
+  }
+
+  mat-drawer-content {
+    min-width: 0;
+    overflow: auto;
   }
 }

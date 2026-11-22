@@ -1,5 +1,5 @@
-<mat-drawer-container class="drawer-container">
-  <mat-drawer mode="side" opened appResize>
+<mat-drawer-container class="drawer-container" autosize>
+  <mat-drawer mode="side" opened appResize="start">
     <app-left-side-bar></app-left-side-bar>
   </mat-drawer>
 
@@ -7,7 +7,7 @@
     <app-main-section></app-main-section>
   </mat-drawer-content>
 
-  <mat-drawer mode="side" opened position="end" appResize>
+  <mat-drawer mode="side" opened position="end" appResize="end">
     <app-right-side-bar></app-right-side-bar>
   </mat-drawer>
 </mat-drawer-container>

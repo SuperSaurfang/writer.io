@@ -1,0 +1,31 @@
+:host {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 100;
+  width: 8px;
+  height: 100%;
+}
+
+:host.control-end {
+  right: auto;
+  left: 0;
+}
+
+.resize-control {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+  transition: background-color 120ms ease;
+}
+
+.resize-control:hover,
+:host.is-resizing .resize-control {
+  background-color: color-mix(in srgb, var(--mat-sys-primary) 35%, transparent);
+}
