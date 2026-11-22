@@ -62,11 +62,31 @@ The ASP.NET Core API targets .NET 10. To run it locally:
 dotnet run --project backend/Writer.Api
 ```
 
-The API health endpoint is available at `http://localhost:5170/health`. To build the backend solution:
+Configure the PostgreSQL connection string as shown in the Google sign-in setup below before starting the API. Startup fails explicitly if required database or frontend-origin settings are missing. The API health endpoint is available at `http://localhost:5170/health`. To build the backend solution:
 
 ```bash
 dotnet build writer.io.sln
 ```
+
+### Google sign-in development setup
+
+Initialize User Secrets and configure a local PostgreSQL connection plus Google OAuth credentials:
+
+```bash
+dotnet user-secrets init --project backend/Writer.Api
+dotnet user-secrets set "ConnectionStrings:WriterDatabase" "Host=localhost;Database=writer_io;Username=writer;Password=your-local-password" --project backend/Writer.Api
+dotnet user-secrets set "Authentication:Google:ClientId" "your-google-client-id" --project backend/Writer.Api
+dotnet user-secrets set "Authentication:Google:ClientSecret" "your-google-client-secret" --project backend/Writer.Api
+```
+
+Restore the local EF Core tool and apply the included initial database migration:
+
+```bash
+dotnet tool restore
+dotnet tool run dotnet-ef database update --project backend/Writer.Api --startup-project backend/Writer.Api
+```
+
+Register `http://localhost:5170/signin-google` as an authorized redirect URI in the Google OAuth client. The API creates a local account on first successful sign-in, keyed by Google's stable subject ID rather than email. Auth endpoints are documented in `backend/Writer.Api/Auth.http`. Production must configure an HTTPS `Frontend:BaseUrl`, `Cors:AllowedOrigins`, and secrets outside the repository.
 
 ## Additional Resources
 

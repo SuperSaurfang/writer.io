@@ -1,0 +1,15 @@
+@baseUrl = http://localhost:5170
+
+### Start Google login (opens the browser redirect to Google)
+GET {{baseUrl}}/api/auth/google/login
+
+### Get the signed-in user's account
+GET {{baseUrl}}/api/auth/me
+
+### Get an antiforgery request token before logout
+# @name antiforgery
+GET {{baseUrl}}/api/auth/antiforgery
+
+### End the current session
+POST {{baseUrl}}/api/auth/logout
+X-CSRF-TOKEN: {{antiforgery.response.body.$.requestToken}}
