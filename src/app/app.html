@@ -12,7 +12,17 @@
         aria-label="Benutzermenü"
         [matMenuTriggerFor]="userMenu"
       >
-        <mat-icon aria-hidden="true">account_circle</mat-icon>
+        @if (avatarPictureUrl(); as pictureUrl) {
+          <img
+            class="user-avatar"
+            [src]="pictureUrl"
+            alt=""
+            
+            (error)="onAvatarImageError(pictureUrl)"
+          />
+        } @else {
+          <span class="user-initials" aria-hidden="true">{{ avatarInitials() }}</span>
+        }
       </button>
       <mat-menu #userMenu="matMenu">
         <button mat-menu-item disabled>

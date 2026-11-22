@@ -3,17 +3,11 @@ import { inject, Injectable, signal } from '@angular/core';
 import { switchMap } from 'rxjs';
 
 import { AuthService } from './auth-service';
-import type { AuthStatus } from './auth-service';
+import type { AuthenticatedUser, AuthStatus } from './auth-service';
 import { APP_ENVIRONMENT } from '@environments';
 
 interface AntiforgeryTokenResponse {
   requestToken: string;
-}
-
-interface CurrentUserResponse {
-  id: string;
-  email: string | null;
-  displayName: string | null;
 }
 
 @Injectable()
@@ -24,6 +18,7 @@ export class AuthServiceImpl extends AuthService {
 
   override readonly status = signal<AuthStatus>('loading');
   override readonly error = signal<string | null>(null);
+  override readonly currentUser = signal<AuthenticatedUser | null>(null);
 
   constructor() {
     super();
@@ -47,9 +42,13 @@ export class AuthServiceImpl extends AuthService {
         ),
       )
       .subscribe({
-        next: () => this.status.set('anonymous'),
+        next: () => {
+          this.currentUser.set(null);
+          this.status.set('anonymous');
+        },
         error: (error: unknown) => {
           if (error instanceof HttpErrorResponse && error.status === 401) {
+            this.currentUser.set(null);
             this.status.set('anonymous');
             return;
           }
@@ -60,9 +59,13 @@ export class AuthServiceImpl extends AuthService {
   }
 
   private loadCurrentUser(): void {
-    this.http.get<CurrentUserResponse>(`${this.authUrl}/me`, { withCredentials: true }).subscribe({
-      next: () => this.status.set('authenticated'),
+    this.http.get<AuthenticatedUser>(`${this.authUrl}/me`, { withCredentials: true }).subscribe({
+      next: (user) => {
+        this.currentUser.set(user);
+        this.status.set('authenticated');
+      },
       error: (error: unknown) => {
+        this.currentUser.set(null);
         if (error instanceof HttpErrorResponse && error.status === 401) {
           this.status.set('anonymous');
           return;

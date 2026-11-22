@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.EntityFrameworkCore;
@@ -97,6 +98,7 @@ if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(goo
         options.SignInScheme = AuthEndpoints.ExternalCookieScheme;
         options.CallbackPath = "/signin-google";
         options.SaveTokens = false;
+        options.ClaimActions.MapJsonKey("picture", "picture");
         options.Scope.Add("email");
         options.Scope.Add("profile");
     });

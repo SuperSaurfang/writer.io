@@ -12,6 +12,7 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 The public root route shows Google sign-in when no session is active; all routes under `/app` require an active session. During local development, the frontend connects to the API at `http://localhost:5170`; start the backend as described below as well.
+The user menu displays the Google profile photo when available and uses the user's initials as a fallback.
 
 ## Code scaffolding
 

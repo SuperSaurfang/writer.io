@@ -28,12 +28,15 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  function createAuthenticatedFixture() {
+  function createAuthenticatedFixture(pictureUrl: string | null = null) {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    TestBed.inject(HttpTestingController)
-      .expectOne(`${authUrl}/me`)
-      .flush({ id: 'user-id', email: 'user@example.com', displayName: 'User' });
+    TestBed.inject(HttpTestingController).expectOne(`${authUrl}/me`).flush({
+      id: 'user-id',
+      email: 'ada@example.com',
+      displayName: 'Ada Lovelace',
+      pictureUrl,
+    });
     fixture.detectChanges();
     return fixture;
   }
@@ -79,6 +82,34 @@ describe('App', () => {
     await menu.close();
   });
 
+  it('should show initials when the user has no profile picture', () => {
+    const fixture = createAuthenticatedFixture();
+
+    expect(fixture.nativeElement.querySelector('.user-initials')?.textContent?.trim()).toBe('AL');
+    expect(fixture.nativeElement.querySelector('.user-avatar')).toBeNull();
+  });
+
+  it('should show the provider profile picture when available', () => {
+    const pictureUrl = 'https://lh3.googleusercontent.com/profile-photo';
+    const fixture = createAuthenticatedFixture(pictureUrl);
+    const avatar = fixture.nativeElement.querySelector('.user-avatar') as HTMLImageElement | null;
+
+    expect(avatar?.getAttribute('src')).toBe(pictureUrl);
+    expect(avatar?.getAttribute('referrerpolicy')).toBe('no-referrer');
+    expect(fixture.nativeElement.querySelector('.user-initials')).toBeNull();
+  });
+
+  it('should fall back to initials when the profile picture fails to load', () => {
+    const fixture = createAuthenticatedFixture('https://lh3.googleusercontent.com/profile-photo');
+    const avatar = fixture.nativeElement.querySelector('.user-avatar') as HTMLImageElement | null;
+
+    avatar?.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.user-avatar')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.user-initials')?.textContent?.trim()).toBe('AL');
+  });
+
   it('should log out with an antiforgery token', async () => {
     const fixture = createAuthenticatedFixture();
     const menu = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatMenuHarness);
@@ -110,7 +141,7 @@ describe('App', () => {
     expect(router.url).toBe('/');
     expect(fixture.nativeElement.querySelector('app-login')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('mat-card')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('.google-login-button')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('mat-card-actions button')).toBeTruthy();
   });
 
   it('should render the write view inside the main section', async () => {

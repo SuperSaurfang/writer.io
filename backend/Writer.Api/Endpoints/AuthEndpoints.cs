@@ -15,6 +15,7 @@ internal static class AuthEndpoints
     internal const string ExternalCookieScheme = "ExternalCookie";
 
     private const string GoogleProvider = "Google";
+    private const string GooglePictureClaim = "picture";
 
     internal static WebApplication MapAuthEndpoints(this WebApplication app, Uri frontendBaseUrl)
     {
@@ -62,6 +63,11 @@ internal static class AuthEndpoints
                 {
                     claims.Add(new Claim(ClaimTypes.Email, user.Email));
                 }
+                var pictureUrl = GetHttpsPictureUrl(externalResult.Principal);
+                if (pictureUrl is not null)
+                {
+                    claims.Add(new Claim(GooglePictureClaim, pictureUrl));
+                }
 
                 var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
                 await context.SignInAsync(
@@ -101,7 +107,11 @@ internal static class AuthEndpoints
                 var user = await userAccountService.GetByIdAsync(id, cancellationToken);
                 return user is null
                     ? TypedResults.Unauthorized()
-                    : TypedResults.Ok(new CurrentUserResponse(user.Id, user.Email, user.DisplayName));
+                    : TypedResults.Ok(new CurrentUserResponse(
+                        user.Id,
+                        user.Email,
+                        user.DisplayName,
+                        principal.FindFirstValue(GooglePictureClaim)));
             })
             .RequireAuthorization()
             .WithName("GetCurrentUser")
@@ -154,5 +164,14 @@ internal static class AuthEndpoints
             RedirectUri = "/api/auth/google/callback",
         };
         return TypedResults.Challenge(properties, [GoogleDefaults.AuthenticationScheme]);
+    }
+
+    private static string? GetHttpsPictureUrl(ClaimsPrincipal principal)
+    {
+        var pictureUrl = principal.FindFirstValue(GooglePictureClaim);
+        return Uri.TryCreate(pictureUrl, UriKind.Absolute, out var uri) &&
+            uri.Scheme == Uri.UriSchemeHttps
+                ? uri.AbsoluteUri
+                : null;
     }
 }
