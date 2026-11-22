@@ -1,35 +1,96 @@
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatMenuHarness } from '@angular/material/menu/testing';
 import { provideRouter, Router } from '@angular/router';
-import { provideSideBarToggleService } from '@app/core/services';
+import { AuthService, provideAuthService, provideSideBarToggleService } from '@app/core/services';
+import { APP_ENVIRONMENT } from '@environments';
+import type { AppEnvironment } from '@environments';
 import { App } from './app';
 import { routes } from './app.routes';
 
 describe('App', () => {
+  const testEnvironment: AppEnvironment = { apiBaseUrl: '' };
+  const authUrl = `${testEnvironment.apiBaseUrl}/api/auth`;
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes), provideSideBarToggleService()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter(routes),
+        { provide: APP_ENVIRONMENT, useValue: testEnvironment },
+        provideAuthService(),
+        provideSideBarToggleService(),
+      ],
     }).compileComponents();
   });
 
-  it('should create the app', () => {
+  function createAuthenticatedFixture() {
     const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne(`${authUrl}/me`)
+      .flush({ id: 'user-id', email: 'user@example.com', displayName: 'User' });
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('should create the app', () => {
+    const fixture = createAuthenticatedFixture();
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
   });
 
   it('should render the app toolbar above the root router outlet', async () => {
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
+    const fixture = createAuthenticatedFixture();
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.app-toolbar span')?.textContent?.trim()).toBe('Writer.io');
     expect(compiled.querySelector('router-outlet')).toBeTruthy();
   });
 
-  it('should render the write view inside the main section', async () => {
-    const fixture = TestBed.createComponent(App);
+  it('should show the create-project entry in the user menu', async () => {
+    const fixture = createAuthenticatedFixture();
+
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const menu = await loader.getHarness(MatMenuHarness);
+    await menu.open();
+
+    const items = await menu.getItems();
+    expect(items).toHaveLength(2);
+    expect(await items[0].getText()).toContain('Neues Projekt anlegen');
+    expect(await items[0].isDisabled()).toBe(true);
+    expect(await items[1].getText()).toContain('Abmelden');
+    expect(await items[1].isDisabled()).toBe(false);
+
+    await menu.close();
+  });
+
+  it('should log out with an antiforgery token', async () => {
+    const fixture = createAuthenticatedFixture();
+    const menu = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatMenuHarness);
+    await menu.open();
+    await menu.clickItem({ text: /Abmelden/ });
+
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne(`${authUrl}/antiforgery`).flush({
+      requestToken: 'request-token',
+    });
+    const logoutRequest = http.expectOne(`${authUrl}/logout`);
+    expect(logoutRequest.request.method).toBe('POST');
+    expect(logoutRequest.request.headers.get('X-CSRF-TOKEN')).toBe('request-token');
+    expect(logoutRequest.request.withCredentials).toBe(true);
+    logoutRequest.flush(null);
+
     fixture.detectChanges();
+    expect(TestBed.inject(AuthService).status()).toBe('anonymous');
+  });
+
+  it('should render the write view inside the main section', async () => {
+    const fixture = createAuthenticatedFixture();
     const router = TestBed.inject(Router);
 
     await router.navigateByUrl('/');

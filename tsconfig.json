@@ -16,6 +16,7 @@
     "module": "preserve",
     "paths": {
       "@app/*": ["./src/app/*"],
+      "@environments": ["./src/environments/index.ts"],
       "@environments/*": ["./src/environments/*"]
     }
   },

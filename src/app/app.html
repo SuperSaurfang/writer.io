@@ -1,6 +1,36 @@
 <mat-toolbar class="app-toolbar">
   <span>{{ title() }}</span>
+  @if (auth.error(); as error) {
+    <span class="auth-error" role="alert">{{ error }}</span>
+  }
+  <div class="spacer"></div>
+  <div class="app-user">
+    <button
+      class="user-menu-trigger"
+      type="button"
+      aria-label="Benutzermenü"
+      [matMenuTriggerFor]="userMenu"
+    >
+      <mat-icon aria-hidden="true">account_circle</mat-icon>
+    </button>
+    <mat-menu #userMenu="matMenu">
+      <button mat-menu-item disabled>
+        <mat-icon aria-hidden="true">create_new_folder</mat-icon>
+        <span>Neues Projekt anlegen</span>
+      </button>
+      @if (auth.status() === 'authenticated') {
+        <button mat-menu-item (click)="auth.logout()">
+          <mat-icon aria-hidden="true">logout</mat-icon>
+          <span>Abmelden</span>
+        </button>
+      } @else if (auth.status() === 'anonymous') {
+        <button mat-menu-item (click)="auth.loginWithGoogle()">
+          <mat-icon aria-hidden="true">login</mat-icon>
+          <span>Mit Google anmelden</span>
+        </button>
+      }
+    </mat-menu>
+  </div>
 </mat-toolbar>
 
 <router-outlet></router-outlet>
-

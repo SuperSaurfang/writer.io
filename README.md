@@ -11,6 +11,7 @@ ng serve
 ```
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+The toolbar checks the current session and offers Google sign-in or sign-out. During local development, the frontend connects to the API at `http://localhost:5170`; start the backend as described below as well.
 
 ## Code scaffolding
 

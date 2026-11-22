@@ -1,0 +1,81 @@
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
+import { inject, Injectable, signal } from '@angular/core';
+import { switchMap } from 'rxjs';
+
+import { AuthService } from './auth-service';
+import type { AuthStatus } from './auth-service';
+import { APP_ENVIRONMENT } from '@environments';
+
+interface AntiforgeryTokenResponse {
+  requestToken: string;
+}
+
+interface CurrentUserResponse {
+  id: string;
+  email: string | null;
+  displayName: string | null;
+}
+
+@Injectable()
+export class AuthServiceImpl extends AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly environment = inject(APP_ENVIRONMENT);
+  private readonly authUrl = `${this.environment.apiBaseUrl.replace(/\/$/, '')}/api/auth`;
+
+  override readonly status = signal<AuthStatus>('loading');
+  override readonly error = signal<string | null>(null);
+
+  constructor() {
+    super();
+    this.loadCurrentUser();
+  }
+
+  override loginWithGoogle(): void {
+    window.location.assign(`${this.authUrl}/google/login`);
+  }
+
+  override logout(): void {
+    this.error.set(null);
+    this.http
+      .get<AntiforgeryTokenResponse>(`${this.authUrl}/antiforgery`, { withCredentials: true })
+      .pipe(
+        switchMap(({ requestToken }) =>
+          this.http.post<void>(`${this.authUrl}/logout`, null, {
+            headers: new HttpHeaders({ 'X-CSRF-TOKEN': requestToken }),
+            withCredentials: true,
+          }),
+        ),
+      )
+      .subscribe({
+        next: () => this.status.set('anonymous'),
+        error: (error: unknown) => {
+          if (error instanceof HttpErrorResponse && error.status === 401) {
+            this.status.set('anonymous');
+            return;
+          }
+
+          this.reportError('Abmelden fehlgeschlagen. Bitte versuche es erneut.', error);
+        },
+      });
+  }
+
+  private loadCurrentUser(): void {
+    this.http.get<CurrentUserResponse>(`${this.authUrl}/me`, { withCredentials: true }).subscribe({
+      next: () => this.status.set('authenticated'),
+      error: (error: unknown) => {
+        if (error instanceof HttpErrorResponse && error.status === 401) {
+          this.status.set('anonymous');
+          return;
+        }
+
+        this.status.set('error');
+        this.reportError('Anmeldestatus konnte nicht geladen werden.', error);
+      },
+    });
+  }
+
+  private reportError(message: string, error: unknown): void {
+    console.error(message, error);
+    this.error.set(message);
+  }
+}

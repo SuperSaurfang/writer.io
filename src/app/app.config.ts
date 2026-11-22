@@ -1,13 +1,18 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 
+import { provideEnvironment } from '../environments';
 import { routes } from './app.routes';
-import { provideSideBarToggleService } from './core/services/side-bar-toggle';
+import { provideAuthService, provideSideBarToggleService } from './core/services';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    provideHttpClient(),
     provideRouter(routes),
-    provideSideBarToggleService()
-  ]
+    provideEnvironment(),
+    provideAuthService(),
+    provideSideBarToggleService(),
+  ],
 };
