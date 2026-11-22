@@ -53,7 +53,7 @@ internal sealed class BookService(WriterDbContext dbContext) : IBookService
     public async Task<BookResponse?> CreateAsync(
         Guid userId,
         Guid projectId,
-        CreateBookRequest request,
+        BookRequest request,
         CancellationToken cancellationToken)
     {
         var project = await dbContext.Projects
@@ -79,6 +79,61 @@ internal sealed class BookService(WriterDbContext dbContext) : IBookService
         dbContext.Books.Add(book);
         await dbContext.SaveChangesAsync(cancellationToken);
         return ToResponse(book);
+    }
+
+    public async Task<BookResponse?> UpdateAsync(
+        Guid userId,
+        Guid projectId,
+        Guid bookId,
+        BookRequest request,
+        CancellationToken cancellationToken)
+    {
+        var book = await dbContext.Books
+            .Include(book => book.Project)
+            .SingleOrDefaultAsync(
+                book =>
+                    book.Id == bookId &&
+                    book.ProjectId == projectId &&
+                    book.Project.UserAccountId == userId,
+                cancellationToken);
+        if (book is null)
+        {
+            return null;
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        book.Title = request.Title.Trim();
+        book.Description = NormalizeOptionalText(request.Description);
+        book.LastEditedAt = now;
+        book.Project.LastEditedAt = now;
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return ToResponse(book);
+    }
+
+    public async Task<bool> DeleteAsync(
+        Guid userId,
+        Guid projectId,
+        Guid bookId,
+        CancellationToken cancellationToken)
+    {
+        var book = await dbContext.Books
+            .Include(book => book.Project)
+            .SingleOrDefaultAsync(
+                book =>
+                    book.Id == bookId &&
+                    book.ProjectId == projectId &&
+                    book.Project.UserAccountId == userId,
+                cancellationToken);
+        if (book is null)
+        {
+            return false;
+        }
+
+        book.Project.LastEditedAt = DateTimeOffset.UtcNow;
+        dbContext.Books.Remove(book);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return true;
     }
 
     private static BookResponse ToResponse(Book book) =>

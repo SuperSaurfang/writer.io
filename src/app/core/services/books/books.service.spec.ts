@@ -76,4 +76,43 @@ describe('BooksServiceImpl', () => {
       lastEditedAt: '2026-01-01T10:00:00Z',
     });
   });
+
+  it('updates a book with an antiforgery token and the session cookie', () => {
+    const service = TestBed.inject(BooksService);
+    const http = TestBed.inject(HttpTestingController);
+    const requestBody = {
+      title: 'The Clockwork Garden - Revised',
+      description: 'The revised first volume.',
+    };
+
+    service.update('project-id', 'book-id', requestBody).subscribe();
+
+    http.expectOne(antiforgeryUrl).flush({ requestToken: 'request-token' });
+    const request = http.expectOne(`${booksUrl}/book-id`);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual(requestBody);
+    expect(request.request.headers.get('X-CSRF-TOKEN')).toBe('request-token');
+    expect(request.request.withCredentials).toBe(true);
+    request.flush({
+      id: 'book-id',
+      projectId: 'project-id',
+      ...requestBody,
+      createdAt: '2026-01-01T10:00:00Z',
+      lastEditedAt: '2026-01-02T10:00:00Z',
+    });
+  });
+
+  it('deletes a book with an antiforgery token and the session cookie', () => {
+    const service = TestBed.inject(BooksService);
+    const http = TestBed.inject(HttpTestingController);
+
+    service.delete('project-id', 'book-id').subscribe();
+
+    http.expectOne(antiforgeryUrl).flush({ requestToken: 'request-token' });
+    const request = http.expectOne(`${booksUrl}/book-id`);
+    expect(request.request.method).toBe('DELETE');
+    expect(request.request.headers.get('X-CSRF-TOKEN')).toBe('request-token');
+    expect(request.request.withCredentials).toBe(true);
+    request.flush(null, { status: 204, statusText: 'No Content' });
+  });
 });

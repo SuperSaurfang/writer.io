@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
-import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import {
   MatNestedTreeNode,
@@ -29,6 +29,7 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
+import { DeleteBookDialog } from './delete-book-dialog';
 import { CreateBookDialog } from './create-book-dialog';
 
 type BookTreeNode = {
@@ -46,6 +47,7 @@ type BookTreeNode = {
     MatIcon,
     MatIconButton,
     MatMenu,
+    MatMenuContent,
     MatMenuItem,
     MatMenuTrigger,
     MatProgressBar,
@@ -80,6 +82,8 @@ export class LeftSideBar {
   protected readonly trackBookTreeNode = (_: number, node: BookTreeNode) => node.id;
   protected readonly isLoading = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly bookActionError = signal<string | null>(null);
+  protected readonly isDeletingBook = signal(false);
   hasChild = (_: number, node: BookTreeNode) => !!node.children && node.children.length > 0;
 
   constructor() {
@@ -141,6 +145,7 @@ export class LeftSideBar {
       return;
     }
 
+    this.bookActionError.set(null);
     this.dialog
       .open<CreateBookDialog, { projectId: string; projectName: string }, Book>(
         CreateBookDialog,
@@ -155,6 +160,71 @@ export class LeftSideBar {
         if (book) {
           this.books.update((books) => [...books, book]);
         }
+      });
+  }
+
+  protected openEditBookDialog(bookNode: BookTreeNode): void {
+    const project = this.project();
+    const projectId = this.projectId();
+    const book = this.books().find((currentBook) => currentBook.id === bookNode.id);
+    if (!project || !projectId || !book) {
+      return;
+    }
+
+    this.bookActionError.set(null);
+    this.dialog
+      .open<
+        CreateBookDialog,
+        { projectId: string; projectName: string; book: Book },
+        Book
+      >(CreateBookDialog, {
+        data: { projectId, projectName: project.name, book },
+        width: '560px',
+        maxWidth: 'calc(100vw - 32px)',
+      })
+      .afterClosed()
+      .subscribe((updatedBook) => {
+        if (updatedBook) {
+          this.books.update((books) =>
+            books.map((currentBook) =>
+              currentBook.id === updatedBook.id ? updatedBook : currentBook,
+            ),
+          );
+        }
+      });
+  }
+
+  protected deleteBook(bookNode: BookTreeNode): void {
+    const projectId = this.projectId();
+    const book = this.books().find((currentBook) => currentBook.id === bookNode.id);
+    if (!projectId || !book || this.isDeletingBook()) {
+      return;
+    }
+
+    this.dialog
+      .open<DeleteBookDialog, { bookTitle: string }, boolean>(DeleteBookDialog, {
+        data: { bookTitle: book.title },
+        maxWidth: 'calc(100vw - 32px)',
+      })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (confirmed !== true || this.isDeletingBook()) {
+          return;
+        }
+
+        this.bookActionError.set(null);
+        this.isDeletingBook.set(true);
+        this.booksService.delete(projectId, book.id).subscribe({
+          next: () => {
+            this.books.update((books) => books.filter((currentBook) => currentBook.id !== book.id));
+            this.isDeletingBook.set(false);
+          },
+          error: (error: unknown) => {
+            console.error('Buch konnte nicht gelöscht werden.', error);
+            this.bookActionError.set('Das Buch konnte nicht gelöscht werden. Bitte versuche es erneut.');
+            this.isDeletingBook.set(false);
+          },
+        });
       });
   }
 

@@ -9,7 +9,7 @@ export interface Book {
   lastEditedAt: string;
 }
 
-export interface CreateBookRequest {
+export interface BookRequest {
   title: string;
   description: string | null;
 }
@@ -17,5 +17,13 @@ export interface CreateBookRequest {
 export abstract class BooksService {
   abstract getAll(projectId: string): Observable<readonly Book[]>;
 
-  abstract create(projectId: string, request: CreateBookRequest): Observable<Book>;
+  abstract create(projectId: string, request: BookRequest): Observable<Book>;
+
+  abstract update(
+    projectId: string,
+    bookId: string,
+    request: BookRequest,
+  ): Observable<Book>;
+
+  abstract delete(projectId: string, bookId: string): Observable<void>;
 }

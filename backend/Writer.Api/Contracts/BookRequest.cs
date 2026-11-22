@@ -2,8 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Writer.Api.Contracts;
 
-/// <summary>Payload for creating a book in a project.</summary>
-public sealed record CreateBookRequest
+/// <summary>Payload for creating or updating a book in a project.</summary>
+public sealed record BookRequest
 {
     /// <summary>The required title of the book.</summary>
     [Required, StringLength(200)]

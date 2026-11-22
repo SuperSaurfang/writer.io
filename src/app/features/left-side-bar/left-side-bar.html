@@ -36,19 +36,28 @@
       </mat-menu>
 
       <mat-menu #bookActionsMenu="matMenu">
-        <button mat-menu-item type="button">
-          <mat-icon aria-hidden="true">edit</mat-icon>
-          <span>Buch bearbeiten</span>
-        </button>
-        <button mat-menu-item type="button">
-          <mat-icon aria-hidden="true">add</mat-icon>
-          <span>Kapitel anlegen</span>
-        </button>
-        <button mat-menu-item type="button">
-          <mat-icon aria-hidden="true">delete</mat-icon>
-          <span>Buch löschen</span>
-        </button>
+        <ng-template matMenuContent let-book="book">
+          <button mat-menu-item type="button" (click)="openEditBookDialog(book)">
+            <mat-icon aria-hidden="true">edit</mat-icon>
+            <span>Buch bearbeiten</span>
+          </button>
+          <button mat-menu-item type="button">
+            <mat-icon aria-hidden="true">add</mat-icon>
+            <span>Kapitel anlegen</span>
+          </button>
+          <button mat-menu-item type="button" (click)="deleteBook(book)">
+            <mat-icon aria-hidden="true">delete</mat-icon>
+            <span>Buch löschen</span>
+          </button>
+        </ng-template>
       </mat-menu>
+
+      @if (bookActionError(); as actionError) {
+        <p class="sidebar-message" role="alert">{{ actionError }}</p>
+      }
+      @if (isDeletingBook()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Buch wird gelöscht" />
+      }
 
       @if (books().length === 0) {
         <p class="sidebar-message">Noch keine Bücher angelegt.</p>
@@ -68,18 +77,19 @@
               class="book-tree-action-menu"
               matIconButton
               type="button"
-              aria-label="Buchaktionen"
+              [attr.aria-label]="'Aktionen für ' + node.title"
               [matMenuTriggerFor]="bookActionsMenu"
-              >
-                <mat-icon aria-hidden="true">more_vert</mat-icon>
-              </button>
+              [matMenuTriggerData]="{ book: node }"
+            >
+              <mat-icon aria-hidden="true">more_vert</mat-icon>
+            </button>
           </mat-tree-node>
 
           <mat-tree-node
             *matTreeNodeDef="let node; when: hasChild"
             matTreeNodePadding
             matTreeNodeToggle
-            [cdkTreeNodeTypeaheadLabel]="node.name"
+            [cdkTreeNodeTypeaheadLabel]="node.title"
             class="book-tree-node"
           >
             <button
@@ -97,6 +107,16 @@
               </mat-icon>
             </button>
             <span class="book-title">{{ node.title }}</span>
+            <button
+              class="book-tree-action-menu"
+              matIconButton
+              type="button"
+              [attr.aria-label]="'Aktionen für ' + node.title"
+              [matMenuTriggerFor]="bookActionsMenu"
+              [matMenuTriggerData]="{ book: node }"
+            >
+              <mat-icon aria-hidden="true">more_vert</mat-icon>
+            </button>
           </mat-tree-node>
         </mat-tree>
       }

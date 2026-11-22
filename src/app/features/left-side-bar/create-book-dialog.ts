@@ -11,11 +11,12 @@ import {
 import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { BooksService } from '@app/core/services';
-import type { Book, CreateBookRequest } from '@app/core/services';
+import type { Book, BookRequest } from '@app/core/services';
 
 export interface CreateBookDialogData {
   projectId: string;
   projectName: string;
+  book?: Book;
 }
 
 @Component({
@@ -44,8 +45,11 @@ export class CreateBookDialog {
   protected readonly isSaving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly form = this.formBuilder.nonNullable.group({
-    title: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200)]],
-    description: ['', Validators.maxLength(4000)],
+    title: [
+      this.data.book?.title ?? '',
+      [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200)],
+    ],
+    description: [this.data.book?.description ?? '', Validators.maxLength(4000)],
   });
 
   protected save(): void {
@@ -58,17 +62,21 @@ export class CreateBookDialog {
     this.error.set(null);
 
     const values = this.form.getRawValue();
-    const request: CreateBookRequest = {
+    const request: BookRequest = {
       title: values.title.trim(),
       description: values.description.trim() || null,
     };
 
-    this.booksService.create(this.data.projectId, request).subscribe({
+    const saveBook = this.data.book
+      ? this.booksService.update(this.data.projectId, this.data.book.id, request)
+      : this.booksService.create(this.data.projectId, request);
+
+    saveBook.subscribe({
       next: (book) => this.dialogRef.close(book),
       error: (error: unknown) => {
-        console.error('Buch konnte nicht erstellt werden.', error);
+        console.error('Buch konnte nicht gespeichert werden.', error);
         this.isSaving.set(false);
-        this.error.set('Das Buch konnte nicht erstellt werden. Bitte versuche es erneut.');
+        this.error.set('Das Buch konnte nicht gespeichert werden. Bitte versuche es erneut.');
       },
     });
   }

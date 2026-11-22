@@ -1,4 +1,10 @@
-<h2 mat-dialog-title>Buch für {{ data.projectName }} anlegen</h2>
+<h2 mat-dialog-title>
+  @if (data.book) {
+    Buch bearbeiten
+  } @else {
+    Buch für {{ data.projectName }} anlegen
+  }
+</h2>
 
 <form id="create-book-form" [formGroup]="form" (ngSubmit)="save()">
   <mat-dialog-content>
@@ -36,7 +42,11 @@
       form="create-book-form"
       [disabled]="form.invalid || isSaving()"
     >
-      {{ isSaving() ? 'Wird erstellt …' : 'Buch erstellen' }}
+      @if (isSaving()) {
+        {{ data.book ? 'Wird gespeichert …' : 'Wird erstellt …' }}
+      } @else {
+        {{ data.book ? 'Änderungen speichern' : 'Buch erstellen' }}
+      }
     </button>
   </mat-dialog-actions>
 </form>

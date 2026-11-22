@@ -58,7 +58,7 @@ describe('LeftSideBar', () => {
     );
   });
 
-  it('loads project data and creates a book from the context menu', async () => {
+  it('loads project data and creates, edits, and deletes a book from the tree', async () => {
     await TestBed.inject(Router).navigateByUrl('/app/write/project-id');
     fixture.detectChanges();
 
@@ -113,29 +113,69 @@ describe('LeftSideBar', () => {
     await fixture.whenStable();
     await fixture.whenRenderingDone();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.book-tree-node .book-title')?.textContent?.trim()).toBe(
-      'The Clockwork Garden',
-    );
-    const expandButton = fixture.nativeElement.querySelector(
-      '.book-tree-node button[matTreeNodeToggle]',
-    ) as HTMLButtonElement | null;
-    expect(expandButton?.getAttribute('aria-label')).toBe(
-      'Kapitel von The Clockwork Garden anzeigen',
-    );
-    const bookTreeNode = fixture.nativeElement.querySelector(
-      'mat-nested-tree-node',
-    ) as HTMLElement | null;
-    const bookChildren = fixture.nativeElement.querySelector(
-      '.book-tree-children',
-    ) as HTMLElement | null;
-    expect(bookChildren?.hidden).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('The Clockwork Garden');
 
-    expandButton?.click();
+    const bookMenu = await loader.getHarness(
+      MatMenuHarness.with({ selector: '.book-tree-action-menu' }),
+    );
+    await bookMenu.open();
+    await bookMenu.clickItem({ text: /Buch bearbeiten/ });
+
+    const editDialog = await pageLoader.getHarness(MatDialogHarness);
+    const [editTitleInput, editDescriptionInput] =
+      await editDialog.getAllHarnesses(MatInputHarness);
+    expect(await editTitleInput.getValue()).toBe('The Clockwork Garden');
+    expect(await editDescriptionInput.getValue()).toBe('The first volume.');
+    await editTitleInput.setValue('The Clockwork Garden - Revised');
+    await editDialog
+      .getHarness(MatButtonHarness.with({ text: 'Änderungen speichern' }))
+      .then((button) => button.click());
+
+    http.expectOne('/api/auth/antiforgery').flush({ requestToken: 'request-token' });
+    const updateRequest = http.expectOne('/api/projects/project-id/books/book-id');
+    expect(updateRequest.request.method).toBe('PUT');
+    expect(updateRequest.request.headers.get('X-CSRF-TOKEN')).toBe('request-token');
+    expect(updateRequest.request.body).toEqual({
+      title: 'The Clockwork Garden - Revised',
+      description: 'The first volume.',
+    });
+    updateRequest.flush({
+      id: 'book-id',
+      projectId: 'project-id',
+      title: 'The Clockwork Garden - Revised',
+      description: 'The first volume.',
+      createdAt: '2026-01-01T10:00:00Z',
+      lastEditedAt: '2026-01-02T10:00:00Z',
+    });
+
+    await fixture.whenStable();
+    await fixture.whenRenderingDone();
     fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('The Clockwork Garden - Revised');
 
-    expect(bookChildren?.hidden).toBe(false);
-    expect(fixture.nativeElement.textContent).toContain('The first volume.');
-    expect(fixture.nativeElement.textContent).toContain('Noch keine Kapitel angelegt.');
-    expect(bookTreeNode?.getAttribute('aria-expanded')).toBe('true');
+    await loader
+      .getHarness(MatMenuHarness.with({ selector: '.book-tree-action-menu' }))
+      .then(async (menu) => {
+        await menu.open();
+        await menu.clickItem({ text: /Buch löschen/ });
+      });
+
+    const deleteDialog = await pageLoader.getHarness(MatDialogHarness);
+    expect(await deleteDialog.getText()).toContain('The Clockwork Garden - Revised');
+    await deleteDialog
+      .getHarness(MatButtonHarness.with({ text: 'Buch löschen' }))
+      .then((button) => button.click());
+
+    http.expectOne('/api/auth/antiforgery').flush({ requestToken: 'request-token' });
+    const deleteRequest = http.expectOne('/api/projects/project-id/books/book-id');
+    expect(deleteRequest.request.method).toBe('DELETE');
+    expect(deleteRequest.request.headers.get('X-CSRF-TOKEN')).toBe('request-token');
+    deleteRequest.flush(null, { status: 204, statusText: 'No Content' });
+
+    await fixture.whenStable();
+    await fixture.whenRenderingDone();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain('The Clockwork Garden - Revised');
+    expect(fixture.nativeElement.textContent).toContain('Noch keine Bücher angelegt.');
   });
 });

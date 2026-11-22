@@ -21,3 +21,21 @@ X-CSRF-TOKEN: {{bookAntiforgery.response.body.requestToken}}
   "title": "The Clockwork Garden",
   "description": "The first volume of the story."
 }
+
+### Get an antiforgery token before updating or deleting a book
+# @name bookMutationAntiforgery
+GET {{baseUrl}}/api/auth/antiforgery
+
+### Update a book
+PUT {{baseUrl}}/api/projects/{{projectId}}/books/{{bookId}}
+Content-Type: application/json
+X-CSRF-TOKEN: {{bookMutationAntiforgery.response.body.requestToken}}
+
+{
+  "title": "The Clockwork Garden - Revised",
+  "description": "The revised first volume of the story."
+}
+
+### Delete a book
+DELETE {{baseUrl}}/api/projects/{{projectId}}/books/{{bookId}}
+X-CSRF-TOKEN: {{bookMutationAntiforgery.response.body.requestToken}}

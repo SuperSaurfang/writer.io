@@ -18,6 +18,19 @@ internal interface IBookService
     Task<BookResponse?> CreateAsync(
         Guid userId,
         Guid projectId,
-        CreateBookRequest request,
+        BookRequest request,
+        CancellationToken cancellationToken);
+
+    Task<BookResponse?> UpdateAsync(
+        Guid userId,
+        Guid projectId,
+        Guid bookId,
+        BookRequest request,
+        CancellationToken cancellationToken);
+
+    Task<bool> DeleteAsync(
+        Guid userId,
+        Guid projectId,
+        Guid bookId,
         CancellationToken cancellationToken);
 }
