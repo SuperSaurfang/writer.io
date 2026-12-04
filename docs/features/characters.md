@@ -244,14 +244,16 @@ Custom Fields werden gemeinsam mit dem Charakter per `POST` beziehungsweise `PUT
 
 ## Frontend-Struktur
 
-Die Implementierung orientiert sich an der bestehenden Feature-Struktur:
+Der erste Frontend-Umfang verwendet die bestehende Service- und Sidebar-Struktur:
 
-- `features/characters`
 - `core/services/characters`
-- Charakter-Dialoge für Erstellen und Löschen
-- Detail-/Bearbeitungsansicht für einen Charakter
-- Beziehungsauswahl und Beziehungsdialog
-- optionaler Beziehungsgraph
+- `features/left-side-bar/character-overview` lädt und zeigt Charaktere des aktuell geöffneten Projekts
+- Erstellen und Löschen sind über eigene Dialoge möglich
+- `features/character-detail` stellt unter `/app/character/:projectId/:characterId` ein Signal-Forms-Formular zur Bearbeitung aller Standardfelder und vorhandener benutzerdefinierter Feldwerte bereit
+- Die Detailansicht lädt den einzelnen Charakter über die geschützte Projekt-API und speichert Änderungen per CSRF-geschütztem `PUT`
+- Das Erstellen erfasst zunächst Namen, Spitzname und Rolle
+
+Noch offen sind das Anlegen und Entfernen benutzerdefinierter Felddefinitionen sowie die Beziehungsverwaltung.
 
 Die linke Seitenleiste lädt die Charaktere des offenen Projekts zusammen mit Projekt und Büchern. Die Projektseite kann zusätzlich einen direkten Einstieg in die Charakterverwaltung erhalten.
 

@@ -1,29 +1,161 @@
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
-import { NavigationEnd, Router } from '@angular/router';
-import { filter, map, startWith } from 'rxjs';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { CharactersService } from '@app/core/services';
+import type { Character } from '@app/core/services';
+import {
+  catchError,
+  distinctUntilChanged,
+  filter,
+  map,
+  merge,
+  of,
+  startWith,
+  Subject,
+  switchMap,
+  tap,
+} from 'rxjs';
+import { CreateCharacterDialog } from './dialogs/create-character-dialog';
+import type { CreateCharacterDialogData } from './dialogs/create-character-dialog';
+import { DeleteCharacterDialog } from './dialogs/delete-character-dialog';
+import type { DeleteCharacterDialogData } from './dialogs/delete-character-dialog';
 
 @Component({
   selector: 'app-character-overview',
-  imports: [MatIcon],
+  imports: [MatButton, MatIcon, MatIconButton, MatProgressBar, RouterLink],
   templateUrl: './character-overview.html',
   styleUrl: './character-overview.scss',
 })
 export class CharacterOverview {
   private readonly router = inject(Router);
+  private readonly charactersService = inject(CharactersService);
+  private readonly dialog = inject(MatDialog);
+  private readonly refreshCharacters = new Subject<void>();
 
-  protected readonly hasActiveProject = signal(this.getActiveProjectId() !== null);
+  protected readonly projectId = signal<string | null>(null);
+  protected readonly characters = signal<readonly Character[]>([]);
+  protected readonly isLoading = signal(false);
+  protected readonly error = signal<string | null>(null);
+  protected readonly actionError = signal<string | null>(null);
+  protected readonly isDeleting = signal(false);
 
   constructor() {
-    this.router.events
+    const activeProjectIds = this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map(() => this.getActiveProjectId()),
+      startWith(this.getActiveProjectId()),
+      distinctUntilChanged(),
+    );
+
+    merge(activeProjectIds, this.refreshCharacters.pipe(map(() => this.getActiveProjectId())))
       .pipe(
-        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-        map(() => this.getActiveProjectId() !== null),
-        startWith(this.hasActiveProject()),
+        tap((projectId) => {
+          this.projectId.set(projectId);
+          this.characters.set([]);
+          this.error.set(null);
+          this.actionError.set(null);
+          this.isLoading.set(projectId !== null);
+        }),
+        switchMap((projectId) =>
+          projectId
+            ? this.charactersService.getAll(projectId).pipe(
+                catchError((error: unknown) => {
+                  console.error('Charaktere konnten nicht geladen werden.', error);
+                  this.error.set('Die Charaktere konnten nicht geladen werden.');
+                  this.isLoading.set(false);
+                  return of(null);
+                }),
+              )
+            : of(null),
+        ),
         takeUntilDestroyed(),
       )
-      .subscribe((hasActiveProject) => this.hasActiveProject.set(hasActiveProject));
+      .subscribe((characters) => {
+        if (characters === null) {
+          return;
+        }
+
+        this.characters.set(characters);
+        this.isLoading.set(false);
+      });
+  }
+
+  protected retry(): void {
+    if (this.projectId()) {
+      this.refreshCharacters.next();
+    }
+  }
+
+  protected openCreateCharacterDialog(): void {
+    const projectId = this.projectId();
+    if (!projectId) {
+      return;
+    }
+
+    this.actionError.set(null);
+    this.dialog
+      .open<CreateCharacterDialog, CreateCharacterDialogData, Character>(CreateCharacterDialog, {
+        data: { projectId },
+        width: '560px',
+        maxWidth: 'calc(100vw - 32px)',
+      })
+      .afterClosed()
+      .subscribe((character) => {
+        if (character && character.projectId === this.projectId()) {
+          this.characters.update((characters) =>
+            [...characters, character].sort(compareCharacters),
+          );
+        }
+      });
+  }
+
+  protected openDeleteCharacterDialog(character: Character): void {
+    const projectId = this.projectId();
+    if (!projectId || this.isDeleting()) {
+      return;
+    }
+
+    this.dialog
+      .open<DeleteCharacterDialog, DeleteCharacterDialogData, boolean>(DeleteCharacterDialog, {
+        data: { characterName: this.characterDisplayName(character) },
+        maxWidth: 'calc(100vw - 32px)',
+      })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (confirmed !== true || this.projectId() !== projectId || this.isDeleting()) {
+          return;
+        }
+
+        this.actionError.set(null);
+        this.isDeleting.set(true);
+        this.charactersService.delete(projectId, character.id).subscribe({
+          next: () => {
+            if (this.projectId() === projectId) {
+              this.characters.update((characters) =>
+                characters.filter((currentCharacter) => currentCharacter.id !== character.id),
+              );
+            }
+            this.isDeleting.set(false);
+          },
+          error: (error: unknown) => {
+            console.error('Charakter konnte nicht gelöscht werden.', error);
+            if (this.projectId() === projectId) {
+              this.actionError.set(
+                'Der Charakter konnte nicht gelöscht werden. Bitte versuche es erneut.',
+              );
+            }
+            this.isDeleting.set(false);
+          },
+        });
+      });
+  }
+
+  protected characterDisplayName(character: Character): string {
+    return [character.firstName, character.lastName].filter(Boolean).join(' ');
   }
 
   private getActiveProjectId(): string | null {
@@ -34,4 +166,11 @@ export class CharacterOverview {
 
     return activeRoute.paramMap.get('projectId');
   }
+}
+
+function compareCharacters(first: Character, second: Character): number {
+  return (
+    (first.lastName ?? '').localeCompare(second.lastName ?? '') ||
+    first.firstName.localeCompare(second.firstName)
+  );
 }

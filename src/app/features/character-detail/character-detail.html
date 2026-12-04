@@ -1,0 +1,299 @@
+<main class="character-detail">
+  @if (isLoading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Charakter wird geladen" />
+  } @else if (error(); as errorMessage) {
+    <p class="page-error" role="alert">{{ errorMessage }}</p>
+  } @else if (character(); as currentCharacter) {
+    <header class="page-header">
+        <h1>Charakterprofil: {{ currentCharacter.firstName }} {{ currentCharacter.lastName }}</h1>
+    </header>
+
+    <form class="character-form" (submit)="save($event)">
+      <section class="form-section" aria-labelledby="identity-heading">
+        <h2 id="identity-heading">Stammdaten</h2>
+        <div class="field-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Vorname</mat-label>
+            <input
+              matInput
+              aria-label="Vorname"
+              [formField]="characterForm.firstName"
+              (input)="clearSaveFeedback()"
+            />
+            @if (
+              characterForm.firstName().touched() && firstError(characterForm.firstName());
+              as message
+            ) {
+              <mat-error>{{ message }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Nachname</mat-label>
+            <input matInput [formField]="characterForm.lastName" (input)="clearSaveFeedback()" />
+            @if (
+              characterForm.lastName().touched() && firstError(characterForm.lastName());
+              as message
+            ) {
+              <mat-error>{{ message }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Spitzname</mat-label>
+            <input matInput [formField]="characterForm.nickname" (input)="clearSaveFeedback()" />
+            @if (
+              characterForm.nickname().touched() && firstError(characterForm.nickname());
+              as message
+            ) {
+              <mat-error>{{ message }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Alter</mat-label>
+            <input
+              matInput
+              type="number"
+              step="1"
+              [formField]="characterForm.age"
+              (input)="clearSaveFeedback()"
+            />
+            @if (characterForm.age().touched() && firstError(characterForm.age()); as message) {
+              <mat-error>{{ message }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Geschlecht / Selbstbeschreibung</mat-label>
+            <input matInput [formField]="characterForm.gender" (input)="clearSaveFeedback()" />
+            @if (
+              characterForm.gender().touched() && firstError(characterForm.gender());
+              as message
+            ) {
+              <mat-error>{{ message }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Rolle</mat-label>
+            <input matInput [formField]="characterForm.role" (input)="clearSaveFeedback()" />
+            @if (characterForm.role().touched() && firstError(characterForm.role()); as message) {
+              <mat-error>{{ message }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="form-section" aria-labelledby="story-heading">
+        <h2 id="story-heading">Hintergrund und Geschichte</h2>
+        <div class="field-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Aussehen</mat-label>
+            <textarea
+              matInput
+              rows="4"
+              [formField]="characterForm.appearance"
+              (input)="clearSaveFeedback()"
+            ></textarea>
+            @if (
+              characterForm.appearance().touched() && firstError(characterForm.appearance());
+              as message
+            ) {
+              <mat-error>{{ message }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Kurzbeschreibung</mat-label>
+            <textarea
+              matInput
+              rows="4"
+              [formField]="characterForm.summary"
+              (input)="clearSaveFeedback()"
+            ></textarea>
+            @if (
+              characterForm.summary().touched() && firstError(characterForm.summary());
+              as message
+            ) {
+              <mat-error>{{ message }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Motivation</mat-label>
+            <textarea
+              matInput
+              rows="4"
+              [formField]="characterForm.motivation"
+              (input)="clearSaveFeedback()"
+            ></textarea>
+            @if (
+              characterForm.motivation().touched() && firstError(characterForm.motivation());
+              as message
+            ) {
+              <mat-error>{{ message }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Ziele</mat-label>
+            <textarea
+              matInput
+              rows="4"
+              [formField]="characterForm.goals"
+              (input)="clearSaveFeedback()"
+            ></textarea>
+            @if (characterForm.goals().touched() && firstError(characterForm.goals()); as message) {
+              <mat-error>{{ message }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Träume</mat-label>
+            <textarea
+              matInput
+              rows="4"
+              [formField]="characterForm.dreams"
+              (input)="clearSaveFeedback()"
+            ></textarea>
+            @if (
+              characterForm.dreams().touched() && firstError(characterForm.dreams());
+              as message
+            ) {
+              <mat-error>{{ message }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Biografie</mat-label>
+            <textarea
+              matInput
+              rows="4"
+              [formField]="characterForm.biography"
+              (input)="clearSaveFeedback()"
+            ></textarea>
+            @if (
+              characterForm.biography().touched() && firstError(characterForm.biography());
+              as message
+            ) {
+              <mat-error>{{ message }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </section>
+
+      @if (formModel().customFields.fields.length > 0) {
+        <section class="form-section" aria-labelledby="custom-fields-heading">
+          <h2 id="custom-fields-heading">Zusätzliche Informationen</h2>
+          <div class="field-grid">
+            @for (field of formModel().customFields.fields; track field.key; let index = $index) {
+              @if (field.type === 'boolean') {
+                <mat-checkbox
+                  [checked]="field.value === true"
+                  (change)="updateCustomBoolean(index, $event)"
+                >
+                  {{ field.label }}
+                </mat-checkbox>
+              } @else {
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ field.label }}</mat-label>
+                  @switch (field.type) {
+                    @case ('text') {
+                      <input
+                        matInput
+                        maxlength="4000"
+                        [attr.aria-label]="field.label"
+                        [value]="textValue(field.value)"
+                        (input)="updateCustomText(index, $event)"
+                      />
+                    }
+                    @case ('multilineText') {
+                      <textarea
+                        matInput
+                        rows="4"
+                        maxlength="4000"
+                        [attr.aria-label]="field.label"
+                        [value]="textValue(field.value)"
+                        (input)="updateCustomText(index, $event)"
+                      ></textarea>
+                    }
+                    @case ('number') {
+                      <input
+                        matInput
+                        type="number"
+                        [attr.aria-label]="field.label"
+                        [value]="numberValue(field.value)"
+                        (input)="updateCustomNumber(index, $event)"
+                      />
+                    }
+                    @case ('date') {
+                      <input
+                        matInput
+                        type="date"
+                        [attr.aria-label]="field.label"
+                        [value]="textValue(field.value)"
+                        (input)="updateCustomText(index, $event)"
+                      />
+                    }
+                    @case ('select') {
+                      <mat-select
+                        [attr.aria-label]="field.label"
+                        [value]="textValue(field.value)"
+                        (selectionChange)="updateCustomSelection(index, $event)"
+                      >
+                        @for (option of field.options ?? []; track option) {
+                          <mat-option [value]="option">{{ option }}</mat-option>
+                        }
+                      </mat-select>
+                    }
+                    @case ('multiSelect') {
+                      <mat-select
+                        multiple
+                        [attr.aria-label]="field.label"
+                        [value]="selectedOptions(field.value)"
+                        (selectionChange)="updateCustomSelection(index, $event)"
+                      >
+                        @for (option of field.options ?? []; track option) {
+                          <mat-option [value]="option">{{ option }}</mat-option>
+                        }
+                      </mat-select>
+                    }
+                  }
+                  @if (field.description) {
+                    <mat-hint>{{ field.description }}</mat-hint>
+                  }
+                </mat-form-field>
+              }
+              @if (customFieldError(index); as message) {
+                <p class="field-error" role="alert">{{ message }}</p>
+              }
+            }
+          </div>
+        </section>
+      }
+
+      @if (saveError(); as errorMessage) {
+        <p class="page-error" role="alert">{{ errorMessage }}</p>
+      }
+      @if (saveMessage(); as message) {
+        <p class="save-message" role="status">{{ message }}</p>
+      }
+
+      <footer class="form-footer">
+        <div class="record-metadata">
+          <span>Erstellt am {{ formatDate(currentCharacter.createdAt) }}</span>
+          <span>Zuletzt bearbeitet am {{ formatDate(currentCharacter.lastEditedAt) }}</span>
+        </div>
+        <button
+          matButton="filled"
+          type="submit"
+          [disabled]="characterForm().invalid() || !customFieldsValid() || isSaving()"
+        >
+          <mat-icon aria-hidden="true">save</mat-icon>
+          {{ isSaving() ? 'Wird gespeichert …' : 'Änderungen speichern' }}
+        </button>
+      </footer>
+    </form>
+  }
+</main>

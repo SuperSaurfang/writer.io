@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import {
   provideBooksService,
+  provideCharactersService,
   provideChaptersService,
   provideProjectsService,
   provideSideBarToggleService,
@@ -24,6 +25,7 @@ describe('LeftSideBar', () => {
         provideHttpClientTesting(),
         { provide: APP_ENVIRONMENT, useValue: testEnvironment },
         provideBooksService(),
+        provideCharactersService(),
         provideChaptersService(),
         provideProjectsService(),
         provideSideBarToggleService(),

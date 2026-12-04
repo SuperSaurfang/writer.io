@@ -1,0 +1,60 @@
+<h2 mat-dialog-title>Charakter anlegen</h2>
+
+<form id="create-character-form" [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content class="character-fields">
+    <mat-form-field appearance="outline">
+      <mat-label>Vorname</mat-label>
+      <input matInput formControlName="firstName" maxlength="100" required />
+      @if (form.controls.firstName.hasError('required') || form.controls.firstName.hasError('pattern')) {
+        <mat-error>Bitte gib einen Vornamen ein.</mat-error>
+      } @else if (form.controls.firstName.hasError('maxlength')) {
+        <mat-error>Der Vorname darf höchstens 100 Zeichen lang sein.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Nachname</mat-label>
+      <input matInput formControlName="lastName" maxlength="100" />
+      <mat-hint>Optional</mat-hint>
+      @if (form.controls.lastName.hasError('maxlength')) {
+        <mat-error>Der Nachname darf höchstens 100 Zeichen lang sein.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Spitzname</mat-label>
+      <input matInput formControlName="nickname" maxlength="100" />
+      <mat-hint>Optional</mat-hint>
+      @if (form.controls.nickname.hasError('maxlength')) {
+        <mat-error>Der Spitzname darf höchstens 100 Zeichen lang sein.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Rolle</mat-label>
+      <input matInput formControlName="role" maxlength="200" />
+      <mat-hint>Optional, zum Beispiel „Erfinderin“ oder „Mentor“</mat-hint>
+      @if (form.controls.role.hasError('maxlength')) {
+        <mat-error>Die Rolle darf höchstens 200 Zeichen lang sein.</mat-error>
+      }
+    </mat-form-field>
+
+    @if (error(); as errorMessage) {
+      <p class="form-error" role="alert">{{ errorMessage }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton="text" type="button" [disabled]="isSaving()" (click)="cancel()">
+      Abbrechen
+    </button>
+    <button
+      matButton="filled"
+      type="submit"
+      form="create-character-form"
+      [disabled]="form.invalid || isSaving()"
+    >
+      {{ isSaving() ? 'Wird erstellt …' : 'Charakter anlegen' }}
+    </button>
+  </mat-dialog-actions>
+</form>

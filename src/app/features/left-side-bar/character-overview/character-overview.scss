@@ -26,6 +26,52 @@
   margin-bottom: 1.5rem;
 }
 
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.character-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.character-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.character-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.character-name,
+.character-details {
+  overflow-wrap: anywhere;
+}
+
+.character-name {
+  justify-content: flex-start;
+  min-width: 0;
+  text-align: left;
+}
+
+.character-details {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+}
+
 .sidebar-message {
   color: var(--mat-sys-on-surface-variant);
 }

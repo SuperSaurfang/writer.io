@@ -29,9 +29,13 @@ export const routes: Routes = [
           import('@app/features/story-editor').then((module) => module.StoryEditor),
       },
       {
-        path: 'projects',
+        path: 'character/:projectId/:characterId',
         loadComponent: () =>
-          import('@app/features/projects').then((module) => module.Projects),
+          import('@app/features/character-detail').then((module) => module.CharacterDetail),
+      },
+      {
+        path: 'projects',
+        loadComponent: () => import('@app/features/projects').then((module) => module.Projects),
       },
     ],
   },

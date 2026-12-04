@@ -1,0 +1,11 @@
+<h2 mat-dialog-title>Charakter löschen?</h2>
+<mat-dialog-content>
+  <p>
+    Möchtest du den Charakter <strong>{{ data.characterName }}</strong> dauerhaft löschen? Dieser
+    Vorgang kann nicht rückgängig gemacht werden.
+  </p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button matButton="text" type="button" (click)="cancel()">Abbrechen</button>
+  <button matButton="filled" type="button" (click)="confirm()">Charakter löschen</button>
+</mat-dialog-actions>
