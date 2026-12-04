@@ -47,6 +47,15 @@ body {
   width: 100%;
 }
 
+.custom-field-dialog-content mat-form-field {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.custom-field-dialog-content mat-form-field:last-child {
+  margin-bottom: 0;
+}
+
 .editor-page .milkdown-mount > .milkdown {
   display: flex;
   flex-direction: column;
