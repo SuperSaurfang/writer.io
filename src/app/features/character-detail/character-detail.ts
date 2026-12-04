@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
@@ -11,7 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSelect } from '@angular/material/select';
 import type { MatSelectChange } from '@angular/material/select';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   FormField,
   form,
@@ -29,10 +30,30 @@ import type {
   Character,
   CharacterCustomField,
   CharacterCustomFieldType,
+  CharacterRelation,
+  CharacterRelationStatus,
+  CreateCharacterRelationRequest,
   JsonValue,
+  UpdateCharacterRelationRequest,
   UpdateCharacterRequest,
 } from '@app/core/services';
-import { firstValueFrom, catchError, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
+import { ConfirmDeleteDialog } from '@app/shared';
+import type { ConfirmDeleteDialogData } from '@app/shared';
+import {
+  catchError,
+  distinctUntilChanged,
+  firstValueFrom,
+  forkJoin,
+  map,
+  of,
+  switchMap,
+  tap,
+} from 'rxjs';
+import { CharacterRelationDialog } from './dialogs/character-relation-dialog';
+import type {
+  CharacterRelationDialogData,
+  CharacterRelationDialogResult,
+} from './dialogs/character-relation-dialog';
 import { CreateCustomFieldDialog } from './dialogs/create-custom-field-dialog';
 import type { CreateCustomFieldDialogResult } from './dialogs/create-custom-field-dialog';
 
@@ -75,22 +96,31 @@ interface CharacterLoadResult {
     MatOption,
     MatProgressBar,
     MatSelect,
+    RouterLink,
   ],
   templateUrl: './character-detail.html',
   styleUrl: './character-detail.scss',
 })
 export class CharacterDetail {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly charactersService = inject(CharactersService);
   private readonly dialog = inject(MatDialog);
   private readonly formModel = signal<CharacterFormModel>(emptyFormModel());
+  private relationLoadRequestId = 0;
 
   protected readonly character = signal<Character | null>(null);
+  protected readonly projectCharacters = signal<readonly Character[]>([]);
+  protected readonly characterRelations = signal<readonly CharacterRelation[]>([]);
   protected readonly isLoading = signal(true);
+  protected readonly isLoadingRelations = signal(false);
   protected readonly isSaving = signal(false);
+  protected readonly isRelationActionPending = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly saveError = signal<string | null>(null);
   protected readonly saveMessage = signal<string | null>(null);
+  protected readonly relationsError = signal<string | null>(null);
+  protected readonly relationActionError = signal<string | null>(null);
   protected readonly customFieldErrors = computed(() =>
     this.formModel().customFields.fields.map((field) =>
       isCustomFieldValueValid(field.type, field.value, field.options)
@@ -151,6 +181,12 @@ export class CharacterDetail {
           this.error.set(null);
           this.saveError.set(null);
           this.saveMessage.set(null);
+          this.projectCharacters.set([]);
+          this.characterRelations.set([]);
+          this.isLoadingRelations.set(false);
+          this.isRelationActionPending.set(false);
+          this.relationsError.set(null);
+          this.relationActionError.set(null);
           this.isLoading.set(true);
         }),
         switchMap(({ projectId, characterId }) => {
@@ -180,6 +216,7 @@ export class CharacterDetail {
         this.isLoading.set(false);
         if (character) {
           this.characterForm().reset(toFormModel(character));
+          this.loadRelationships(character.projectId, character.id);
         }
       });
   }
@@ -283,6 +320,236 @@ export class CharacterDetail {
     this.clearSaveFeedback();
   }
 
+  protected reloadRelationships(): void {
+    const character = this.character();
+    if (character) {
+      this.loadRelationships(character.projectId, character.id);
+    }
+  }
+
+  protected openCreateRelationshipDialog(): void {
+    const currentCharacter = this.character();
+    if (
+      !currentCharacter ||
+      this.isSaving() ||
+      this.isRelationActionPending() ||
+      this.projectCharacters().length <= 1
+    ) {
+      return;
+    }
+
+    const characters = this.projectCharacters().filter(
+      (item) => item.id !== currentCharacter.id,
+    );
+    this.dialog
+      .open<CharacterRelationDialog, CharacterRelationDialogData, CharacterRelationDialogResult>(
+        CharacterRelationDialog,
+        {
+          data: { currentCharacter, characters },
+          width: '560px',
+          maxWidth: 'calc(100vw - 32px)',
+        },
+      )
+      .afterClosed()
+      .subscribe((result) => {
+        if (
+          !result ||
+          this.isRelationActionPending() ||
+          !this.isCurrentCharacter(currentCharacter)
+        ) {
+          return;
+        }
+
+        const request: CreateCharacterRelationRequest = {
+          relatedCharacterId: result.relatedCharacterId,
+          label: result.label,
+          reverseLabel: result.reverseLabel,
+          description: result.description,
+          status: result.status,
+        };
+        this.isRelationActionPending.set(true);
+        this.relationActionError.set(null);
+        this.charactersService
+          .createRelation(currentCharacter.projectId, currentCharacter.id, request)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: (relation) => {
+              if (!this.isCurrentCharacter(currentCharacter)) {
+                return;
+              }
+              this.characterRelations.update((relations) => [...relations, relation]);
+              this.isRelationActionPending.set(false);
+              this.clearSaveFeedback();
+            },
+            error: (error: unknown) => {
+              if (this.isCurrentCharacter(currentCharacter)) {
+                this.handleRelationActionError(
+                  error,
+                  'Die Beziehung konnte nicht angelegt werden. Bitte versuche es erneut.',
+                );
+              }
+            },
+          });
+      });
+  }
+
+  protected openEditRelationshipDialog(relation: CharacterRelation): void {
+    const currentCharacter = this.character();
+    if (!currentCharacter || this.isSaving() || this.isRelationActionPending()) {
+      return;
+    }
+
+    this.dialog
+      .open<CharacterRelationDialog, CharacterRelationDialogData, CharacterRelationDialogResult>(
+        CharacterRelationDialog,
+        {
+          data: {
+            currentCharacter,
+            characters: this.projectCharacters(),
+            relation,
+          },
+          width: '560px',
+          maxWidth: 'calc(100vw - 32px)',
+        },
+      )
+      .afterClosed()
+      .subscribe((result) => {
+        if (
+          !result ||
+          this.isRelationActionPending() ||
+          !this.isCurrentCharacter(currentCharacter)
+        ) {
+          return;
+        }
+
+        const request: UpdateCharacterRelationRequest = {
+          label: result.label,
+          reverseLabel: result.reverseLabel,
+          description: result.description,
+          status: result.status,
+        };
+        this.isRelationActionPending.set(true);
+        this.relationActionError.set(null);
+        this.charactersService
+          .updateRelation(currentCharacter.projectId, currentCharacter.id, relation.id, request)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: (updatedRelation) => {
+              if (!this.isCurrentCharacter(currentCharacter)) {
+                return;
+              }
+              this.characterRelations.update((relations) =>
+                relations.map((item) =>
+                  item.id === updatedRelation.id ? updatedRelation : item,
+                ),
+              );
+              this.isRelationActionPending.set(false);
+              this.clearSaveFeedback();
+            },
+            error: (error: unknown) => {
+              if (this.isCurrentCharacter(currentCharacter)) {
+                this.handleRelationActionError(
+                  error,
+                  'Die Beziehung konnte nicht gespeichert werden. Bitte versuche es erneut.',
+                );
+              }
+            },
+          });
+      });
+  }
+
+  protected deleteRelationship(relation: CharacterRelation): void {
+    const currentCharacter = this.character();
+    if (!currentCharacter || this.isSaving() || this.isRelationActionPending()) {
+      return;
+    }
+
+    const source = this.findProjectCharacter(relation.sourceCharacterId);
+    const target = this.findProjectCharacter(relation.targetCharacterId);
+    const itemName = `${source ? this.characterDisplayName(source) : 'Charakter'}: ${relation.label} ${
+      target ? this.characterDisplayName(target) : ''
+    }`.trim();
+    this.dialog
+      .open<ConfirmDeleteDialog, ConfirmDeleteDialogData, boolean>(ConfirmDeleteDialog, {
+        data: { itemType: 'Beziehung', itemName },
+        maxWidth: 'calc(100vw - 32px)',
+      })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (
+          confirmed !== true ||
+          this.isRelationActionPending() ||
+          !this.isCurrentCharacter(currentCharacter)
+        ) {
+          return;
+        }
+
+        this.isRelationActionPending.set(true);
+        this.relationActionError.set(null);
+        this.charactersService
+          .deleteRelation(currentCharacter.projectId, currentCharacter.id, relation.id)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: () => {
+              if (!this.isCurrentCharacter(currentCharacter)) {
+                return;
+              }
+              this.characterRelations.update((relations) =>
+                relations.filter((item) => item.id !== relation.id),
+              );
+              this.isRelationActionPending.set(false);
+              this.clearSaveFeedback();
+            },
+            error: (error: unknown) => {
+              if (this.isCurrentCharacter(currentCharacter)) {
+                this.handleRelationActionError(
+                  error,
+                  'Die Beziehung konnte nicht gelöscht werden. Bitte versuche es erneut.',
+                );
+              }
+            },
+          });
+      });
+  }
+
+  protected relationPartner(relation: CharacterRelation): Character | null {
+    const currentCharacterId = this.character()?.id;
+    const relatedCharacterId =
+      relation.sourceCharacterId === currentCharacterId
+        ? relation.targetCharacterId
+        : relation.sourceCharacterId;
+    return this.findProjectCharacter(relatedCharacterId);
+  }
+
+  protected relationLabelForCurrentCharacter(relation: CharacterRelation): string {
+    if (relation.sourceCharacterId === this.character()?.id) {
+      return relation.label;
+    }
+    if (relation.reverseLabel) {
+      return relation.reverseLabel;
+    }
+
+    const source = this.findProjectCharacter(relation.sourceCharacterId);
+    return source
+      ? `${this.characterDisplayName(source)}: ${relation.label}`
+      : relation.label;
+  }
+
+  protected relationStatusLabel(status: CharacterRelationStatus): string {
+    switch (status) {
+      case 'planned':
+        return 'Geplant';
+      case 'active':
+        return 'Aktiv';
+      case 'ended':
+        return 'Beendet';
+    }
+  }
+
+  protected characterDisplayName(character: Character): string {
+    return [character.firstName, character.lastName].filter(Boolean).join(' ');
+  }
+
   protected textValue(value: JsonValue): string {
     return typeof value === 'string' ? value : '';
   }
@@ -350,6 +617,63 @@ export class CharacterDetail {
       },
     }));
     this.clearSaveFeedback();
+  }
+
+  private loadRelationships(projectId: string, characterId: string): void {
+    const requestId = ++this.relationLoadRequestId;
+    this.isLoadingRelations.set(true);
+    this.relationsError.set(null);
+    this.relationActionError.set(null);
+
+    forkJoin({
+      characters: this.charactersService.getAll(projectId),
+      relations: this.charactersService.getRelations(projectId, characterId),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ characters, relations }) => {
+          if (
+            requestId !== this.relationLoadRequestId ||
+            this.route.snapshot.paramMap.get('projectId') !== projectId ||
+            this.route.snapshot.paramMap.get('characterId') !== characterId
+          ) {
+            return;
+          }
+
+          this.projectCharacters.set(characters);
+          this.characterRelations.set(relations);
+          this.isLoadingRelations.set(false);
+        },
+        error: (error: unknown) => {
+          if (
+            requestId !== this.relationLoadRequestId ||
+            this.route.snapshot.paramMap.get('projectId') !== projectId ||
+            this.route.snapshot.paramMap.get('characterId') !== characterId
+          ) {
+            return;
+          }
+
+          console.error('Charakterbeziehungen konnten nicht geladen werden.', error);
+          this.relationsError.set(
+            'Die Beziehungen konnten nicht geladen werden. Bitte versuche es erneut.',
+          );
+          this.isLoadingRelations.set(false);
+        },
+      });
+  }
+
+  private findProjectCharacter(characterId: string): Character | null {
+    return this.projectCharacters().find((item) => item.id === characterId) ?? null;
+  }
+
+  private handleRelationActionError(error: unknown, fallbackMessage: string): void {
+    console.error('Charakterbeziehung konnte nicht gespeichert werden.', error);
+    this.relationActionError.set(
+      error instanceof HttpErrorResponse && error.status === 409
+        ? 'Für dieses Charakterpaar besteht bereits eine Beziehung.'
+        : fallbackMessage,
+    );
+    this.isRelationActionPending.set(false);
   }
 
   private isCurrentCharacter(character: Character): boolean {

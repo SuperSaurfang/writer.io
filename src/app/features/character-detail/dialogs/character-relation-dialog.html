@@ -1,0 +1,83 @@
+<h2 mat-dialog-title>
+  {{ data.relation ? 'Beziehung bearbeiten' : 'Beziehung hinzufügen' }}
+</h2>
+
+<form (submit)="save($event)">
+  <mat-dialog-content class="dialog-form-content character-relation-dialog-content">
+    @if (data.relation) {
+      <p class="relation-direction">{{ relationDirection() }}</p>
+    } @else {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Beziehung zu</mat-label>
+        <mat-select
+          aria-label="Beziehung zu"
+          [value]="relationForm.relatedCharacterId().value()"
+          (selectionChange)="setRelatedCharacter($event)"
+        >
+          @for (character of data.characters; track character.id) {
+            <mat-option [value]="character.id">{{ characterDisplayName(character) }}</mat-option>
+          }
+        </mat-select>
+        @if (
+          relationForm.relatedCharacterId().touched() &&
+            firstError(relationForm.relatedCharacterId());
+          as message
+        ) {
+          <mat-error>{{ message }}</mat-error>
+        }
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Bezeichnung</mat-label>
+      <input matInput [formField]="relationForm.label" />
+      <mat-hint>{{ relationDirection() }}</mat-hint>
+      @if (relationForm.label().touched() && firstError(relationForm.label()); as message) {
+        <mat-error>{{ message }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Gegenbezeichnung</mat-label>
+      <input matInput [formField]="relationForm.reverseLabel" />
+      <mat-hint>Optional, aus Sicht des anderen Charakters</mat-hint>
+      @if (
+        relationForm.reverseLabel().touched() && firstError(relationForm.reverseLabel());
+        as message
+      ) {
+        <mat-error>{{ message }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Beschreibung</mat-label>
+      <textarea matInput rows="3" [formField]="relationForm.description"></textarea>
+      <mat-hint>Optional</mat-hint>
+      @if (
+        relationForm.description().touched() && firstError(relationForm.description());
+        as message
+      ) {
+        <mat-error>{{ message }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Status</mat-label>
+      <mat-select
+        aria-label="Status"
+        [value]="relationForm.status().value()"
+        (selectionChange)="setStatus($event)"
+      >
+        @for (option of statusOptions; track option.value) {
+          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <app-dialog-actions
+    [primaryLabel]="data.relation ? 'Änderungen übernehmen' : 'Beziehung hinzufügen'"
+    [submitForm]="true"
+    (cancel)="cancel()"
+  />
+</form>

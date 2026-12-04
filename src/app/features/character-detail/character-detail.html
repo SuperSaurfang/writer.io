@@ -308,6 +308,100 @@
         }
       </section>
 
+      <section class="form-section" aria-labelledby="relationships-heading">
+        <header class="section-header custom-fields-header">
+          <h2 id="relationships-heading">Beziehungen</h2>
+          <button
+            matButton="outlined"
+            type="button"
+            aria-label="Beziehung hinzufügen"
+            [disabled]="
+              isSaving() || isRelationActionPending() || projectCharacters().length <= 1
+            "
+            (click)="openCreateRelationshipDialog()"
+          >
+            <mat-icon aria-hidden="true">add</mat-icon>
+            Beziehung hinzufügen
+          </button>
+        </header>
+
+        @if (relationActionError(); as message) {
+          <p class="page-error" role="alert">{{ message }}</p>
+        }
+
+        @if (isLoadingRelations()) {
+          <mat-progress-bar mode="indeterminate" aria-label="Beziehungen werden geladen" />
+        } @else if (relationsError(); as message) {
+          <p class="page-error" role="alert">{{ message }}</p>
+          <button matButton="text" type="button" (click)="reloadRelationships()">
+            Erneut versuchen
+          </button>
+        } @else if (characterRelations().length === 0) {
+          @if (projectCharacters().length <= 1) {
+            <p class="field-description">
+              Lege zuerst einen weiteren Charakter an, um eine Beziehung hinzuzufügen.
+            </p>
+          } @else {
+            <p class="field-description">Für diesen Charakter gibt es noch keine Beziehungen.</p>
+          }
+        } @else {
+          <ul class="relationship-list">
+            @for (relation of characterRelations(); track relation.id) {
+              <li class="relationship-item">
+                @let partner = relationPartner(relation);
+                <div class="relationship-details">
+                  @if (partner) {
+                    <a
+                      class="relationship-partner"
+                      [routerLink]="['/app/character', currentCharacter.projectId, partner.id]"
+                    >
+                      {{ characterDisplayName(partner) }}
+                    </a>
+                  }
+                  <p class="relationship-label">
+                    {{ relationLabelForCurrentCharacter(relation) }}
+                  </p>
+                  <p class="relationship-status">
+                    Status: {{ relationStatusLabel(relation.status) }}
+                  </p>
+                  @if (relation.description) {
+                    <p class="relationship-description">{{ relation.description }}</p>
+                  }
+                </div>
+                <div class="relationship-actions">
+                  <button
+                    matIconButton
+                    type="button"
+                    [disabled]="isSaving() || isRelationActionPending()"
+                    [attr.aria-label]="
+                      'Beziehung mit ' +
+                      (partner ? characterDisplayName(partner) : 'Charakter') +
+                      ' bearbeiten'
+                    "
+                    (click)="openEditRelationshipDialog(relation)"
+                  >
+                    <mat-icon aria-hidden="true">edit</mat-icon>
+                  </button>
+                  <button
+                    matIconButton
+                    type="button"
+                    [disabled]="isSaving() || isRelationActionPending()"
+                    [attr.aria-label]="
+                      'Beziehung mit ' +
+                      (partner ? characterDisplayName(partner) : 'Charakter') +
+                      ' löschen'
+                    "
+                    (click)="deleteRelationship(relation)"
+                  >
+                    <mat-icon aria-hidden="true">delete</mat-icon>
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
       @if (saveError(); as errorMessage) {
         <p class="page-error" role="alert">{{ errorMessage }}</p>
       }

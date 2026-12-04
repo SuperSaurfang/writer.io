@@ -161,6 +161,64 @@ namespace Writer.Api.Data.Migrations
                     b.ToTable("Characters");
                 });
 
+            modelBuilder.Entity("Writer.Api.Models.CharacterRelation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<Guid>("FirstCharacterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTimeOffset>("LastEditedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ReverseLabel")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("SecondCharacterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SourceCharacterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FirstCharacterId", "ProjectId");
+
+                    b.HasIndex("SecondCharacterId", "ProjectId");
+
+                    b.HasIndex("ProjectId", "FirstCharacterId", "SecondCharacterId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_CharacterRelations_ProjectId_FirstCharacterId_SecondCharacterId");
+
+                    b.ToTable("CharacterRelations", t =>
+                        {
+                            t.HasCheckConstraint("CK_CharacterRelations_SourceIsParticipant", "\"SourceCharacterId\" = \"FirstCharacterId\" OR \"SourceCharacterId\" = \"SecondCharacterId\"");
+                        });
+                });
+
             modelBuilder.Entity("Writer.Api.Models.ExternalLogin", b =>
                 {
                     b.Property<Guid>("Id")
@@ -286,6 +344,31 @@ namespace Writer.Api.Data.Migrations
                     b.HasOne("Writer.Api.Models.Project", "Project")
                         .WithMany("Characters")
                         .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("Writer.Api.Models.CharacterRelation", b =>
+                {
+                    b.HasOne("Writer.Api.Models.Project", "Project")
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Writer.Api.Models.Character", null)
+                        .WithMany()
+                        .HasForeignKey("FirstCharacterId", "ProjectId")
+                        .HasPrincipalKey("Id", "ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Writer.Api.Models.Character", null)
+                        .WithMany()
+                        .HasForeignKey("SecondCharacterId", "ProjectId")
+                        .HasPrincipalKey("Id", "ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

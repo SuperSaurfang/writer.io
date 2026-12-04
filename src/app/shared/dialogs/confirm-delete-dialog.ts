@@ -7,7 +7,7 @@ import {
 } from '@angular/material/dialog';
 import { DialogActions } from './dialog-actions';
 
-export type DeletableItemType = 'Projekt' | 'Buch' | 'Kapitel' | 'Charakter';
+export type DeletableItemType = 'Projekt' | 'Buch' | 'Kapitel' | 'Charakter' | 'Beziehung';
 
 export interface ConfirmDeleteDialogData {
   itemType: DeletableItemType;
@@ -24,7 +24,14 @@ export class ConfirmDeleteDialog {
   private readonly dialogRef = inject(MatDialogRef<ConfirmDeleteDialog, boolean>);
 
   protected itemDescription(): string {
-    return this.data.itemType === 'Charakter' ? 'den Charakter' : `das ${this.data.itemType}`;
+    switch (this.data.itemType) {
+      case 'Charakter':
+        return 'den Charakter';
+      case 'Beziehung':
+        return 'die Beziehung';
+      default:
+        return `das ${this.data.itemType}`;
+    }
   }
 
   protected cancel(): void {

@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Writer.Api.Contracts;
 using Writer.Api.Data;
 using Writer.Api.Endpoints;
+using Writer.Api.Models;
 using Writer.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -43,6 +44,7 @@ builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IBookService, BookService>();
 builder.Services.AddScoped<IChapterService, ChapterService>();
 builder.Services.AddScoped<ICharacterService, CharacterService>();
+builder.Services.AddScoped<ICharacterRelationService, CharacterRelationService>();
 builder.Services.AddValidation();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
@@ -117,6 +119,10 @@ builder.Services.ConfigureHttpJsonOptions(options =>
         new JsonStringEnumConverter<CharacterCustomFieldType>(
             System.Text.Json.JsonNamingPolicy.CamelCase,
             allowIntegerValues: false));
+    options.SerializerOptions.Converters.Add(
+        new JsonStringEnumConverter<CharacterRelationStatus>(
+            System.Text.Json.JsonNamingPolicy.CamelCase,
+            allowIntegerValues: false));
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 
@@ -140,5 +146,6 @@ app.MapProjectEndpoints();
 app.MapBookEndpoints();
 app.MapChapterEndpoints();
 app.MapCharacterEndpoints();
+app.MapCharacterRelationEndpoints();
 
 app.Run();

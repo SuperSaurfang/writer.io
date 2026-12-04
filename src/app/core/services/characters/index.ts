@@ -6,9 +6,13 @@ export type {
   Character,
   CharacterCustomField,
   CharacterCustomFieldType,
+  CharacterRelation,
+  CharacterRelationStatus,
   CreateCharacterRequest,
+  CreateCharacterRelationRequest,
   JsonValue,
   UpdateCharacterRequest,
+  UpdateCharacterRelationRequest,
 } from './characters-service';
 
 export function provideCharactersService() {

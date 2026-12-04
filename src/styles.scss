@@ -56,6 +56,19 @@ body {
   margin-bottom: 0;
 }
 
+.character-relation-dialog-content mat-form-field {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.character-relation-dialog-content mat-form-field:last-child {
+  margin-bottom: 0;
+}
+
+.character-relation-dialog-content .relation-direction {
+  margin: 0 0 0.25rem;
+}
+
 .editor-page .milkdown-mount > .milkdown {
   display: flex;
   flex-direction: column;

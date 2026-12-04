@@ -17,6 +17,8 @@ internal sealed class WriterDbContext(DbContextOptions<WriterDbContext> options)
 
     public DbSet<Character> Characters => Set<Character>();
 
+    public DbSet<CharacterRelation> CharacterRelations => Set<CharacterRelation>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<UserAccount>(entity =>
@@ -83,6 +85,7 @@ internal sealed class WriterDbContext(DbContextOptions<WriterDbContext> options)
         modelBuilder.Entity<Character>(entity =>
         {
             entity.HasKey(character => character.Id);
+            entity.HasAlternateKey(character => new { character.Id, character.ProjectId });
             entity.Property(character => character.FirstName).HasMaxLength(100).IsRequired();
             entity.Property(character => character.LastName).HasMaxLength(100);
             entity.Property(character => character.Nickname).HasMaxLength(100);
@@ -106,6 +109,45 @@ internal sealed class WriterDbContext(DbContextOptions<WriterDbContext> options)
             entity.HasOne(character => character.Project)
                 .WithMany(project => project.Characters)
                 .HasForeignKey(character => character.ProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CharacterRelation>(entity =>
+        {
+            entity.HasKey(relation => relation.Id);
+            entity.Property(relation => relation.Label).HasMaxLength(200).IsRequired();
+            entity.Property(relation => relation.ReverseLabel).HasMaxLength(200);
+            entity.Property(relation => relation.Description).HasMaxLength(4000);
+            entity.Property(relation => relation.Status)
+                .HasConversion<string>()
+                .HasMaxLength(20)
+                .IsRequired();
+            entity.HasIndex(relation => new
+                {
+                    relation.ProjectId,
+                    relation.FirstCharacterId,
+                    relation.SecondCharacterId,
+                })
+                .IsUnique()
+                .HasDatabaseName(
+                    "IX_CharacterRelations_ProjectId_FirstCharacterId_SecondCharacterId");
+            entity.ToTable(table => table.HasCheckConstraint(
+                "CK_CharacterRelations_SourceIsParticipant",
+                "\"SourceCharacterId\" = \"FirstCharacterId\" OR " +
+                "\"SourceCharacterId\" = \"SecondCharacterId\""));
+            entity.HasOne(relation => relation.Project)
+                .WithMany()
+                .HasForeignKey(relation => relation.ProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Character>()
+                .WithMany()
+                .HasForeignKey(relation => new { relation.FirstCharacterId, relation.ProjectId })
+                .HasPrincipalKey(character => new { character.Id, character.ProjectId })
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Character>()
+                .WithMany()
+                .HasForeignKey(relation => new { relation.SecondCharacterId, relation.ProjectId })
+                .HasPrincipalKey(character => new { character.Id, character.ProjectId })
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }
