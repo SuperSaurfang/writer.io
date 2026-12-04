@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { MatActionList, MatListItem } from '@angular/material/list';
 import { MatIcon } from '@angular/material/icon';
 import { SideBarToggleService } from '@app/core/services';
@@ -10,9 +10,11 @@ import { SideBarToggleService } from '@app/core/services';
   styleUrl: './actions-bar.scss',
 })
 export class ActionsBar {
-  private sideBarToggleService = inject(SideBarToggleService);
+  private readonly sideBarToggleService = inject(SideBarToggleService);
 
-  toggleSearch() {
+  readonly bookOverviewOpen = computed(() => this.sideBarToggleService.isSideBarOpen().left);
+
+  toggleBookOverview() {
     this.sideBarToggleService.toggleSideBar('left');
   }
 

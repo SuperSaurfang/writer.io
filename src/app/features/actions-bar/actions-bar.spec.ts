@@ -20,4 +20,22 @@ describe('ActionsBar', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('toggles the book overview from the action bar', () => {
+    const bookOverviewButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      'button[aria-label="Buchübersicht umschalten"]',
+    );
+
+    expect(bookOverviewButton.getAttribute('aria-pressed')).toBe('true');
+
+    bookOverviewButton.click();
+    fixture.detectChanges();
+
+    expect(bookOverviewButton.getAttribute('aria-pressed')).toBe('false');
+
+    bookOverviewButton.click();
+    fixture.detectChanges();
+
+    expect(bookOverviewButton.getAttribute('aria-pressed')).toBe('true');
+  });
 });
