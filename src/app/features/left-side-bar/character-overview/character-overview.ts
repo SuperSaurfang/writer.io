@@ -7,6 +7,8 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { CharactersService } from '@app/core/services';
 import type { Character } from '@app/core/services';
+import { ConfirmDeleteDialog } from '@app/shared';
+import type { ConfirmDeleteDialogData } from '@app/shared';
 import {
   catchError,
   distinctUntilChanged,
@@ -21,8 +23,6 @@ import {
 } from 'rxjs';
 import { CreateCharacterDialog } from './dialogs/create-character-dialog';
 import type { CreateCharacterDialogData } from './dialogs/create-character-dialog';
-import { DeleteCharacterDialog } from './dialogs/delete-character-dialog';
-import type { DeleteCharacterDialogData } from './dialogs/delete-character-dialog';
 
 @Component({
   selector: 'app-character-overview',
@@ -120,8 +120,11 @@ export class CharacterOverview {
     }
 
     this.dialog
-      .open<DeleteCharacterDialog, DeleteCharacterDialogData, boolean>(DeleteCharacterDialog, {
-        data: { characterName: this.characterDisplayName(character) },
+      .open<ConfirmDeleteDialog, ConfirmDeleteDialogData, boolean>(ConfirmDeleteDialog, {
+        data: {
+          itemType: 'Charakter',
+          itemName: this.characterDisplayName(character),
+        },
         maxWidth: 'calc(100vw - 32px)',
       })
       .afterClosed()

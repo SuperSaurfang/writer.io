@@ -48,6 +48,19 @@
                 >
                   {{ characterDisplayName(character) }}
                 </a>
+                @if (character.nickname || character.role) {
+                  <span class="character-details">
+                    @if (character.nickname) {
+                      <span>„{{ character.nickname }}“</span>
+                    }
+                    @if (character.nickname && character.role) {
+                      <span aria-hidden="true"> · </span>
+                    }
+                    @if (character.role) {
+                      <span>{{ character.role }}</span>
+                    }
+                  </span>
+                }
               </span>
               <button
                 matIconButton

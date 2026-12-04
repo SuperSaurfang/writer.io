@@ -1,7 +1,7 @@
 <h2 mat-dialog-title>Neues Projekt anlegen</h2>
 
-<form id="create-project-form" [formGroup]="form" (ngSubmit)="save()">
-  <mat-dialog-content>
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content class="dialog-form-content">
     <mat-form-field appearance="outline">
       <mat-label>Name</mat-label>
       <input matInput formControlName="name" maxlength="200" required />
@@ -30,22 +30,15 @@
       }
     </mat-form-field>
 
-    @if (error(); as errorMessage) {
-      <p class="form-error" role="alert">{{ errorMessage }}</p>
-    }
+    <app-dialog-error [message]="error()" />
   </mat-dialog-content>
 
-  <mat-dialog-actions align="end">
-    <button matButton="text" type="button" [disabled]="isSaving()" (click)="cancel()">
-      Abbrechen
-    </button>
-    <button
-      matButton="filled"
-      type="submit"
-      form="create-project-form"
-      [disabled]="form.invalid || isSaving()"
-    >
-      {{ isSaving() ? 'Wird erstellt …' : 'Projekt erstellen' }}
-    </button>
-  </mat-dialog-actions>
+  <app-dialog-actions
+    primaryLabel="Projekt erstellen"
+    pendingLabel="Wird erstellt …"
+    [isBusy]="isSaving()"
+    [isDisabled]="form.invalid"
+    [submitForm]="true"
+    (cancel)="cancel()"
+  />
 </form>

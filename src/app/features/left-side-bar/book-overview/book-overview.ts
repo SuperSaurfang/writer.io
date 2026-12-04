@@ -26,6 +26,8 @@ import { NavigationEnd, Router } from '@angular/router';
 import { BooksService, ProjectsService } from '@app/core/services';
 import { ChaptersService } from '@app/core/services';
 import type { Book, ChapterSummary, Project } from '@app/core/services';
+import { ConfirmDeleteDialog } from '@app/shared';
+import type { ConfirmDeleteDialogData } from '@app/shared';
 import {
   catchError,
   distinctUntilChanged,
@@ -39,8 +41,6 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
-import { DeleteBookDialog } from './dialogs/delete-book-dialog';
-import { DeleteChapterDialog } from './dialogs/delete-chapter-dialog';
 import { CreateChapterDialog } from './dialogs/create-chapter-dialog';
 import { CreateBookDialog } from './dialogs/create-book-dialog';
 
@@ -113,8 +113,7 @@ export class BookOverview {
     })),
   );
   protected readonly getBookTreeChildren = (node: ProjectTreeNode) => node.children;
-  protected readonly getBookTreeExpansionKey = (node: ProjectTreeNode) =>
-    `${node.kind}:${node.id}`;
+  protected readonly getBookTreeExpansionKey = (node: ProjectTreeNode) => `${node.kind}:${node.id}`;
   protected readonly trackBookTreeNode = (_: number, node: ProjectTreeNode) =>
     node.kind === 'book'
       ? `${node.id}:${node.children.length > 0 ? 'branch' : 'leaf'}`
@@ -126,8 +125,7 @@ export class BookOverview {
   protected readonly isDeletingBook = signal(false);
   protected readonly isDeletingChapter = signal(false);
   protected readonly isReorderingChapters = signal(false);
-  hasChild = (_: number, node: ProjectTreeNode) =>
-    node.kind === 'book' && node.children.length > 0;
+  hasChild = (_: number, node: ProjectTreeNode) => node.kind === 'book' && node.children.length > 0;
 
   constructor() {
     const activeProjectIds = this.router.events.pipe(
@@ -144,7 +142,10 @@ export class BookOverview {
           projectId
             ? this.projectsService.markAsLastOpened(projectId).pipe(
                 catchError((error: unknown) => {
-                  console.error('Zuletzt geöffnetes Projekt konnte nicht gespeichert werden.', error);
+                  console.error(
+                    'Zuletzt geöffnetes Projekt konnte nicht gespeichert werden.',
+                    error,
+                  );
                   this.lastOpenedProjectError.set(
                     'Das zuletzt geöffnete Projekt konnte nicht gespeichert werden.',
                   );
@@ -157,10 +158,7 @@ export class BookOverview {
       )
       .subscribe();
 
-    merge(
-      activeProjectIds,
-      this.refreshOverview.pipe(map(() => this.getActiveProjectId())),
-    )
+    merge(activeProjectIds, this.refreshOverview.pipe(map(() => this.getActiveProjectId())))
       .pipe(
         tap((projectId) => {
           this.projectId.set(projectId);
@@ -210,14 +208,11 @@ export class BookOverview {
 
     this.bookActionError.set(null);
     this.dialog
-      .open<CreateBookDialog, { projectId: string; projectName: string }, Book>(
-        CreateBookDialog,
-        {
-          data: { projectId, projectName: project.name },
-          width: '560px',
-          maxWidth: 'calc(100vw - 32px)',
-        },
-      )
+      .open<CreateBookDialog, { projectId: string; projectName: string }, Book>(CreateBookDialog, {
+        data: { projectId, projectName: project.name },
+        width: '560px',
+        maxWidth: 'calc(100vw - 32px)',
+      })
       .afterClosed()
       .subscribe((book) => {
         if (book) {
@@ -236,15 +231,14 @@ export class BookOverview {
 
     this.bookActionError.set(null);
     this.dialog
-      .open<
+      .open<CreateBookDialog, { projectId: string; projectName: string; book: Book }, Book>(
         CreateBookDialog,
-        { projectId: string; projectName: string; book: Book },
-        Book
-      >(CreateBookDialog, {
-        data: { projectId, projectName: project.name, book },
-        width: '560px',
-        maxWidth: 'calc(100vw - 32px)',
-      })
+        {
+          data: { projectId, projectName: project.name, book },
+          width: '560px',
+          maxWidth: 'calc(100vw - 32px)',
+        },
+      )
       .afterClosed()
       .subscribe((updatedBook) => {
         if (updatedBook) {
@@ -292,8 +286,7 @@ export class BookOverview {
         afterNextRender(
           () => {
             const bookTreeNode = this.bookTreeData().find(
-              (node): node is BookTreeNode =>
-                node.kind === 'book' && node.id === chapter.bookId,
+              (node): node is BookTreeNode => node.kind === 'book' && node.id === chapter.bookId,
             );
             if (bookTreeNode) {
               this.bookTree()?.expand(bookTreeNode);
@@ -365,8 +358,8 @@ export class BookOverview {
     }
 
     this.dialog
-      .open<DeleteChapterDialog, { chapterTitle: string }, boolean>(DeleteChapterDialog, {
-        data: { chapterTitle: chapterNode.title },
+      .open<ConfirmDeleteDialog, ConfirmDeleteDialogData, boolean>(ConfirmDeleteDialog, {
+        data: { itemType: 'Kapitel', itemName: chapterNode.title },
         maxWidth: 'calc(100vw - 32px)',
       })
       .afterClosed()
@@ -459,9 +452,7 @@ export class BookOverview {
     const chapterIndexes = drop
       .getSortedItems()
       .map((item, itemIndex) =>
-        item.data.kind === 'chapter' && item.data.bookId === draggedChapter.bookId
-          ? itemIndex
-          : -1,
+        item.data.kind === 'chapter' && item.data.bookId === draggedChapter.bookId ? itemIndex : -1,
       )
       .filter((itemIndex) => itemIndex >= 0);
     if (chapterIndexes.length === 0) {
@@ -483,12 +474,12 @@ export class BookOverview {
       return;
     }
 
-    const sortedItems = event.container.getSortedItems().map((item) => item.data as ProjectTreeNode);
+    const sortedItems = event.container
+      .getSortedItems()
+      .map((item) => item.data as ProjectTreeNode);
     const currentChapterIds = book.chapters.map((chapter) => chapter.id);
     const originalChapterPositions = sortedItems
-      .map((node, index) =>
-        node.kind === 'chapter' && node.bookId === book.id ? index : -1,
-      )
+      .map((node, index) => (node.kind === 'chapter' && node.bookId === book.id ? index : -1))
       .filter((index) => index >= 0);
     const firstChapterPosition = originalChapterPositions[0];
     const lastChapterPosition = originalChapterPositions.at(-1);
@@ -511,10 +502,9 @@ export class BookOverview {
     }
 
     moveItemInArray(sortedItems, event.previousIndex, event.currentIndex);
-    const bookChapterItems = sortedItems
-      .filter(
-        (node): node is ChapterTreeNode => node.kind === 'chapter' && node.bookId === book.id,
-      );
+    const bookChapterItems = sortedItems.filter(
+      (node): node is ChapterTreeNode => node.kind === 'chapter' && node.bookId === book.id,
+    );
     if (bookChapterItems.length !== currentChapterIds.length) {
       return;
     }
@@ -527,8 +517,7 @@ export class BookOverview {
     if (
       firstReorderedChapterPosition === undefined ||
       lastReorderedChapterPosition === undefined ||
-      lastReorderedChapterPosition - firstReorderedChapterPosition + 1 !==
-        bookChapterItems.length
+      lastReorderedChapterPosition - firstReorderedChapterPosition + 1 !== bookChapterItems.length
     ) {
       return;
     }
@@ -591,8 +580,8 @@ export class BookOverview {
     }
 
     this.dialog
-      .open<DeleteBookDialog, { bookTitle: string }, boolean>(DeleteBookDialog, {
-        data: { bookTitle: book.title },
+      .open<ConfirmDeleteDialog, ConfirmDeleteDialogData, boolean>(ConfirmDeleteDialog, {
+        data: { itemType: 'Buch', itemName: book.title },
         maxWidth: 'calc(100vw - 32px)',
       })
       .afterClosed()
@@ -610,7 +599,9 @@ export class BookOverview {
           },
           error: (error: unknown) => {
             console.error('Buch konnte nicht gelöscht werden.', error);
-            this.bookActionError.set('Das Buch konnte nicht gelöscht werden. Bitte versuche es erneut.');
+            this.bookActionError.set(
+              'Das Buch konnte nicht gelöscht werden. Bitte versuche es erneut.',
+            );
             this.isDeletingBook.set(false);
           },
         });

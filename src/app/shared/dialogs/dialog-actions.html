@@ -1,0 +1,13 @@
+<mat-dialog-actions align="end">
+  <button matButton="text" type="button" [disabled]="isBusy()" (click)="cancel.emit()">
+    Abbrechen
+  </button>
+  <button
+    matButton="filled"
+    [type]="submitForm() ? 'submit' : 'button'"
+    [disabled]="isDisabled() || isBusy()"
+    (click)="onPrimaryClick()"
+  >
+    {{ isBusy() && pendingLabel() ? pendingLabel() : primaryLabel() }}
+  </button>
+</mat-dialog-actions>

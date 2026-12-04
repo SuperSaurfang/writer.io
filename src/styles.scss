@@ -37,6 +37,16 @@ body {
   height: 100%;
 }
 
+.dialog-form-content {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+.dialog-form-content mat-form-field {
+  width: 100%;
+}
+
 .editor-page .milkdown-mount > .milkdown {
   display: flex;
   flex-direction: column;
@@ -47,4 +57,3 @@ body {
   flex: 1;
   min-height: 100%;
 }
-

@@ -1,11 +1,13 @@
 <h2 mat-dialog-title>Charakter anlegen</h2>
 
-<form id="create-character-form" [formGroup]="form" (ngSubmit)="save()">
-  <mat-dialog-content class="character-fields">
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content class="dialog-form-content">
     <mat-form-field appearance="outline">
       <mat-label>Vorname</mat-label>
       <input matInput formControlName="firstName" maxlength="100" required />
-      @if (form.controls.firstName.hasError('required') || form.controls.firstName.hasError('pattern')) {
+      @if (
+        form.controls.firstName.hasError('required') || form.controls.firstName.hasError('pattern')
+      ) {
         <mat-error>Bitte gib einen Vornamen ein.</mat-error>
       } @else if (form.controls.firstName.hasError('maxlength')) {
         <mat-error>Der Vorname darf höchstens 100 Zeichen lang sein.</mat-error>
@@ -39,22 +41,15 @@
       }
     </mat-form-field>
 
-    @if (error(); as errorMessage) {
-      <p class="form-error" role="alert">{{ errorMessage }}</p>
-    }
+    <app-dialog-error [message]="error()" />
   </mat-dialog-content>
 
-  <mat-dialog-actions align="end">
-    <button matButton="text" type="button" [disabled]="isSaving()" (click)="cancel()">
-      Abbrechen
-    </button>
-    <button
-      matButton="filled"
-      type="submit"
-      form="create-character-form"
-      [disabled]="form.invalid || isSaving()"
-    >
-      {{ isSaving() ? 'Wird erstellt …' : 'Charakter anlegen' }}
-    </button>
-  </mat-dialog-actions>
+  <app-dialog-actions
+    primaryLabel="Charakter anlegen"
+    pendingLabel="Wird erstellt …"
+    [isBusy]="isSaving()"
+    [isDisabled]="form.invalid"
+    [submitForm]="true"
+    (cancel)="cancel()"
+  />
 </form>

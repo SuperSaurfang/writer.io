@@ -8,8 +8,9 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { ProjectsService, SideBarToggleService } from '@app/core/services';
 import type { Project } from '@app/core/services';
+import { ConfirmDeleteDialog } from '@app/shared';
+import type { ConfirmDeleteDialogData } from '@app/shared';
 import { CreateProjectDialog } from './create-project-dialog';
-import { DeleteProjectDialog } from './delete-project-dialog';
 
 @Component({
   selector: 'app-projects',
@@ -24,7 +25,7 @@ import { DeleteProjectDialog } from './delete-project-dialog';
     MatCardHeader,
     MatCardTitle,
     RouterLink,
-],
+  ],
   templateUrl: './projects.html',
   styleUrl: './projects.scss',
 })
@@ -84,8 +85,8 @@ export class Projects implements OnInit {
 
     this.actionError.set(null);
     this.dialog
-      .open<DeleteProjectDialog, { projectName: string }, boolean>(DeleteProjectDialog, {
-        data: { projectName: project.name },
+      .open<ConfirmDeleteDialog, ConfirmDeleteDialogData, boolean>(ConfirmDeleteDialog, {
+        data: { itemType: 'Projekt', itemName: project.name },
         maxWidth: 'calc(100vw - 32px)',
       })
       .afterClosed()

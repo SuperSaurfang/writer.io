@@ -1,9 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButton } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
-  MatDialogActions,
   MatDialogContent,
   MatDialogRef,
   MatDialogTitle,
@@ -12,6 +10,7 @@ import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/for
 import { MatInput } from '@angular/material/input';
 import { BooksService } from '@app/core/services';
 import type { Book, BookRequest } from '@app/core/services';
+import { DialogActions, DialogError } from '@app/shared';
 
 export interface CreateBookDialogData {
   projectId: string;
@@ -22,8 +21,6 @@ export interface CreateBookDialogData {
 @Component({
   selector: 'app-create-book-dialog',
   imports: [
-    MatButton,
-    MatDialogActions,
     MatDialogContent,
     MatDialogTitle,
     MatError,
@@ -32,9 +29,10 @@ export interface CreateBookDialogData {
     MatInput,
     MatLabel,
     ReactiveFormsModule,
+    DialogActions,
+    DialogError,
   ],
   templateUrl: './create-book-dialog.html',
-  styleUrl: './create-book-dialog.scss',
 })
 export class CreateBookDialog {
   private readonly formBuilder = inject(FormBuilder);

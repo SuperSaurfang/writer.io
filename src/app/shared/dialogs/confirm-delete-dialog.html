@@ -1,0 +1,12 @@
+<h2 mat-dialog-title>{{ data.itemType }} löschen?</h2>
+<mat-dialog-content>
+  <p>
+    Möchtest du {{ itemDescription() }} <strong>{{ data.itemName }}</strong> dauerhaft löschen?
+    Dieser Vorgang kann nicht rückgängig gemacht werden.
+  </p>
+</mat-dialog-content>
+<app-dialog-actions
+  [primaryLabel]="data.itemType + ' löschen'"
+  (cancel)="cancel()"
+  (confirm)="confirm()"
+/>

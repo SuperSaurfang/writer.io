@@ -1,9 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButton } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
-  MatDialogActions,
   MatDialogContent,
   MatDialogRef,
   MatDialogTitle,
@@ -12,6 +10,7 @@ import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/for
 import { MatInput } from '@angular/material/input';
 import { CharactersService } from '@app/core/services';
 import type { Character, CreateCharacterRequest } from '@app/core/services';
+import { DialogActions, DialogError } from '@app/shared';
 
 export interface CreateCharacterDialogData {
   projectId: string;
@@ -20,8 +19,6 @@ export interface CreateCharacterDialogData {
 @Component({
   selector: 'app-create-character-dialog',
   imports: [
-    MatButton,
-    MatDialogActions,
     MatDialogContent,
     MatDialogTitle,
     MatError,
@@ -30,9 +27,10 @@ export interface CreateCharacterDialogData {
     MatInput,
     MatLabel,
     ReactiveFormsModule,
+    DialogActions,
+    DialogError,
   ],
   templateUrl: './create-character-dialog.html',
-  styleUrl: './create-character-dialog.scss',
 })
 export class CreateCharacterDialog {
   private readonly formBuilder = inject(FormBuilder);
@@ -43,10 +41,7 @@ export class CreateCharacterDialog {
   protected readonly isSaving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly form = this.formBuilder.nonNullable.group({
-    firstName: [
-      '',
-      [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)],
-    ],
+    firstName: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]],
     lastName: ['', Validators.maxLength(100)],
     nickname: ['', Validators.maxLength(100)],
     role: ['', Validators.maxLength(200)],
