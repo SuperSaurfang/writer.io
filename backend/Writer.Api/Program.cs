@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.EntityFrameworkCore;
+using Writer.Api.Contracts;
 using Writer.Api.Data;
 using Writer.Api.Endpoints;
 using Writer.Api.Services;
@@ -41,6 +42,7 @@ builder.Services.AddScoped<IUserAccountService, UserAccountService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IBookService, BookService>();
 builder.Services.AddScoped<IChapterService, ChapterService>();
+builder.Services.AddScoped<ICharacterService, CharacterService>();
 builder.Services.AddValidation();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
@@ -110,7 +112,13 @@ if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(goo
 
 builder.Services.AddAuthorization();
 builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+{
+    options.SerializerOptions.Converters.Add(
+        new JsonStringEnumConverter<CharacterCustomFieldType>(
+            System.Text.Json.JsonNamingPolicy.CamelCase,
+            allowIntegerValues: false));
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
 
 var app = builder.Build();
 
@@ -131,5 +139,6 @@ app.MapAuthEndpoints(frontendUri);
 app.MapProjectEndpoints();
 app.MapBookEndpoints();
 app.MapChapterEndpoints();
+app.MapCharacterEndpoints();
 
 app.Run();

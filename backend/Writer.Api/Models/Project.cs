@@ -19,4 +19,6 @@ internal sealed class Project
     public UserAccount UserAccount { get; set; } = null!;
 
     public ICollection<Book> Books { get; } = [];
+
+    public ICollection<Character> Characters { get; } = [];
 }

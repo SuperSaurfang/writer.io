@@ -1,0 +1,88 @@
+@baseUrl = http://localhost:5170
+@projectId = 00000000-0000-0000-0000-000000000001
+@characterId = 00000000-0000-0000-0000-000000000002
+
+### List characters in the current user's project
+GET {{baseUrl}}/api/projects/{{projectId}}/characters
+
+### Get a character owned by the current user
+GET {{baseUrl}}/api/projects/{{projectId}}/characters/{{characterId}}
+
+### Get an antiforgery token before creating a character
+# @name characterAntiforgery
+GET {{baseUrl}}/api/auth/antiforgery
+
+### Create a character
+POST {{baseUrl}}/api/projects/{{projectId}}/characters
+Content-Type: application/json
+X-CSRF-TOKEN: {{characterAntiforgery.response.body.requestToken}}
+
+{
+  "firstName": "Evelyn",
+  "lastName": "Voss",
+  "nickname": "The Mechanist",
+  "age": 32,
+  "gender": null,
+  "appearance": "Copper goggles and an ink-stained coat.",
+  "role": "Inventor",
+  "summary": "A meticulous engineer searching for her missing mentor.",
+  "motivation": "To discover what happened to the city clocktower.",
+  "goals": "Repair the clocktower and find her mentor.",
+  "dreams": "Build a machine capable of preserving memories.",
+  "biography": "Raised in the old foundry district.",
+  "customFields": {
+    "fields": [
+      {
+        "key": "faction",
+        "label": "Faction",
+        "type": "text",
+        "value": "Clockmakers",
+        "order": 10,
+        "description": "Political affiliation"
+      },
+      {
+        "key": "first_appearance",
+        "label": "First appearance",
+        "type": "number",
+        "value": 3,
+        "order": 20
+      },
+      {
+        "key": "skills",
+        "label": "Skills",
+        "type": "multiSelect",
+        "value": ["Engineering", "Lockpicking"],
+        "order": 30,
+        "options": ["Engineering", "Lockpicking", "Alchemy"]
+      }
+    ]
+  }
+}
+
+### Get an antiforgery token before updating or deleting a character
+# @name characterMutationAntiforgery
+GET {{baseUrl}}/api/auth/antiforgery
+
+### Update a character
+PUT {{baseUrl}}/api/projects/{{projectId}}/characters/{{characterId}}
+Content-Type: application/json
+X-CSRF-TOKEN: {{characterMutationAntiforgery.response.body.requestToken}}
+
+{
+  "firstName": "Evelyn",
+  "lastName": "Voss",
+  "nickname": "The Clockmaker",
+  "age": 33,
+  "role": "Inventor",
+  "summary": "An engineer tracing a conspiracy through the city's clockwork.",
+  "customFields": {
+    "fields": []
+  }
+}
+
+### Return not found for a character outside the project or a nonexistent ID
+GET {{baseUrl}}/api/projects/{{projectId}}/characters/00000000-0000-0000-0000-000000000099
+
+### Delete a character
+DELETE {{baseUrl}}/api/projects/{{projectId}}/characters/{{characterId}}
+X-CSRF-TOKEN: {{characterMutationAntiforgery.response.body.requestToken}}

@@ -15,6 +15,8 @@ internal sealed class WriterDbContext(DbContextOptions<WriterDbContext> options)
 
     public DbSet<Chapter> Chapters => Set<Chapter>();
 
+    public DbSet<Character> Characters => Set<Character>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<UserAccount>(entity =>
@@ -75,6 +77,35 @@ internal sealed class WriterDbContext(DbContextOptions<WriterDbContext> options)
             entity.HasOne(chapter => chapter.Book)
                 .WithMany(book => book.Chapters)
                 .HasForeignKey(chapter => chapter.BookId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Character>(entity =>
+        {
+            entity.HasKey(character => character.Id);
+            entity.Property(character => character.FirstName).HasMaxLength(100).IsRequired();
+            entity.Property(character => character.LastName).HasMaxLength(100);
+            entity.Property(character => character.Nickname).HasMaxLength(100);
+            entity.Property(character => character.Gender).HasMaxLength(100);
+            entity.Property(character => character.Appearance).HasMaxLength(4000);
+            entity.Property(character => character.Role).HasMaxLength(200);
+            entity.Property(character => character.Summary).HasMaxLength(4000);
+            entity.Property(character => character.Motivation).HasMaxLength(4000);
+            entity.Property(character => character.Goals).HasMaxLength(4000);
+            entity.Property(character => character.Dreams).HasMaxLength(4000);
+            entity.Property(character => character.Biography).HasMaxLength(4000);
+            entity.Property(character => character.CustomFieldsJson)
+                .HasColumnType("jsonb")
+                .IsRequired();
+            entity.HasIndex(character => new
+            {
+                character.ProjectId,
+                character.LastName,
+                character.FirstName,
+            });
+            entity.HasOne(character => character.Project)
+                .WithMany(project => project.Characters)
+                .HasForeignKey(character => character.ProjectId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

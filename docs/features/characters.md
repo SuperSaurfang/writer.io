@@ -200,7 +200,6 @@ Die ersten Backend-Entitäten:
 - Träume
 - Biografie
 - Custom Fields als JSON
-- optionales Porträt
 - Erstellungsdatum
 - Änderungsdatum
 
@@ -221,6 +220,8 @@ Die ersten Backend-Entitäten:
 Der Datenbestand muss projektbezogen und stets einem konkreten Benutzerprojekt zugeordnet sein.
 
 ## Backend-API
+
+Der erste Backend-Umfang umfasst Charakter-CRUD mit den Standardfeldern und typvalidierten benutzerdefinierten JSON-Feldern. Beziehungen folgen in einem späteren Schritt. Porträts werden nicht gespeichert.
 
 Geschützte Endpunkte sind beispielsweise:
 

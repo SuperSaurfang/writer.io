@@ -87,6 +87,80 @@ namespace Writer.Api.Data.Migrations
                     b.ToTable("Chapters");
                 });
 
+            modelBuilder.Entity("Writer.Api.Models.Character", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("Age")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Appearance")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("Biography")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CustomFieldsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Dreams")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Gender")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Goals")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset>("LastEditedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Motivation")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("Nickname")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Role")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Summary")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId", "LastName", "FirstName");
+
+                    b.ToTable("Characters");
+                });
+
             modelBuilder.Entity("Writer.Api.Models.ExternalLogin", b =>
                 {
                     b.Property<Guid>("Id")
@@ -207,6 +281,17 @@ namespace Writer.Api.Data.Migrations
                     b.Navigation("Book");
                 });
 
+            modelBuilder.Entity("Writer.Api.Models.Character", b =>
+                {
+                    b.HasOne("Writer.Api.Models.Project", "Project")
+                        .WithMany("Characters")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
             modelBuilder.Entity("Writer.Api.Models.ExternalLogin", b =>
                 {
                     b.HasOne("Writer.Api.Models.UserAccount", "UserAccount")
@@ -247,6 +332,8 @@ namespace Writer.Api.Data.Migrations
             modelBuilder.Entity("Writer.Api.Models.Project", b =>
                 {
                     b.Navigation("Books");
+
+                    b.Navigation("Characters");
                 });
 
             modelBuilder.Entity("Writer.Api.Models.UserAccount", b =>
