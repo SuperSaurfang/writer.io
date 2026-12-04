@@ -23,7 +23,7 @@ describe('ActionsBar', () => {
 
   it('toggles the book overview from the action bar', () => {
     const bookOverviewButton: HTMLButtonElement = fixture.nativeElement.querySelector(
-      'button[aria-label="Buchübersicht umschalten"]',
+      'button[aria-label="Buchübersicht öffnen oder schließen"]',
     );
 
     expect(bookOverviewButton.getAttribute('aria-pressed')).toBe('true');
@@ -32,6 +32,20 @@ describe('ActionsBar', () => {
     fixture.detectChanges();
 
     expect(bookOverviewButton.getAttribute('aria-pressed')).toBe('false');
+
+    const characterOverviewButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      'button[aria-label="Charakterübersicht öffnen oder schließen"]',
+    );
+    characterOverviewButton.click();
+    fixture.detectChanges();
+
+    expect(bookOverviewButton.getAttribute('aria-pressed')).toBe('false');
+    expect(characterOverviewButton.getAttribute('aria-pressed')).toBe('true');
+
+    characterOverviewButton.click();
+    fixture.detectChanges();
+
+    expect(characterOverviewButton.getAttribute('aria-pressed')).toBe('false');
 
     bookOverviewButton.click();
     fixture.detectChanges();

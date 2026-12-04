@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { MatActionList, MatListItem } from '@angular/material/list';
 import { MatIcon } from '@angular/material/icon';
-import { SideBarToggleService } from '@app/core/services';
+import { SideBarToggleService, type LeftSideBarView } from '@app/core/services';
 
 @Component({
   selector: 'app-actions-bar',
@@ -12,10 +12,19 @@ import { SideBarToggleService } from '@app/core/services';
 export class ActionsBar {
   private readonly sideBarToggleService = inject(SideBarToggleService);
 
-  readonly bookOverviewOpen = computed(() => this.sideBarToggleService.isSideBarOpen().left);
+  readonly bookOverviewActive = computed(
+    () =>
+      this.sideBarToggleService.isSideBarOpen().left &&
+      this.sideBarToggleService.activeLeftSideBarView() === 'books',
+  );
+  readonly characterOverviewActive = computed(
+    () =>
+      this.sideBarToggleService.isSideBarOpen().left &&
+      this.sideBarToggleService.activeLeftSideBarView() === 'characters',
+  );
 
-  toggleBookOverview() {
-    this.sideBarToggleService.toggleSideBar('left');
+  toggleLeftSideBarView(view: LeftSideBarView) {
+    this.sideBarToggleService.toggleLeftSideBarView(view);
   }
 
   toggleAutoAwesome() {

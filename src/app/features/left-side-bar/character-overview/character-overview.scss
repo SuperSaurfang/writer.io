@@ -1,0 +1,31 @@
+:host {
+  display: block;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.character-overview {
+  padding: 1rem;
+}
+
+.character-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.character-header h2,
+.sidebar-section h3 {
+  margin: 0;
+}
+
+.sidebar-section {
+  margin-bottom: 1.5rem;
+}
+
+.sidebar-message {
+  color: var(--mat-sys-on-surface-variant);
+}

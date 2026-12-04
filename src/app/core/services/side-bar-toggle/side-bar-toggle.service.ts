@@ -1,8 +1,14 @@
 import { signal, Signal } from "@angular/core";
-import { Side, SideBarState, SideBarToggleService } from "./side-bar-toggle-service";
+import {
+  LeftSideBarView,
+  Side,
+  SideBarState,
+  SideBarToggleService,
+} from "./side-bar-toggle-service";
 
 export class SideBarToggleServiceImpl extends SideBarToggleService {
     private sideBarState = signal<SideBarState>({ left: true, right: false });
+    private leftSideBarViewState = signal<LeftSideBarView>("books");
     
     override toggleSideBar(side: Side): void {
         this.sideBarState.update((state) => ({
@@ -19,6 +25,20 @@ export class SideBarToggleServiceImpl extends SideBarToggleService {
 
     override get isSideBarOpen(): Signal<SideBarState> {
         return this.sideBarState;
+    }
+
+    override toggleLeftSideBarView(view: LeftSideBarView): void {
+        if (this.leftSideBarViewState() === view) {
+            this.toggleSideBar("left");
+            return;
+        }
+
+        this.leftSideBarViewState.set(view);
+        this.setSideBarOpen("left", true);
+    }
+
+    override get activeLeftSideBarView(): Signal<LeftSideBarView> {
+        return this.leftSideBarViewState;
     }
 
 }

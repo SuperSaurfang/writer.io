@@ -12,4 +12,19 @@ describe('SideBarToggleServiceImpl', () => {
     service.toggleSideBar('left');
     expect(service.isSideBarOpen()).toEqual({ left: false, right: true });
   });
+
+  it('switches the left sidebar view and toggles it when the active view is selected', () => {
+    const service = new SideBarToggleServiceImpl();
+
+    service.toggleLeftSideBarView('characters');
+    expect(service.activeLeftSideBarView()).toBe('characters');
+    expect(service.isSideBarOpen().left).toBe(true);
+
+    service.toggleLeftSideBarView('characters');
+    expect(service.isSideBarOpen().left).toBe(false);
+
+    service.toggleLeftSideBarView('books');
+    expect(service.activeLeftSideBarView()).toBe('books');
+    expect(service.isSideBarOpen().left).toBe(true);
+  });
 });

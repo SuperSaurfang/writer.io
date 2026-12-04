@@ -1,0 +1,15 @@
+<aside class="character-overview" aria-label="Charakterübersicht">
+  <header class="character-header">
+    <mat-icon aria-hidden="true">groups</mat-icon>
+    <h2>Charaktere</h2>
+  </header>
+
+  @if (hasActiveProject()) {
+    <section class="sidebar-section" aria-labelledby="characters-heading">
+      <h3 id="characters-heading">Charaktere</h3>
+      <p class="sidebar-message">Noch keine Charaktere angelegt.</p>
+    </section>
+  } @else {
+    <p class="sidebar-message">Öffne ein Projekt, um dessen Charaktere anzuzeigen.</p>
+  }
+</aside>

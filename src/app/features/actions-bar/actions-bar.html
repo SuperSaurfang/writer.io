@@ -1,11 +1,19 @@
 <mat-action-list>
     <button
-      (click)="toggleBookOverview()"
+      (click)="toggleLeftSideBarView('books')"
       mat-list-item
-      aria-label="Buchübersicht umschalten"
-      [attr.aria-pressed]="bookOverviewOpen()"
+      aria-label="Buchübersicht öffnen oder schließen"
+      [attr.aria-pressed]="bookOverviewActive()"
     >
       <mat-icon>menu_book</mat-icon>
+    </button>
+    <button
+      (click)="toggleLeftSideBarView('characters')"
+      mat-list-item
+      aria-label="Charakterübersicht öffnen oder schließen"
+      [attr.aria-pressed]="characterOverviewActive()"
+    >
+      <mat-icon>groups</mat-icon>
     </button>
     <button (click)="toggleAutoAwesome()" mat-list-item aria-label="Example icon button with a vertical three dot icon">
       <mat-icon>auto_awesome</mat-icon>
