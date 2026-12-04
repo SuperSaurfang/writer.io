@@ -14,6 +14,14 @@ Once the server is running, open your browser and navigate to `http://localhost:
 The public root route shows Google sign-in when no session is active; all routes under `/app` require an active session. During local development, the frontend connects to the API at `http://localhost:5170`; start the backend as described below as well.
 The user menu displays the Google profile photo when available and uses the user's initials as a fallback.
 
+To start the frontend and backend together, run this from the repository root:
+
+```bash
+npm run start:all
+```
+
+This starts the Angular development server and the API using the `http` launch profile. Press `Ctrl+C` to stop both.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
