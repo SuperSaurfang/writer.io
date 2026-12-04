@@ -249,11 +249,11 @@ Der erste Frontend-Umfang verwendet die bestehende Service- und Sidebar-Struktur
 - `core/services/characters`
 - `features/left-side-bar/character-overview` lädt und zeigt Charaktere des aktuell geöffneten Projekts
 - Erstellen und Löschen sind über eigene Dialoge möglich
-- `features/character-detail` stellt unter `/app/character/:projectId/:characterId` ein Signal-Forms-Formular zur Bearbeitung aller Standardfelder und vorhandener benutzerdefinierter Feldwerte bereit
+- `features/character-detail` stellt unter `/app/character/:projectId/:characterId` ein Signal-Forms-Formular zur Bearbeitung aller Standardfelder und Feldwerte bereit; neue benutzerdefinierte Felder werden über einen Dialog erstellt und können in der Ansicht entfernt werden
 - Die Detailansicht lädt den einzelnen Charakter über die geschützte Projekt-API und speichert Änderungen per CSRF-geschütztem `PUT`
 - Das Erstellen erfasst zunächst Namen, Spitzname und Rolle
 
-Noch offen sind das Anlegen und Entfernen benutzerdefinierter Felddefinitionen sowie die Beziehungsverwaltung.
+Noch offen ist die Beziehungsverwaltung.
 
 Die linke Seitenleiste lädt die Charaktere des offenen Projekts zusammen mit Projekt und Büchern. Die Projektseite kann zusätzlich einen direkten Einstieg in die Charakterverwaltung erhalten.
 

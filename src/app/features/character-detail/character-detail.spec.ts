@@ -5,6 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { MatButtonHarness } from '@angular/material/button/testing';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
+import { MatDialogHarness } from '@angular/material/dialog/testing';
 import { MatInputHarness } from '@angular/material/input/testing';
 import { provideRouter, Router, RouterOutlet } from '@angular/router';
 import { provideCharactersService } from '@app/core/services';
@@ -97,6 +98,24 @@ describe('CharacterDetail', () => {
       .getHarness(MatInputHarness.with({ selector: 'input[aria-label="Pronomen"]' }))
       .then((input) => input.setValue('sie/ihnen'));
     await loader
+      .getHarness(
+        MatButtonHarness.with({
+          selector: 'button[aria-label="Benutzerdefiniertes Feld hinzufügen"]',
+        }),
+      )
+      .then((button) => button.click());
+    const pageLoader = TestbedHarnessEnvironment.documentRootLoader(fixture);
+    const dialog = await pageLoader.getHarness(MatDialogHarness);
+    await dialog
+      .getHarness(MatInputHarness.with({ selector: 'input[aria-label="Feldname"]' }))
+      .then((input) => input.setValue('Fraktion'));
+    await dialog
+      .getHarness(MatButtonHarness.with({ text: 'Feld hinzufügen' }))
+      .then((button) => button.click());
+    await loader
+      .getHarness(MatInputHarness.with({ selector: 'input[aria-label="Fraktion"]' }))
+      .then((input) => input.setValue('Freie Städte'));
+    await loader
       .getHarness(MatButtonHarness.with({ selector: 'button[type="submit"]' }))
       .then((button) => button.click());
 
@@ -128,6 +147,15 @@ describe('CharacterDetail', () => {
             description: 'Verwendete Pronomen',
             options: null,
           },
+          {
+            key: 'fraktion',
+            label: 'Fraktion',
+            type: 'text',
+            value: 'Freie Städte',
+            order: 1,
+            description: null,
+            options: null,
+          },
         ],
       },
     });
@@ -155,6 +183,15 @@ describe('CharacterDetail', () => {
             value: 'sie/ihnen',
             order: 0,
             description: 'Verwendete Pronomen',
+            options: null,
+          },
+          {
+            key: 'fraktion',
+            label: 'Fraktion',
+            type: 'text',
+            value: 'Freie Städte',
+            order: 1,
+            description: null,
             options: null,
           },
         ],

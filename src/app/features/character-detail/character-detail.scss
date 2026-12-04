@@ -44,6 +44,18 @@ h1 {
   font-size: 1.25rem;
 }
 
+.custom-fields-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.custom-fields-header h2 {
+  margin-bottom: 0;
+}
+
 .field-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -61,6 +73,22 @@ h1 {
 .field-grid mat-checkbox {
   align-self: center;
   min-height: 3.5rem;
+}
+
+.custom-field-item {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.custom-field-control {
+  flex: 1;
+  min-width: 0;
+}
+
+.field-description {
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .field-error,
@@ -96,6 +124,11 @@ h1 {
 
   .form-footer {
     align-items: stretch;
+    flex-direction: column;
+  }
+
+  .custom-fields-header {
+    align-items: flex-start;
     flex-direction: column;
   }
 }

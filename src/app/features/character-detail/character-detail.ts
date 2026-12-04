@@ -1,12 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButton } from '@angular/material/button';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
 import type { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatOption } from '@angular/material/core';
+import { MatDialog } from '@angular/material/dialog';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSelect } from '@angular/material/select';
 import type { MatSelectChange } from '@angular/material/select';
@@ -32,6 +33,8 @@ import type {
   UpdateCharacterRequest,
 } from '@app/core/services';
 import { firstValueFrom, catchError, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
+import { CreateCustomFieldDialog } from './dialogs/create-custom-field-dialog';
+import type { CreateCustomFieldDialogResult } from './dialogs/create-custom-field-dialog';
 
 interface CharacterFormModel {
   firstName: string;
@@ -66,6 +69,7 @@ interface CharacterLoadResult {
     MatFormField,
     MatHint,
     MatIcon,
+    MatIconButton,
     MatInput,
     MatLabel,
     MatOption,
@@ -78,6 +82,7 @@ interface CharacterLoadResult {
 export class CharacterDetail {
   private readonly route = inject(ActivatedRoute);
   private readonly charactersService = inject(CharactersService);
+  private readonly dialog = inject(MatDialog);
   private readonly formModel = signal<CharacterFormModel>(emptyFormModel());
 
   protected readonly character = signal<Character | null>(null);
@@ -233,6 +238,51 @@ export class CharacterDetail {
     return this.customFieldErrors()[index] ?? null;
   }
 
+  protected openCreateCustomFieldDialog(): void {
+    if (this.isSaving()) {
+      return;
+    }
+
+    this.dialog
+      .open<CreateCustomFieldDialog, void, CreateCustomFieldDialogResult>(CreateCustomFieldDialog, {
+        width: '560px',
+        maxWidth: 'calc(100vw - 32px)',
+      })
+      .afterClosed()
+      .subscribe((draft) => {
+        if (!draft || this.isSaving()) {
+          return;
+        }
+
+        const fields = this.formModel().customFields.fields;
+        const field: CharacterCustomField = {
+          key: createCustomFieldKey(draft.label, fields),
+          label: draft.label,
+          type: draft.type,
+          value: initialCustomFieldValue(draft.type, draft.options),
+          order: Math.max(-1, ...fields.map((currentField) => currentField.order)) + 1,
+          description: draft.description,
+          options: draft.options,
+        };
+
+        this.formModel.update((model) => ({
+          ...model,
+          customFields: { fields: [...model.customFields.fields, field] },
+        }));
+        this.clearSaveFeedback();
+      });
+  }
+
+  protected removeCustomField(index: number): void {
+    this.formModel.update((model) => ({
+      ...model,
+      customFields: {
+        fields: model.customFields.fields.filter((_, fieldIndex) => fieldIndex !== index),
+      },
+    }));
+    this.clearSaveFeedback();
+  }
+
   protected textValue(value: JsonValue): string {
     return typeof value === 'string' ? value : '';
   }
@@ -378,6 +428,48 @@ function copyCustomField(field: CharacterCustomField, value = field.value): Char
     description: field.description,
     options: field.options ? [...field.options] : null,
   };
+}
+
+function createCustomFieldKey(label: string, fields: readonly CharacterCustomField[]): string {
+  const baseKey =
+    label
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^A-Za-z0-9_-]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .toLowerCase()
+      .slice(0, 100) || 'field';
+  const usedKeys = new Set(fields.map((field) => field.key.toLowerCase()));
+  let key = baseKey;
+  let suffix = 2;
+
+  while (usedKeys.has(key.toLowerCase())) {
+    const suffixText = `_${suffix}`;
+    key = `${baseKey.slice(0, 100 - suffixText.length)}${suffixText}`;
+    suffix += 1;
+  }
+
+  return key;
+}
+
+function initialCustomFieldValue(
+  type: CharacterCustomFieldType,
+  options: readonly string[] | null,
+): JsonValue {
+  switch (type) {
+    case 'text':
+    case 'multilineText':
+    case 'date':
+      return '';
+    case 'number':
+      return null;
+    case 'boolean':
+      return false;
+    case 'select':
+      return options?.[0] ?? '';
+    case 'multiSelect':
+      return [];
+  }
 }
 
 function isCustomFieldValueValid(

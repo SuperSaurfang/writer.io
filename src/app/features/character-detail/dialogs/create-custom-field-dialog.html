@@ -1,0 +1,54 @@
+<h2 mat-dialog-title>Benutzerdefiniertes Feld hinzufügen</h2>
+
+<form (submit)="save($event)">
+  <mat-dialog-content class="dialog-form-content">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Feldname</mat-label>
+      <input matInput aria-label="Feldname" [formField]="customFieldForm.label" />
+      @if (customFieldForm.label().touched() && firstError(customFieldForm.label()); as message) {
+        <mat-error>{{ message }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Feldtyp</mat-label>
+      <mat-select
+        aria-label="Feldtyp"
+        [value]="customFieldForm.type().value()"
+        (selectionChange)="setCustomFieldType($event)"
+      >
+        @for (type of customFieldTypeOptions; track type.value) {
+          <mat-option [value]="type.value">{{ type.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Beschreibung</mat-label>
+      <input matInput [formField]="customFieldForm.description" />
+      <mat-hint>Optional</mat-hint>
+      @if (
+        customFieldForm.description().touched() && firstError(customFieldForm.description());
+        as message
+      ) {
+        <mat-error>{{ message }}</mat-error>
+      }
+    </mat-form-field>
+
+    @if (isSelectionFieldType(customFieldForm.type().value())) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Auswahlmöglichkeiten</mat-label>
+        <input matInput aria-label="Auswahlmöglichkeiten" [formField]="customFieldForm.options" />
+        <mat-hint>Kommagetrennte Werte, zum Beispiel: Verbündete, Neutral, Feind</mat-hint>
+        @if (
+          customFieldForm.options().touched() && firstError(customFieldForm.options());
+          as message
+        ) {
+          <mat-error>{{ message }}</mat-error>
+        }
+      </mat-form-field>
+    }
+  </mat-dialog-content>
+
+  <app-dialog-actions primaryLabel="Feld hinzufügen" [submitForm]="true" (cancel)="cancel()" />
+</form>

@@ -5,7 +5,7 @@
     <p class="page-error" role="alert">{{ errorMessage }}</p>
   } @else if (character(); as currentCharacter) {
     <header class="page-header">
-        <h1>Charakterprofil: {{ currentCharacter.firstName }} {{ currentCharacter.lastName }}</h1>
+      <h1>Charakterprofil: {{ currentCharacter.firstName }} {{ currentCharacter.lastName }}</h1>
     </header>
 
     <form class="character-form" (submit)="save($event)">
@@ -183,95 +183,130 @@
         </div>
       </section>
 
-      @if (formModel().customFields.fields.length > 0) {
-        <section class="form-section" aria-labelledby="custom-fields-heading">
+      <section class="form-section" aria-labelledby="custom-fields-heading">
+        <header class="section-header custom-fields-header">
           <h2 id="custom-fields-heading">Zusätzliche Informationen</h2>
+          <button
+            matButton="outlined"
+            type="button"
+            aria-label="Benutzerdefiniertes Feld hinzufügen"
+            [disabled]="isSaving()"
+            (click)="openCreateCustomFieldDialog()"
+          >
+            <mat-icon aria-hidden="true">add</mat-icon>
+            Feld hinzufügen
+          </button>
+        </header>
+
+        @if (formModel().customFields.fields.length > 0) {
           <div class="field-grid">
             @for (field of formModel().customFields.fields; track field.key; let index = $index) {
-              @if (field.type === 'boolean') {
-                <mat-checkbox
-                  [checked]="field.value === true"
-                  (change)="updateCustomBoolean(index, $event)"
+              <div class="custom-field-item">
+                <div class="custom-field-control">
+                  @if (field.type === 'boolean') {
+                    <mat-checkbox
+                      [checked]="field.value === true"
+                      [disabled]="isSaving()"
+                      (change)="updateCustomBoolean(index, $event)"
+                    >
+                      {{ field.label }}
+                    </mat-checkbox>
+                  } @else {
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                      <mat-label>{{ field.label }}</mat-label>
+                      @switch (field.type) {
+                        @case ('text') {
+                          <input
+                            matInput
+                            maxlength="4000"
+                            [attr.aria-label]="field.label"
+                            [value]="textValue(field.value)"
+                            [disabled]="isSaving()"
+                            (input)="updateCustomText(index, $event)"
+                          />
+                        }
+                        @case ('multilineText') {
+                          <textarea
+                            matInput
+                            rows="4"
+                            maxlength="4000"
+                            [attr.aria-label]="field.label"
+                            [value]="textValue(field.value)"
+                            [disabled]="isSaving()"
+                            (input)="updateCustomText(index, $event)"
+                          ></textarea>
+                        }
+                        @case ('number') {
+                          <input
+                            matInput
+                            type="number"
+                            [attr.aria-label]="field.label"
+                            [value]="numberValue(field.value)"
+                            [disabled]="isSaving()"
+                            (input)="updateCustomNumber(index, $event)"
+                          />
+                        }
+                        @case ('date') {
+                          <input
+                            matInput
+                            type="date"
+                            [attr.aria-label]="field.label"
+                            [value]="textValue(field.value)"
+                            [disabled]="isSaving()"
+                            (input)="updateCustomText(index, $event)"
+                          />
+                        }
+                        @case ('select') {
+                          <mat-select
+                            [attr.aria-label]="field.label"
+                            [value]="textValue(field.value)"
+                            [disabled]="isSaving()"
+                            (selectionChange)="updateCustomSelection(index, $event)"
+                          >
+                            @for (option of field.options ?? []; track option) {
+                              <mat-option [value]="option">{{ option }}</mat-option>
+                            }
+                          </mat-select>
+                        }
+                        @case ('multiSelect') {
+                          <mat-select
+                            multiple
+                            [attr.aria-label]="field.label"
+                            [value]="selectedOptions(field.value)"
+                            [disabled]="isSaving()"
+                            (selectionChange)="updateCustomSelection(index, $event)"
+                          >
+                            @for (option of field.options ?? []; track option) {
+                              <mat-option [value]="option">{{ option }}</mat-option>
+                            }
+                          </mat-select>
+                        }
+                      }
+                      @if (field.description) {
+                        <mat-hint>{{ field.description }}</mat-hint>
+                      }
+                    </mat-form-field>
+                  }
+                  @if (customFieldError(index); as message) {
+                    <p class="field-error" role="alert">{{ message }}</p>
+                  }
+                </div>
+                <button
+                  matIconButton
+                  type="button"
+                  [attr.aria-label]="'Feld ' + field.label + ' entfernen'"
+                  [disabled]="isSaving()"
+                  (click)="removeCustomField(index)"
                 >
-                  {{ field.label }}
-                </mat-checkbox>
-              } @else {
-                <mat-form-field appearance="outline">
-                  <mat-label>{{ field.label }}</mat-label>
-                  @switch (field.type) {
-                    @case ('text') {
-                      <input
-                        matInput
-                        maxlength="4000"
-                        [attr.aria-label]="field.label"
-                        [value]="textValue(field.value)"
-                        (input)="updateCustomText(index, $event)"
-                      />
-                    }
-                    @case ('multilineText') {
-                      <textarea
-                        matInput
-                        rows="4"
-                        maxlength="4000"
-                        [attr.aria-label]="field.label"
-                        [value]="textValue(field.value)"
-                        (input)="updateCustomText(index, $event)"
-                      ></textarea>
-                    }
-                    @case ('number') {
-                      <input
-                        matInput
-                        type="number"
-                        [attr.aria-label]="field.label"
-                        [value]="numberValue(field.value)"
-                        (input)="updateCustomNumber(index, $event)"
-                      />
-                    }
-                    @case ('date') {
-                      <input
-                        matInput
-                        type="date"
-                        [attr.aria-label]="field.label"
-                        [value]="textValue(field.value)"
-                        (input)="updateCustomText(index, $event)"
-                      />
-                    }
-                    @case ('select') {
-                      <mat-select
-                        [attr.aria-label]="field.label"
-                        [value]="textValue(field.value)"
-                        (selectionChange)="updateCustomSelection(index, $event)"
-                      >
-                        @for (option of field.options ?? []; track option) {
-                          <mat-option [value]="option">{{ option }}</mat-option>
-                        }
-                      </mat-select>
-                    }
-                    @case ('multiSelect') {
-                      <mat-select
-                        multiple
-                        [attr.aria-label]="field.label"
-                        [value]="selectedOptions(field.value)"
-                        (selectionChange)="updateCustomSelection(index, $event)"
-                      >
-                        @for (option of field.options ?? []; track option) {
-                          <mat-option [value]="option">{{ option }}</mat-option>
-                        }
-                      </mat-select>
-                    }
-                  }
-                  @if (field.description) {
-                    <mat-hint>{{ field.description }}</mat-hint>
-                  }
-                </mat-form-field>
-              }
-              @if (customFieldError(index); as message) {
-                <p class="field-error" role="alert">{{ message }}</p>
-              }
+                  <mat-icon aria-hidden="true">delete</mat-icon>
+                </button>
+              </div>
             }
           </div>
-        </section>
-      }
+        } @else {
+          <p class="field-description">Noch keine benutzerdefinierten Felder angelegt.</p>
+        }
+      </section>
 
       @if (saveError(); as errorMessage) {
         <p class="page-error" role="alert">{{ errorMessage }}</p>
