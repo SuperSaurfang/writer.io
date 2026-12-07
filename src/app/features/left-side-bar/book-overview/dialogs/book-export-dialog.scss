@@ -1,0 +1,68 @@
+.export-content {
+  display: grid;
+  gap: 1rem;
+  min-width: min(520px, calc(100vw - 80px));
+}
+
+fieldset {
+  display: grid;
+  gap: 0.5rem;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+legend,
+h3 {
+  font-weight: 600;
+}
+
+.selection-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.selection-header h3 {
+  margin: 0;
+}
+
+.chapter-select {
+  width: 100%;
+}
+
+.file-name-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.file-name-field input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.6rem;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 0.35rem;
+}
+
+.export-options {
+  gap: 0.25rem;
+}
+
+.export-error {
+  margin: 0;
+  color: var(--mat-sys-error);
+}
+
+@media (max-width: 600px) {
+  .export-content {
+    min-width: 0;
+  }
+
+  .selection-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

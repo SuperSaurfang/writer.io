@@ -1,6 +1,7 @@
 import {
   afterNextRender,
   Component,
+  computed,
   DestroyRef,
   ElementRef,
   inject,
@@ -40,7 +41,7 @@ type ChapterRouteParams = {
   chapterId: string | null;
 };
 
-type MarkdownChange = {
+type ChapterSaveChange = {
   projectId: string;
   bookId: string;
   chapterId: string;
@@ -62,7 +63,7 @@ export class StoryEditor implements OnInit, OnDestroy {
   private readonly snackBar = inject(MatSnackBar);
   private readonly destroyRef = inject(DestroyRef);
   private readonly retryChapterLoad = new Subject<void>();
-  private readonly markdownChanges = new Subject<MarkdownChange>();
+  private readonly chapterChanges = new Subject<ChapterSaveChange>();
   private routeParams: ChapterRouteParams = {
     projectId: null,
     bookId: null,
@@ -75,22 +76,32 @@ export class StoryEditor implements OnInit, OnDestroy {
   protected readonly chapter = signal<Chapter | null>(null);
   protected readonly chapterLoadError = signal<string | null>(null);
   protected readonly isLoadingChapter = signal(false);
+  protected readonly chapterTitle = signal('');
+  protected readonly chapterTitleInvalid = computed(() => this.chapterTitle().trim().length === 0);
+  protected readonly markdownHeadingMatchesTitle = computed(() => {
+    const title = this.chapterTitle().trim();
+    const firstLine = this.markdown().trimStart().split(/\r?\n/, 1)[0]?.trim() ?? '';
+    const heading = firstLine.match(/^#\s+(.+?)\s*#*\s*$/)?.[1]?.trim();
+    return title.length > 0 && heading === title;
+  });
   protected readonly markdown = signal('');
   protected readonly isRawMarkdown = signal(false);
   protected readonly editorReady = signal(false);
   protected readonly editorError = signal<string | null>(null);
 
   constructor() {
-    this.markdownChanges
+    this.chapterChanges
       .pipe(
         groupBy((change) => change.chapterId),
         mergeMap((chapterChanges) =>
           chapterChanges.pipe(
             debounceTime(800),
             distinctUntilChanged(
-              (previous, current) => previous.markdownContent === current.markdownContent,
+              (previous, current) =>
+                previous.title === current.title &&
+                previous.markdownContent === current.markdownContent,
             ),
-            concatMap((change) => this.saveMarkdown(change)),
+            concatMap((change) => this.saveChapter(change)),
           ),
         ),
       )
@@ -125,9 +136,8 @@ export class StoryEditor implements OnInit, OnDestroy {
           this.routeParams = params;
           this.chapter.set(null);
           this.chapterLoadError.set(null);
-          this.isLoadingChapter.set(
-            Boolean(params.projectId && params.bookId && params.chapterId),
-          );
+          this.chapterTitle.set('');
+          this.isLoadingChapter.set(Boolean(params.projectId && params.bookId && params.chapterId));
           this.markdown.set('');
 
           if (!params.chapterId) {
@@ -153,6 +163,7 @@ export class StoryEditor implements OnInit, OnDestroy {
         this.isLoadingChapter.set(false);
         if (chapter) {
           this.chapter.set(chapter);
+          this.chapterTitle.set(chapter.title);
           this.markdown.set(chapter.markdownContent);
           this.replaceEditorMarkdown(chapter.markdownContent);
         }
@@ -163,7 +174,7 @@ export class StoryEditor implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
-    this.markdownChanges.complete();
+    this.chapterChanges.complete();
     if (this.editor) {
       this.destroyMilkdown(this.editor);
       this.editor = null;
@@ -186,14 +197,21 @@ export class StoryEditor implements OnInit, OnDestroy {
     }
 
     this.markdown.set(this.editor.getMarkdown());
-    this.queueMarkdownSave(this.markdown());
+    this.queueChapterSave(this.chapterTitle(), this.markdown());
     this.isRawMarkdown.set(true);
   }
 
   protected updateMarkdown(event: Event): void {
     if (event.target instanceof HTMLTextAreaElement) {
       this.markdown.set(event.target.value);
-      this.queueMarkdownSave(event.target.value);
+      this.queueChapterSave(this.chapterTitle(), event.target.value);
+    }
+  }
+
+  protected updateChapterTitle(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.chapterTitle.set(event.target.value);
+      this.queueChapterSave(event.target.value, this.markdown());
     }
   }
 
@@ -225,7 +243,7 @@ export class StoryEditor implements OnInit, OnDestroy {
       crepe.on((listener) => {
         listener.markdownUpdated((_context, markdown) => {
           this.markdown.set(markdown);
-          this.queueMarkdownSave(markdown);
+          this.queueChapterSave(this.chapterTitle(), markdown);
         });
       });
 
@@ -239,8 +257,8 @@ export class StoryEditor implements OnInit, OnDestroy {
       const initialMarkdown = this.chapter()?.markdownContent ?? '';
       this.markdown.set(initialMarkdown);
       crepe.editor.action(replaceAll(initialMarkdown, true));
-      this.editorMount().nativeElement
-        .querySelector('[contenteditable="true"]')
+      this.editorMount()
+        .nativeElement.querySelector('[contenteditable="true"]')
         ?.setAttribute('aria-label', 'Geschichte schreiben');
       this.editorReady.set(true);
     } catch (error) {
@@ -254,28 +272,28 @@ export class StoryEditor implements OnInit, OnDestroy {
     }
   }
 
-  private queueMarkdownSave(markdownContent: string): void {
+  private queueChapterSave(title: string, markdownContent: string): void {
     const chapter = this.chapter();
     const { projectId, bookId } = this.routeParams;
-    if (
-      !chapter ||
-      !projectId ||
-      !bookId ||
-      chapter.markdownContent === markdownContent
-    ) {
+    if (!chapter || !projectId || !bookId) {
       return;
     }
 
-    this.markdownChanges.next({
+    const normalizedTitle = title.trim() || chapter.title;
+    if (chapter.title === normalizedTitle && chapter.markdownContent === markdownContent) {
+      return;
+    }
+
+    this.chapterChanges.next({
       projectId,
       bookId,
       chapterId: chapter.id,
-      title: chapter.title,
+      title: normalizedTitle,
       markdownContent,
     });
   }
 
-  private saveMarkdown(change: MarkdownChange) {
+  private saveChapter(change: ChapterSaveChange) {
     const request: ChapterRequest = {
       title: change.title,
       markdownContent: change.markdownContent,
@@ -284,7 +302,7 @@ export class StoryEditor implements OnInit, OnDestroy {
       duration: 2500,
       horizontalPosition: 'right',
       verticalPosition: 'bottom',
-    }
+    };
     return this.chaptersService
       .update(change.projectId, change.bookId, change.chapterId, request)
       .pipe(
@@ -294,7 +312,20 @@ export class StoryEditor implements OnInit, OnDestroy {
             return;
           }
 
+          if (this.chapter()?.title !== savedChapter.title) {
+            this.chaptersService.publishTitleUpdate({
+              id: savedChapter.id,
+              bookId: savedChapter.bookId,
+              title: savedChapter.title,
+              createdAt: savedChapter.createdAt,
+              lastEditedAt: savedChapter.lastEditedAt,
+            });
+          }
+
           this.chapter.set(savedChapter);
+          if (this.chapterTitle().trim() === change.title) {
+            this.chapterTitle.set(savedChapter.title);
+          }
         }),
         catchError((error: unknown) => {
           console.error('Kapitel konnte nicht gespeichert werden.', error);

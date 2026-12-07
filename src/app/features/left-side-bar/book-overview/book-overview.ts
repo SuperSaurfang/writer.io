@@ -28,6 +28,7 @@ import { ChaptersService } from '@app/core/services';
 import type { Book, ChapterSummary, Project } from '@app/core/services';
 import { ConfirmDeleteDialog } from '@app/shared';
 import type { ConfirmDeleteDialogData } from '@app/shared';
+import { BookExportDialog } from './dialogs/book-export-dialog';
 import {
   catchError,
   distinctUntilChanged,
@@ -128,6 +129,10 @@ export class BookOverview {
   hasChild = (_: number, node: ProjectTreeNode) => node.kind === 'book' && node.children.length > 0;
 
   constructor() {
+    this.chaptersService.chapterTitleUpdates$
+      .pipe(takeUntilDestroyed())
+      .subscribe((chapter) => this.updateChapterSummary(chapter));
+
     const activeProjectIds = this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       map(() => this.getActiveProjectId()),
@@ -306,6 +311,21 @@ export class BookOverview {
             );
           });
       });
+  }
+
+  protected openExportDialog(bookNode: BookTreeNode): void {
+    const projectId = this.projectId();
+    const book = this.books().find((currentBook) => currentBook.id === bookNode.id);
+    if (!projectId || !book) {
+      return;
+    }
+
+    this.bookActionError.set(null);
+    this.dialog.open<BookExportDialog, { projectId: string; book: Book }>(BookExportDialog, {
+      data: { projectId, book },
+      width: '620px',
+      maxWidth: 'calc(100vw - 32px)',
+    });
   }
 
   protected openChapterContextMenu(event: MouseEvent, trigger: MatMenuTrigger): void {

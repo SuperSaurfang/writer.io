@@ -42,6 +42,7 @@ builder.Services.AddDbContext<WriterDbContext>(options => options.UseNpgsql(conn
 builder.Services.AddScoped<IUserAccountService, UserAccountService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IBookService, BookService>();
+builder.Services.AddScoped<IBookExportService, BookExportService>();
 builder.Services.AddScoped<IChapterService, ChapterService>();
 builder.Services.AddScoped<ICharacterService, CharacterService>();
 builder.Services.AddScoped<ICharacterRelationService, CharacterRelationService>();
@@ -49,7 +50,12 @@ builder.Services.AddValidation();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
-    policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
+    policy
+        .WithOrigins(allowedOrigins)
+        .WithExposedHeaders("Content-Disposition")
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials()));
 builder.Services.AddAntiforgery(options =>
 {
     options.HeaderName = "X-CSRF-TOKEN";
@@ -144,8 +150,11 @@ app.MapHealthEndpoints();
 app.MapAuthEndpoints(frontendUri);
 app.MapProjectEndpoints();
 app.MapBookEndpoints();
+app.MapBookExportEndpoints();
 app.MapChapterEndpoints();
 app.MapCharacterEndpoints();
 app.MapCharacterRelationEndpoints();
+
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
 app.Run();

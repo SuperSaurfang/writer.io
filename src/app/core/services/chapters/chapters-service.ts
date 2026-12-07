@@ -1,4 +1,5 @@
 import type { Observable } from 'rxjs';
+import { Subject } from 'rxjs';
 
 export interface ChapterSummary {
   id: string;
@@ -18,13 +19,16 @@ export interface ChapterRequest {
 }
 
 export abstract class ChaptersService {
+  private readonly chapterTitleUpdates = new Subject<ChapterSummary>();
+  readonly chapterTitleUpdates$ = this.chapterTitleUpdates.asObservable();
+
+  publishTitleUpdate(chapter: ChapterSummary): void {
+    this.chapterTitleUpdates.next(chapter);
+  }
+
   abstract getById(projectId: string, bookId: string, chapterId: string): Observable<Chapter>;
 
-  abstract create(
-    projectId: string,
-    bookId: string,
-    request: ChapterRequest,
-  ): Observable<Chapter>;
+  abstract create(projectId: string, bookId: string, request: ChapterRequest): Observable<Chapter>;
 
   abstract update(
     projectId: string,

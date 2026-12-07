@@ -16,6 +16,8 @@
 
   <div
     class="editor-content"
+    [class.has-chapter-title]="chapter() !== null"
+    [class.has-matching-chapter-heading]="markdownHeadingMatchesTitle()"
     [hidden]="isLoadingChapter() || chapterLoadError() !== null || editorError() !== null"
   >
     <button
@@ -29,6 +31,25 @@
     </button>
 
     <div class="editor-surface">
+      @if (chapter()) {
+        <div class="chapter-title-row">
+          <input
+            class="chapter-title-input"
+            type="text"
+            required
+            maxlength="200"
+            [value]="chapterTitle()"
+            aria-label="Kapitelüberschrift"
+            placeholder="Kapitelüberschrift"
+            (input)="updateChapterTitle($event)"
+          />
+          @if (chapterTitleInvalid()) {
+            <p class="chapter-title-error" role="alert">
+              Die Kapitelüberschrift darf nicht leer sein.
+            </p>
+          }
+        </div>
+      }
       <div #editorMount class="milkdown-mount" [hidden]="isRawMarkdown()"></div>
       <textarea
         [hidden]="!isRawMarkdown()"

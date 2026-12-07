@@ -15,9 +15,7 @@ vi.mock('@milkdown/crepe', () => {
 
     on(
       listener: (api: {
-        markdownUpdated: (
-          callback: (context: unknown, markdown: string) => void,
-        ) => void;
+        markdownUpdated: (callback: (context: unknown, markdown: string) => void) => void;
       }) => void,
     ): void {
       listener({ markdownUpdated: () => undefined });
@@ -53,15 +51,12 @@ describe('StoryEditor', () => {
   };
   let fixture: ComponentFixture<StoryEditor>;
   let updateChapter: ReturnType<typeof vi.fn>;
+  let publishTitleUpdate: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
+    publishTitleUpdate = vi.fn();
     updateChapter = vi.fn(
-      (
-        _projectId: string,
-        _bookId: string,
-        _chapterId: string,
-        request: ChapterRequest,
-      ) =>
+      (_projectId: string, _bookId: string, _chapterId: string, request: ChapterRequest) =>
         of({
           ...chapter,
           ...request,
@@ -90,6 +85,7 @@ describe('StoryEditor', () => {
             getById: () => of(chapter),
             create: () => of(chapter),
             update: updateChapter,
+            publishTitleUpdate,
           },
         },
         provideSideBarToggleService(),
@@ -103,9 +99,50 @@ describe('StoryEditor', () => {
     fixture.detectChanges();
   });
 
-  it('does not render a chapter header in the editor', () => {
-    expect(fixture.nativeElement.querySelector('.chapter-header')).toBeNull();
-    expect(fixture.nativeElement.textContent).not.toContain('The Arrival');
+  it('shows the saved chapter title in an editable field', () => {
+    const titleInput = fixture.nativeElement.querySelector(
+      '.chapter-title-input',
+    ) as HTMLInputElement;
+
+    expect(titleInput.value).toBe('The Arrival');
+  });
+
+  it('autosaves the chapter title with the current Markdown', async () => {
+    const titleInput = fixture.nativeElement.querySelector(
+      '.chapter-title-input',
+    ) as HTMLInputElement;
+    titleInput.value = 'Die blaue Erlösung';
+    titleInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    await new Promise((resolve) => setTimeout(resolve, 850));
+    fixture.detectChanges();
+
+    expect(updateChapter).toHaveBeenCalledWith('project-id', 'book-id', 'chapter-id', {
+      title: 'Die blaue Erlösung',
+      markdownContent: chapter.markdownContent,
+    });
+    expect(publishTitleUpdate).toHaveBeenCalledWith({
+      id: 'chapter-id',
+      bookId: 'book-id',
+      title: 'Die blaue Erlösung',
+      createdAt: chapter.createdAt,
+      lastEditedAt: '2026-01-01T10:01:00Z',
+    });
+  });
+
+  it('hides the first Markdown heading in the editor when it matches the chapter title', () => {
+    const editorContent = fixture.nativeElement.querySelector('.editor-content') as HTMLElement;
+    expect(editorContent.classList.contains('has-matching-chapter-heading')).toBe(false);
+
+    const titleInput = fixture.nativeElement.querySelector(
+      '.chapter-title-input',
+    ) as HTMLInputElement;
+    titleInput.value = 'An independent manuscript heading';
+    titleInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(editorContent.classList.contains('has-matching-chapter-heading')).toBe(true);
   });
 
   it('autosaves Markdown without replacing the chapter metadata title', async () => {
@@ -116,15 +153,10 @@ describe('StoryEditor', () => {
     await new Promise((resolve) => setTimeout(resolve, 850));
     fixture.detectChanges();
 
-    expect(updateChapter).toHaveBeenCalledWith(
-      'project-id',
-      'book-id',
-      'chapter-id',
-      {
-        title: 'The Arrival',
-        markdownContent: '# Manuscript heading\n\nChapter content.',
-      },
-    );
+    expect(updateChapter).toHaveBeenCalledWith('project-id', 'book-id', 'chapter-id', {
+      title: 'The Arrival',
+      markdownContent: '# Manuscript heading\n\nChapter content.',
+    });
     expect(TestBed.inject(MatSnackBar).open).toHaveBeenCalledWith(
       'Kapitel gespeichert',
       undefined,
@@ -143,15 +175,10 @@ describe('StoryEditor', () => {
 
     fixture.destroy();
 
-    expect(updateChapter).toHaveBeenCalledWith(
-      'project-id',
-      'book-id',
-      'chapter-id',
-      {
-        title: 'The Arrival',
-        markdownContent: '# Manuscript heading\n\nChapter content.',
-      },
-    );
+    expect(updateChapter).toHaveBeenCalledWith('project-id', 'book-id', 'chapter-id', {
+      title: 'The Arrival',
+      markdownContent: '# Manuscript heading\n\nChapter content.',
+    });
     expect(TestBed.inject(MatSnackBar).open).toHaveBeenCalledWith(
       'Kapitel gespeichert',
       undefined,

@@ -1,0 +1,100 @@
+<h2 mat-dialog-title>{{ data.book.title }} exportieren</h2>
+<mat-dialog-content class="export-content">
+  @if (isExporting()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Export wird erstellt" />
+  }
+
+  <fieldset>
+    <legend>Dateiformat</legend>
+    <mat-radio-group
+      aria-label="Dateiformat"
+      [value]="format()"
+      (change)="format.set($event.value)"
+    >
+      <mat-radio-button value="pdf">PDF</mat-radio-button>
+      <mat-radio-button value="docx">Word (.docx)</mat-radio-button>
+    </mat-radio-group>
+  </fieldset>
+
+  <section aria-labelledby="chapter-selection-heading">
+    <div class="selection-header">
+      <h3 id="chapter-selection-heading">Kapitel auswählen ({{ selectedCount() }} ausgewählt)</h3>
+      <div>
+        <button matButton="text" type="button" (click)="selectAll()">Alle</button>
+        <button matButton="text" type="button" (click)="invertSelection()">Umkehren</button>
+      </div>
+    </div>
+    @if (data.book.chapters.length === 0) {
+      <p>Dieses Buch enthält noch keine Kapitel.</p>
+    } @else {
+      <mat-form-field appearance="outline" class="chapter-select">
+        <mat-label>Kapitel</mat-label>
+        <mat-select
+          multiple
+          [value]="selectedChapterIds()"
+          [disabled]="isExporting()"
+          (selectionChange)="updateSelection($event.value)"
+        >
+          <mat-select-trigger>{{ selectedCount() }} Kapitel ausgewählt</mat-select-trigger>
+          @for (chapter of data.book.chapters; track chapter.id) {
+            <mat-option [value]="chapter.id">{{ chapter.title }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+  </section>
+
+  <label class="file-name-field">
+    Dateiname
+    <input
+      type="text"
+      maxlength="120"
+      [value]="fileName()"
+      [disabled]="isExporting()"
+      (input)="updateFileName($event)"
+    />
+  </label>
+
+  <fieldset class="export-options">
+    <legend>Optionen</legend>
+    <mat-checkbox
+      [checked]="titlePage()"
+      [disabled]="isExporting()"
+      (change)="titlePage.set($event.checked)"
+    >
+      Titelblatt
+    </mat-checkbox>
+    <mat-checkbox
+      [checked]="includeTableOfContents()"
+      [disabled]="isExporting()"
+      (change)="includeTableOfContents.set($event.checked)"
+    >
+      Inhaltsverzeichnis
+    </mat-checkbox>
+    <mat-checkbox
+      [checked]="chapterStartOnNewPage()"
+      [disabled]="isExporting()"
+      (change)="chapterStartOnNewPage.set($event.checked)"
+    >
+      Jedes Kapitel auf einer neuen Seite beginnen
+    </mat-checkbox>
+  </fieldset>
+
+  @if (error(); as errorMessage) {
+    <p class="export-error" role="alert">{{ errorMessage }}</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button matButton="text" type="button" [disabled]="isExporting()" (click)="cancel()">
+    Abbrechen
+  </button>
+  <button
+    matButton="filled"
+    type="button"
+    [disabled]="isExporting() || selectedCount() === 0"
+    (click)="exportBook()"
+  >
+    {{ isExporting() ? 'Export wird erstellt …' : 'Exportieren' }}
+  </button>
+</mat-dialog-actions>

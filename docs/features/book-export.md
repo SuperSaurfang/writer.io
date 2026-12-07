@@ -7,6 +7,20 @@ Der Autor kann ein Buch als fertiges Dokument exportieren. Unterstützte Ausgabe
 - PDF
 - Word (`.docx`)
 
+## Implementierungsstand
+
+Die erste Ausbaustufe ist über das Buch-Aktionsmenü erreichbar. PDF und DOCX können mit einer Teilmenge der Kapitel erstellt werden; die Auswahl wird vom Backend geprüft und in der gespeicherten Kapitelreihenfolge exportiert. Der geschützte Endpunkt lautet:
+
+```text
+POST /api/projects/{projectId}/books/{bookId}/export
+```
+
+Der Request enthält `format` (`pdf` oder `docx`), `chapterIds`, `fileName` und die Optionen `titlePage`, `includeTableOfContents` sowie `chapterStartOnNewPage`. Der Endpunkt verlangt Anmeldung und einen gültigen Antiforgery-Token. Dateinamen werden serverseitig bereinigt.
+
+Die Markdown-Umwandlung unterstützt Überschriften, Absätze, Fett-/Kursivtext, Listen, Zitate, Codeblöcke, Trennlinien, Links, Tabellen und Bild-Alttexte. Wenn die erste Markdown-Überschrift exakt dem separaten Kapitelnamen entspricht, wird sie im Export nur einmal ausgegeben; der gespeicherte Markdown-Inhalt bleibt unverändert. Bilder werden derzeit als Alttext-Platzhalter ausgegeben; Tabellen werden in der ersten Version als Textzeilen formatiert. Das Word-Inhaltsverzeichnis ist ein aktualisierbares Word-Feld. Das PDF enthält ein Inhaltsverzeichnis ohne Seitenverweise; diese und die Abbildungsverarbeitung bleiben Erweiterungen.
+
+Für den PDF-Renderer wird QuestPDF mit Community-Lizenz verwendet. Vor einem kommerziellen Einsatz muss geprüft werden, ob die Lizenzbedingungen für den Betreiber zutreffen.
+
 Das exportierte Dokument enthält ein automatisch erzeugtes Inhaltsverzeichnis und alle vom Autor ausgewählten Kapitel des Buches.
 
 Auswahlspezifische Exporte ermöglichen beispielsweise:
@@ -110,11 +124,7 @@ Das Backend erhält eine komplette Liste der gewünschten Kapitel-IDs:
 ```json
 {
   "format": "pdf",
-  "chapterIds": [
-    "chapter-id-1",
-    "chapter-id-3",
-    "chapter-id-5"
-  ],
+  "chapterIds": ["chapter-id-1", "chapter-id-3", "chapter-id-5"],
   "options": {
     "titlePage": true,
     "includeTableOfContents": true,

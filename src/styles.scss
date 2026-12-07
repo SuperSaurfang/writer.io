@@ -79,3 +79,16 @@ body {
   flex: 1;
   min-height: 100%;
 }
+
+.editor-page .editor-content.has-chapter-title .milkdown-mount > .milkdown > .ProseMirror {
+  padding-block-start: 0;
+}
+
+.editor-page
+  .editor-content.has-matching-chapter-heading
+  .milkdown-mount
+  > .milkdown
+  > .ProseMirror
+  > h1:first-child {
+  display: none;
+}
