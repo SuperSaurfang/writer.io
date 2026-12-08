@@ -3,7 +3,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { switchMap } from 'rxjs';
 
 import { AuthService } from './auth-service';
-import type { AuthenticatedUser, AuthStatus } from './auth-service';
+import type { AuthenticatedUser, AuthStatus } from '@app/core/models';
 import { APP_ENVIRONMENT } from '@environments';
 
 interface AntiforgeryTokenResponse {

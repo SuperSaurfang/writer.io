@@ -15,7 +15,7 @@ import {
   submit,
   validate,
 } from '@angular/forms/signals';
-import type { CharacterCustomFieldType } from '@app/core/services';
+import type { CharacterCustomFieldType } from '@app/core/models';
 import { DialogActions } from '@app/shared';
 
 interface CustomFieldDraft {

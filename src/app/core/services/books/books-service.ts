@@ -1,20 +1,5 @@
 import type { Observable } from 'rxjs';
-import type { ChapterSummary } from '../chapters/chapters-service';
-
-export interface Book {
-  id: string;
-  projectId: string;
-  title: string;
-  description: string | null;
-  createdAt: string;
-  lastEditedAt: string;
-  chapters: readonly ChapterSummary[];
-}
-
-export interface BookRequest {
-  title: string;
-  description: string | null;
-}
+import type { Book, BookRequest } from '@app/core/models';
 
 export abstract class BooksService {
   abstract getAll(projectId: string): Observable<readonly Book[]>;

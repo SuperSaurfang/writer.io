@@ -9,7 +9,7 @@ import {
 import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { BooksService } from '@app/core/services';
-import type { Book, BookRequest } from '@app/core/services';
+import type { Book, BookRequest } from '@app/core/models';
 import { DialogActions, DialogError } from '@app/shared';
 
 export interface CreateBookDialogData {

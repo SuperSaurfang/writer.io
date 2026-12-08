@@ -5,7 +5,7 @@ import type { Observable } from 'rxjs';
 
 import { APP_ENVIRONMENT } from '@environments';
 import { ChaptersService } from './chapters-service';
-import type { Chapter, ChapterRequest, ChapterSummary } from './chapters-service';
+import type { Chapter, ChapterRequest, ChapterSummary } from '@app/core/models';
 
 interface AntiforgeryTokenResponse {
   requestToken: string;

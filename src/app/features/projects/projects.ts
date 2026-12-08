@@ -7,7 +7,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { ProjectsService, SideBarToggleService } from '@app/core/services';
-import type { Project } from '@app/core/services';
+import type { Project } from '@app/core/models';
 import { ConfirmDeleteDialog } from '@app/shared';
 import type { ConfirmDeleteDialogData } from '@app/shared';
 import { CreateProjectDialog } from './create-project-dialog';

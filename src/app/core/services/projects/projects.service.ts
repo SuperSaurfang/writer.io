@@ -5,7 +5,7 @@ import type { Observable } from 'rxjs';
 
 import { APP_ENVIRONMENT } from '@environments';
 import { ProjectsService } from './projects-service';
-import type { CreateProjectRequest, Project } from './projects-service';
+import type { CreateProjectRequest, Project } from '@app/core/models';
 
 interface AntiforgeryTokenResponse {
   requestToken: string;

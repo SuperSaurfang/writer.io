@@ -12,7 +12,7 @@ import type {
   CreateCharacterRelationRequest,
   UpdateCharacterRequest,
   UpdateCharacterRelationRequest,
-} from './characters-service';
+} from '@app/core/models';
 
 interface AntiforgeryTokenResponse {
   requestToken: string;

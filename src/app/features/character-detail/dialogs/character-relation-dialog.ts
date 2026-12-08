@@ -23,7 +23,7 @@ import type {
   Character,
   CharacterRelation,
   CharacterRelationStatus,
-} from '@app/core/services';
+} from '@app/core/models';
 import { DialogActions } from '@app/shared';
 
 interface CharacterRelationDraft {

@@ -8,7 +8,7 @@ import type {
   Character,
   CreateCharacterRequest,
   UpdateCharacterRequest,
-} from './characters-service';
+} from '@app/core/models';
 import { provideCharactersService } from './index';
 
 describe('CharactersServiceImpl', () => {

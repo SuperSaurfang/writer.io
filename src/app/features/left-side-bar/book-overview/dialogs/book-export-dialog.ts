@@ -13,9 +13,9 @@ import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatOption, MatSelect, MatSelectTrigger } from '@angular/material/select';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
-import type { Book } from '@app/core/services';
+import type { Book } from '@app/core/models';
 import { BookExportsService } from '@app/core/services';
-import type { BookExportFormat, BookExportRequest } from '@app/core/services';
+import type { BookExportFormat, BookExportRequest } from '@app/core/models';
 
 export interface BookExportDialogData {
   projectId: string;

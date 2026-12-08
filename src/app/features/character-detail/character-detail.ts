@@ -36,7 +36,7 @@ import type {
   JsonValue,
   UpdateCharacterRelationRequest,
   UpdateCharacterRequest,
-} from '@app/core/services';
+} from '@app/core/models';
 import { ConfirmDeleteDialog } from '@app/shared';
 import type { ConfirmDeleteDialogData } from '@app/shared';
 import {

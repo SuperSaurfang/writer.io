@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { ChaptersService, provideSideBarToggleService } from '@app/core/services';
-import type { Chapter, ChapterRequest } from '@app/core/services';
+import type { Chapter, ChapterRequest } from '@app/core/models';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { StoryEditor } from './story-editor';

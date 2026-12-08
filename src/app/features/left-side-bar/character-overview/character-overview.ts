@@ -6,7 +6,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { CharactersService } from '@app/core/services';
-import type { Character } from '@app/core/services';
+import type { Character } from '@app/core/models';
 import { ConfirmDeleteDialog } from '@app/shared';
 import type { ConfirmDeleteDialogData } from '@app/shared';
 import {

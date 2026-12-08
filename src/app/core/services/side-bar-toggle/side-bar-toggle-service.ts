@@ -1,8 +1,5 @@
 import { Signal } from "@angular/core";
-
-export type Side = "left" | "right";
-export type SideBarState = Record<Side, boolean>;
-export type LeftSideBarView = "books" | "characters";
+import type { LeftSideBarView, Side, SideBarState } from '@app/core/models';
 
 export abstract class SideBarToggleService {
   abstract toggleSideBar(side: Side): void;

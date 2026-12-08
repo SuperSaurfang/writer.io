@@ -1,22 +1,6 @@
 import type { Observable } from 'rxjs';
 import { Subject } from 'rxjs';
-
-export interface ChapterSummary {
-  id: string;
-  bookId: string;
-  title: string;
-  createdAt: string;
-  lastEditedAt: string;
-}
-
-export interface Chapter extends ChapterSummary {
-  markdownContent: string;
-}
-
-export interface ChapterRequest {
-  title: string;
-  markdownContent: string;
-}
+import type { Chapter, ChapterRequest, ChapterSummary } from '@app/core/models';
 
 export abstract class ChaptersService {
   private readonly chapterTitleUpdates = new Subject<ChapterSummary>();

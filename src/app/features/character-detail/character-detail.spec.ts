@@ -10,7 +10,7 @@ import { MatInputHarness } from '@angular/material/input/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
 import { provideRouter, Router, RouterOutlet } from '@angular/router';
 import { provideCharactersService } from '@app/core/services';
-import type { Character } from '@app/core/services';
+import type { Character } from '@app/core/models';
 import { APP_ENVIRONMENT } from '@environments';
 import type { AppEnvironment } from '@environments';
 import { CharacterDetail } from './character-detail';

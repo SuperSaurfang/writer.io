@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { APP_ENVIRONMENT } from '@environments';
 import type { AppEnvironment } from '@environments';
-import type { Project } from './projects-service';
+import type { Project } from '@app/core/models';
 import { ProjectsService } from './projects-service';
 import { provideProjectsService } from './index';
 

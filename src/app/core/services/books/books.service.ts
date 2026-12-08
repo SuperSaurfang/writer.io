@@ -5,7 +5,7 @@ import type { Observable } from 'rxjs';
 
 import { APP_ENVIRONMENT } from '@environments';
 import { BooksService } from './books-service';
-import type { Book, BookRequest } from './books-service';
+import type { Book, BookRequest } from '@app/core/models';
 
 interface AntiforgeryTokenResponse {
   requestToken: string;

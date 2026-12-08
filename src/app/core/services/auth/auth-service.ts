@@ -1,14 +1,5 @@
 import { Signal } from '@angular/core';
-
-export type AuthStatus = 'loading' | 'authenticated' | 'anonymous' | 'error';
-
-export interface AuthenticatedUser {
-  id: string;
-  email: string | null;
-  displayName: string | null;
-  pictureUrl: string | null;
-  lastOpenedProjectId: string | null;
-}
+import type { AuthenticatedUser, AuthStatus } from '@app/core/models';
 
 export abstract class AuthService {
   abstract readonly status: Signal<AuthStatus>;

@@ -4,7 +4,7 @@ import { MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/materia
 import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { ProjectsService } from '@app/core/services';
-import type { CreateProjectRequest, Project } from '@app/core/services';
+import type { CreateProjectRequest, Project } from '@app/core/models';
 import { DialogActions, DialogError } from '@app/shared';
 
 @Component({

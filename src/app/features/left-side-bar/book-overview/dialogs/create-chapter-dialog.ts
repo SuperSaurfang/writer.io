@@ -9,7 +9,7 @@ import {
 import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { ChaptersService } from '@app/core/services';
-import type { ChapterSummary } from '@app/core/services';
+import type { ChapterSummary } from '@app/core/models';
 import { DialogActions, DialogError } from '@app/shared';
 
 export interface CreateChapterDialogData {

@@ -1,10 +1,6 @@
 import { signal, Signal } from "@angular/core";
-import {
-  LeftSideBarView,
-  Side,
-  SideBarState,
-  SideBarToggleService,
-} from "./side-bar-toggle-service";
+import type { LeftSideBarView, Side, SideBarState } from '@app/core/models';
+import { SideBarToggleService } from "./side-bar-toggle-service";
 
 export class SideBarToggleServiceImpl extends SideBarToggleService {
     private sideBarState = signal<SideBarState>({ left: true, right: false });

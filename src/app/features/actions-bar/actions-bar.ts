@@ -1,7 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { MatActionList, MatListItem } from '@angular/material/list';
 import { MatIcon } from '@angular/material/icon';
-import { SideBarToggleService, type LeftSideBarView } from '@app/core/services';
+import { SideBarToggleService } from '@app/core/services';
+import type { LeftSideBarView } from '@app/core/models';
 
 @Component({
   selector: 'app-actions-bar',

@@ -16,7 +16,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
 import { ActivatedRoute } from '@angular/router';
 import { ChaptersService, SideBarToggleService } from '@app/core/services';
-import type { Chapter, ChapterRequest } from '@app/core/services';
+import type { Chapter, ChapterRequest } from '@app/core/models';
 import { Crepe, CrepeFeature } from '@milkdown/crepe';
 import { replaceAll } from '@milkdown/kit/utils';
 import {

@@ -5,7 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatSelectHarness } from '@angular/material/select/testing';
 import { throwError } from 'rxjs';
 import { BookExportsService } from '@app/core/services';
-import type { Book } from '@app/core/services';
+import type { Book } from '@app/core/models';
 import { BookExportDialog } from './book-export-dialog';
 
 describe('BookExportDialog', () => {
