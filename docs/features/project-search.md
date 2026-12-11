@@ -1,5 +1,18 @@
 # Featureplan: Projektsuche
 
+## Umsetzungsstatus
+
+Die erste Version der Projektsuche ist implementiert. Sie durchsucht Kapitelüberschriften,
+Kapitel-Markdown sowie die Standard- und benutzerdefinierten Felder der Charaktere im aktuell
+geöffneten Projekt. Treffer werden nach Kapiteln und Charakteren gruppiert, mit Kontext angezeigt
+und hervorgehoben. Die Auswahl eines Treffers öffnet das zugehörige Kapitel beziehungsweise
+Charakterprofil; Kapiteltreffer werden im Editor ausgewählt und fokussiert.
+
+Die Suche startet ab zwei Zeichen, wird nach 250 ms ausgeführt und bricht veraltete Anfragen bei
+neuer Eingabe ab. Beziehungen und benutzerdefinierte Charakterfelder sind ebenfalls durchsuchbar;
+Projektmetadaten sind in dieser Version nicht enthalten. Pro Kapitel werden höchstens fünf
+Fundstellen angezeigt.
+
 ## Ziel
 
 Eine Suche durchsucht das aktuell geöffnete Projekt vollständig und zeigt alle Treffer aus:
@@ -35,7 +48,7 @@ Die Suche wird in der linken Seitenleiste über den bestehenden Such-Button gest
 
 ## Voraussetzung: Charaktermodell
 
-Da Charaktere noch nicht modelliert sind, müssen vor oder parallel zur Suche folgende Teile ergänzt werden:
+Das Charaktermodell und seine API sind bereits vorhanden. Die Suche verwendet die vorhandenen:
 
 - Datenmodell für Charaktere mit mindestens Name, Beschreibung und Projektzuordnung
 - Migration für die Charaktertabelle
@@ -44,13 +57,11 @@ Da Charaktere noch nicht modelliert sind, müssen vor oder parallel zur Suche fo
 - Frontend-Service und Typen für Charaktere
 - Regel, dass Charaktere ausschließlich dem zugehörigen Projekt gehören
 
-Spätere Felder wie Kurzbeschreibung, Rolle oder Eigenschaften können in den Suchindex aufgenommen werden.
+Weitere Profilfelder können bei Bedarf in die Suche aufgenommen werden.
 
-## Backend-Plan
+## Backend
 
-### Suche als API
-
-Für das offene Projekt wird ein geschützter Endpunkt ergänzt, zum Beispiel:
+Die Suche verwendet den geschützten Endpunkt:
 
 ```text
 GET /api/projects/{projectId}/search?query={query}
@@ -76,20 +87,19 @@ Jeder Treffer enthält mindestens:
 - Treffer-ID
 - Typ
 - sichtbaren Titel
-- optionalen Buchnamen und Kapitelnamen
+- optionalen Buchnamen
 - Kontextausschnitt
-- Position oder Zeichenbereich des Suchbegriffs
-- Navigationsinformationen zu Projekt, Buch und Kapitel beziehungsweise Charakter
+- Buch- und Kapitel- beziehungsweise Charakter-ID zur Navigation
 
 Bei Kapiteltreffern sollen mehrere Fundstellen innerhalb desselben Kapitels möglich sein. Mehrere Fundstellen desselben Kapitels werden als separate Treffer oder als Treffergruppe dargestellt.
 
-## Frontend-Plan
+## Frontend
 
 ### Seitenleiste
 
 Der bestehende Such-Button in der [Aktionsleiste](/G:\Projekte\NodeJS\writer.io\src\app\features\actions-bar\actions-bar.html) öffnet die bestehende linke Seitenleiste.
 
-Die Seitenleiste erhält oberhalb der Projektübersicht oder in einem eigenen Suchbereich:
+Die Seitenleiste enthält:
 
 - Eingabefeld
 - Ladeanzeige
@@ -105,15 +115,11 @@ Für Kapitel:
 
 - Anwendung navigiert zur bestehenden Kapitelroute
 - Kapitelinhalt wird geladen
-- Markdown oder WYSIWYG-Editor erhält den Zieltext
-- Zieltreffer wird im Editor gesucht und fokussiert
-- Bei größerem Inhalt wird zum Fundort gescrollt
+- Zieltreffer wird im Editor gesucht, ausgewählt und zum Fundort gescrollt
 
 Für Charaktere:
 
-- Anwendung öffnet den Charakter in der Charakteransicht oder einem Detaildialog
-- die Seite scrollt gegebenenfalls zum Treffer
-- der Suchbegriff wird hervorgehoben
+- Anwendung öffnet das zugehörige Charakterprofil
 
 ## Suchsemantik
 
@@ -136,16 +142,12 @@ Für spätere Versionen können hinzugefügt werden:
 
 ## Umsetzungsschritte
 
-1. Charakterdatenmodell, Migration und API ergänzen.
-2. Charakterservice und Basisverwaltung im Frontend ergänzen.
-3. `SearchService` und API-Endpunkt für Projektsuchen erstellen.
-4. Such-Request mit Debounce und Abbruch laufender Requests implementieren.
-5. Suchpanel in der linken Seitenleiste aufbauen.
-6. Trefferstruktur für Kapitel und Charaktere gemeinsam modellieren.
-7. Navigation für Kapiteltreffer und Direktauswahl implementieren.
-8. Navigation für Charaktertreffer ergänzen.
-9. Editor-Hervorhebung und Scrollen zum Fundort ergänzen.
-10. Lade-, Leer-, Fehler- und Sperrzustände testen.
+1. [x] Charakterdatenmodell, Migration, API und Frontend-Verwaltung ergänzen.
+2. [x] `ProjectSearchService` und API-Endpunkt für Projektsuchen erstellen.
+3. [x] Debounced Suchpanel mit Abbruch veralteter Requests implementieren.
+4. [x] Gruppierte Trefferlisten und Navigation zu Kapitel und Charakter umsetzen.
+5. [x] Lade-, Leer-, Fehler- und Barrierefreiheitszustände ergänzen.
+6. [x] Editor-Auswahl und Scrollen zum Kapiteltreffer umsetzen.
 
 ## Tests
 
@@ -183,4 +185,4 @@ Für spätere Versionen können hinzugefügt werden:
 
 ## Verbindung zum Charakter-Feature
 
-Die Suchimplementierung setzt die [Charakterverwaltung](/G:\Projekte\NodeJS\writer.io\docs\features\characters.md) voraus. Charaktername, Motivation, Ziele, Träume, Beschreibung, Beziehungen und benutzerdefinierte Feldwerte müssen in der Suche verfügbar sein.
+Die Suchimplementierung verwendet die [Charakterverwaltung](/G:\Projekte\NodeJS\writer.io\docs\features\characters.md). Charaktername, Motivation, Ziele, Träume, Profilfelder, Beziehungen und benutzerdefinierte Feldwerte sind durchsuchbar.

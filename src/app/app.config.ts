@@ -11,6 +11,7 @@ import {
   provideCharactersService,
   provideChaptersService,
   provideProjectsService,
+  provideProjectSearchService,
   provideSideBarToggleService,
 } from './core/services';
 
@@ -26,6 +27,7 @@ export const appConfig: ApplicationConfig = {
     provideCharactersService(),
     provideChaptersService(),
     provideProjectsService(),
+    provideProjectSearchService(),
     provideSideBarToggleService(),
   ],
 };

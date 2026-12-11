@@ -5,7 +5,12 @@
 
   <mat-sidenav-content class="sidenav-content">
     <mat-drawer-container class="drawer-container" autosize>
-      <mat-drawer mode="side" [opened]="leftSideBarOpen()" appResize="start">
+      <mat-drawer
+        class="left-sidebar-drawer"
+        mode="side"
+        [opened]="leftSideBarOpen()"
+        appResize="start"
+      >
         <app-left-side-bar></app-left-side-bar>
       </mat-drawer>
 

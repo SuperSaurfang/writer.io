@@ -77,6 +77,7 @@ describe('StoryEditor', () => {
                 chapterId: 'chapter-id',
               }),
             ),
+            queryParamMap: of(convertToParamMap({})),
           },
         },
         {

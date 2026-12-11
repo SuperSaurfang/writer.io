@@ -16,6 +16,8 @@ import { MatIcon } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
+import { editorViewCtx } from '@milkdown/kit/core';
+import { TextSelection } from '@milkdown/kit/prose/state';
 import { ChaptersService, SideBarToggleService } from '@app/core/services';
 import type { Chapter, ChapterRequest } from '@app/core/models';
 import { Crepe, CrepeFeature } from '@milkdown/crepe';
@@ -73,6 +75,7 @@ export class StoryEditor implements OnInit, OnDestroy {
   private editor: Crepe | null = null;
   private editorViewReady = false;
   private destroyed = false;
+  private pendingSearchTerm: string | null = null;
 
   protected readonly chapter = signal<Chapter | null>(null);
   protected readonly chapterLoadError = signal<string | null>(null);
@@ -116,6 +119,17 @@ export class StoryEditor implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.sideBarToggleService.setSideBarOpen('left', true);
+
+    this.route.queryParamMap
+      .pipe(
+        map((params) => params.get('search')),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((searchTerm) => {
+        this.pendingSearchTerm = searchTerm;
+        this.focusSearchMatch();
+      });
 
     const routeParams = this.route.paramMap.pipe(
       map((params): ChapterRouteParams => ({
@@ -167,6 +181,7 @@ export class StoryEditor implements OnInit, OnDestroy {
           this.chapterTitle.set(chapter.title);
           this.markdown.set(chapter.markdownContent);
           this.replaceEditorMarkdown(chapter.markdownContent);
+          this.focusSearchMatch();
         }
 
         this.ensureEditorInitialized();
@@ -262,6 +277,7 @@ export class StoryEditor implements OnInit, OnDestroy {
         .nativeElement.querySelector('[contenteditable="true"]')
         ?.setAttribute('aria-label', 'Geschichte schreiben');
       this.editorReady.set(true);
+      this.focusSearchMatch();
     } catch (error) {
       const editor = this.editor;
       this.editor = null;
@@ -343,6 +359,61 @@ export class StoryEditor implements OnInit, OnDestroy {
     if (this.editorReady() && this.editor) {
       this.editor.editor.action(replaceAll(markdown, true));
     }
+  }
+
+  private focusSearchMatch(): void {
+    const searchTerm = this.pendingSearchTerm?.trim();
+    if (!searchTerm || !this.editorReady() || !this.editor || !this.chapter()) {
+      return;
+    }
+
+    this.pendingSearchTerm = null;
+    this.isRawMarkdown.set(false);
+    this.editor.editor.action((context) => {
+      const view = context.get(editorViewCtx);
+      const normalizedTerm = searchTerm.toLocaleLowerCase();
+      const textNodes: Array<{ text: string; position: number }> = [];
+      view.state.doc.descendants((node, position) => {
+        if (node.isText && node.text) {
+          const previousNode = textNodes.at(-1);
+          if (previousNode && previousNode.position + previousNode.text.length === position) {
+            previousNode.text += node.text;
+          } else {
+            textNodes.push({ text: node.text, position });
+          }
+        }
+      });
+
+      let match: { from: number; length: number } | null = null;
+      for (const { text, position } of textNodes) {
+        const index = text.toLocaleLowerCase().indexOf(normalizedTerm);
+        if (index >= 0) {
+          match = { from: position + index, length: searchTerm.length };
+          break;
+        }
+      }
+
+      if (!match) {
+        const chapterTitleInput =
+          this.editorMount().nativeElement.parentElement?.querySelector<HTMLInputElement>(
+            '.chapter-title-input',
+          );
+        if (chapterTitleInput?.value.toLocaleLowerCase().includes(normalizedTerm)) {
+          chapterTitleInput.scrollIntoView({ block: 'center' });
+          chapterTitleInput.focus();
+        }
+        return;
+      }
+
+      view.dispatch(
+        view.state.tr
+          .setSelection(
+            TextSelection.create(view.state.doc, match.from, match.from + match.length),
+          )
+          .scrollIntoView(),
+      );
+      view.focus();
+    });
   }
 
   private destroyMilkdown(editor: Crepe): void {

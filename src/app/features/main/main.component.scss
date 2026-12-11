@@ -20,9 +20,11 @@
   }
 
   .drawer-container {
-    @include mat.sidenav-overrides((
-      container-background-color: var(--mat-sys-surface),
-    ));
+    @include mat.sidenav-overrides(
+      (
+        container-background-color: var(--mat-sys-surface),
+      )
+    );
 
     height: 100%;
     width: 100%;
@@ -37,9 +39,12 @@
     overflow: hidden;
   }
 
+  .left-sidebar-drawer {
+    width: 250px;
+  }
+
   mat-drawer-content {
     min-width: 0;
     overflow: auto;
   }
-
 }

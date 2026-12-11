@@ -44,6 +44,7 @@ builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IBookService, BookService>();
 builder.Services.AddScoped<IBookExportService, BookExportService>();
 builder.Services.AddScoped<IChapterService, ChapterService>();
+builder.Services.AddScoped<IProjectSearchService, ProjectSearchService>();
 builder.Services.AddScoped<ICharacterService, CharacterService>();
 builder.Services.AddScoped<ICharacterRelationService, CharacterRelationService>();
 builder.Services.AddValidation();
@@ -152,6 +153,7 @@ app.MapProjectEndpoints();
 app.MapBookEndpoints();
 app.MapBookExportEndpoints();
 app.MapChapterEndpoints();
+app.MapProjectSearchEndpoints();
 app.MapCharacterEndpoints();
 app.MapCharacterRelationEndpoints();
 
