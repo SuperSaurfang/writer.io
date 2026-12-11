@@ -1,0 +1,19 @@
+<section>
+  <app-side-bar-header title="Suche">
+    <mat-icon titleIcon aria-hidden="true">search</mat-icon>
+  </app-side-bar-header>
+
+  <!-- Add search input here -->
+  <mat-form-field class="example-form-field">
+    <mat-label>Suche</mat-label>
+    <input matInput type="text" [(ngModel)]="searchQuery" />
+    @if (searchQuery()) {
+      <button matSuffix matIconButton aria-label="Clear" (click)="searchQuery.set('')">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+
+  <!-- Add search results here -->
+  <ul></ul>
+</section>

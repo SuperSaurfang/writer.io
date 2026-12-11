@@ -11,17 +11,19 @@ import type { LeftSideBarView } from '@app/core/models';
   styleUrl: './actions-bar.scss',
 })
 export class ActionsBar {
+  
   private readonly sideBarToggleService = inject(SideBarToggleService);
 
-  readonly bookOverviewActive = computed(
-    () =>
-      this.sideBarToggleService.isSideBarOpen().left &&
-      this.sideBarToggleService.activeLeftSideBarView() === 'books',
+  readonly searchActive = computed(
+    () => this.sideBarToggleService.isLeftSideBarViewActive('search')
   );
+
+  readonly bookOverviewActive = computed(
+    () => this.sideBarToggleService.isLeftSideBarViewActive('books')
+  );
+
   readonly characterOverviewActive = computed(
-    () =>
-      this.sideBarToggleService.isSideBarOpen().left &&
-      this.sideBarToggleService.activeLeftSideBarView() === 'characters',
+    () => this.sideBarToggleService.isLeftSideBarViewActive('characters')
   );
 
   toggleLeftSideBarView(view: LeftSideBarView) {

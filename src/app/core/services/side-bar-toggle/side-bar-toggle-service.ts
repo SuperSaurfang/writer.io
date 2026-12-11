@@ -7,4 +7,5 @@ export abstract class SideBarToggleService {
   abstract get isSideBarOpen(): Signal<SideBarState>;
   abstract toggleLeftSideBarView(view: LeftSideBarView): void;
   abstract get activeLeftSideBarView(): Signal<LeftSideBarView>;
+  abstract isLeftSideBarViewActive(view: LeftSideBarView): Signal<boolean>;
 }
