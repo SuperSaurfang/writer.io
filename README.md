@@ -106,7 +106,9 @@ In development, the API expects Ollama at `http://localhost:11434`. Only models 
 dotnet user-secrets set "AI:Ollama:AllowedModels:0" "llama3.1:latest" --project backend/Writer.Api
 ```
 
-Replace `llama3.1:latest` with another model installed locally. Override `AI:Ollama:BaseUrl` or `AI:Ollama:Enabled` through configuration/environment variables when needed. `GET /api/ai/models` lists enabled models and `POST /api/ai/chat` sends a non-streaming conversation to Ollama; both require authentication. The chat endpoint also requires an antiforgery token. Example requests are in `backend/http/Ai.http`.
+Replace `llama3.1:latest` with another model installed locally. Override `AI:Ollama:BaseUrl` or `AI:Ollama:Enabled` through configuration/environment variables when needed. `GET /api/ai/models` lists enabled models and `POST /api/ai/chat` sends a non-streaming conversation to Ollama; both require authentication. The chat endpoint also requires an antiforgery token.
+
+Every chat includes the baseline prompt from `Resources/Prompts/writer-assistant-system-prompt.txt` beside the API binaries. The file is copied to build and publish output; edit the deployed text file to change the shared rules without rebuilding or restarting the API. Clients can send only user and assistant messages, so they cannot replace the backend system prompt. Example requests are in `backend/http/Ai.http`.
 
 ## Additional Resources
 

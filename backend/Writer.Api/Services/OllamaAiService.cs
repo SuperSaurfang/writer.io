@@ -82,17 +82,19 @@ public sealed class OllamaAiService(
             throw new OllamaModelUnavailableException();
         }
 
-        var messages = request.Messages
-            .Select(message => new OllamaChatMessage(
+        var systemPrompt = AiSystemPromptFile.Load();
+        var messages = new List<OllamaChatMessage>
+        {
+            new("system", systemPrompt),
+        };
+        messages.AddRange(request.Messages.Select(message => new OllamaChatMessage(
                 message.Role switch
                 {
-                    AiChatRole.System => "system",
                     AiChatRole.User => "user",
                     AiChatRole.Assistant => "assistant",
                     _ => throw new OllamaModelUnavailableException(),
                 },
-                message.Content))
-            .ToArray();
+                message.Content)));
         using var chatRequest = new HttpRequestMessage(
             HttpMethod.Post,
             GetEndpoint(settings.BaseUrl, "api/chat"))

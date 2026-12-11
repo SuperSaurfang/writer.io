@@ -3,9 +3,6 @@ namespace Writer.Api.Contracts;
 /// <summary>Identifies the speaker of a message in an AI conversation.</summary>
 public enum AiChatRole
 {
-    /// <summary>System instructions that establish the assistant's behavior.</summary>
-    System,
-
     /// <summary>A message provided by the user.</summary>
     User,
 
