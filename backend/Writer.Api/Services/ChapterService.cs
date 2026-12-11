@@ -26,6 +26,23 @@ internal sealed class ChapterService(WriterDbContext dbContext) : IChapterServic
         return chapter is null ? null : ToResponse(chapter);
     }
 
+    public async Task<ChapterResponse?> GetForAiSummaryAsync(
+        Guid userId,
+        Guid projectId,
+        Guid chapterId,
+        CancellationToken cancellationToken)
+    {
+        var chapter = await dbContext.Chapters
+            .AsNoTracking()
+            .SingleOrDefaultAsync(
+                chapter =>
+                    chapter.Id == chapterId &&
+                    chapter.Book.ProjectId == projectId &&
+                    chapter.Book.Project.UserAccountId == userId,
+                cancellationToken);
+        return chapter is null ? null : ToResponse(chapter);
+    }
+
     public async Task<ChapterResponse?> CreateAsync(
         Guid userId,
         Guid projectId,

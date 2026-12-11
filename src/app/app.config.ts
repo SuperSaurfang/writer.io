@@ -5,6 +5,8 @@ import { provideRouter } from '@angular/router';
 import { provideEnvironment } from '../environments';
 import { routes } from './app.routes';
 import {
+  provideAiAssistantWorkspaceService,
+  provideAiService,
   provideAuthService,
   provideBookExportsService,
   provideBooksService,
@@ -23,6 +25,8 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(),
     provideRouter(routes),
     provideEnvironment(),
+    provideAiAssistantWorkspaceService(),
+    provideAiService(),
     provideAuthService(),
     provideBookExportsService(),
     provideBooksService(),

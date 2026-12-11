@@ -43,6 +43,10 @@
     width: 250px;
   }
 
+  .right-sidebar-drawer {
+    width: min(420px, 85vw);
+  }
+
   mat-drawer-content {
     min-width: 0;
     overflow: auto;

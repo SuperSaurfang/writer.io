@@ -13,4 +13,10 @@ public interface IOllamaAiService
     Task<AiChatResponse> ChatAsync(
         AiChatRequest request,
         CancellationToken cancellationToken);
+
+    /// <summary>Sends a conversation with server-provided project context to an enabled Ollama model.</summary>
+    Task<AiChatResponse> ChatWithContextAsync(
+        AiChatRequest request,
+        string systemContext,
+        CancellationToken cancellationToken);
 }

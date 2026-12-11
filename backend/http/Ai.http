@@ -1,5 +1,8 @@
 @baseUrl = http://localhost:5170
 @model = llama3.1:latest
+@projectId = 00000000-0000-0000-0000-000000000001
+@chapterId = 00000000-0000-0000-0000-000000000002
+@characterId = 00000000-0000-0000-0000-000000000003
 
 ### List Ollama models enabled by the operator and installed locally
 GET {{baseUrl}}/api/ai/models
@@ -21,4 +24,76 @@ X-CSRF-TOKEN: {{aiAntiforgery.response.body.requestToken}}
       "content": "Schlage drei mögliche Konflikte für eine Fantasy-Geschichte vor."
     }
   ]
+}
+
+### Chat about a saved character profile (the backend loads profile data)
+POST {{baseUrl}}/api/ai/projects/{{projectId}}/characters/{{characterId}}/chat
+Content-Type: application/json
+X-CSRF-TOKEN: {{aiAntiforgery.response.body.requestToken}}
+
+{
+  "model": "{{model}}",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Welche Ziele verfolgt diese Figur?"
+    }
+  ]
+}
+
+### Chat about a saved chapter (the backend loads chapter content)
+POST {{baseUrl}}/api/ai/projects/{{projectId}}/chapters/{{chapterId}}/chat
+Content-Type: application/json
+X-CSRF-TOKEN: {{aiAntiforgery.response.body.requestToken}}
+
+{
+  "model": "{{model}}",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Welche Konflikte prägen dieses Kapitel?"
+    }
+  ]
+}
+
+### Chat about the saved project timeline (the backend loads events and linked names)
+POST {{baseUrl}}/api/ai/projects/{{projectId}}/timeline/chat
+Content-Type: application/json
+X-CSRF-TOKEN: {{aiAntiforgery.response.body.requestToken}}
+
+{
+  "model": "{{model}}",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Welche Wendepunkte gibt es in der Haupthandlung?"
+    }
+  ]
+}
+
+### Summarize the saved chapter with project and chapter IDs
+POST {{baseUrl}}/api/ai/projects/{{projectId}}/chapters/{{chapterId}}/summary
+Content-Type: application/json
+X-CSRF-TOKEN: {{aiAntiforgery.response.body.requestToken}}
+
+{
+  "model": "{{model}}"
+}
+
+### Summarize the saved character profile with project and character IDs
+POST {{baseUrl}}/api/ai/projects/{{projectId}}/characters/{{characterId}}/summary
+Content-Type: application/json
+X-CSRF-TOKEN: {{aiAntiforgery.response.body.requestToken}}
+
+{
+  "model": "{{model}}"
+}
+
+### Summarize the saved project timeline
+POST {{baseUrl}}/api/ai/projects/{{projectId}}/timeline/summary
+Content-Type: application/json
+X-CSRF-TOKEN: {{aiAntiforgery.response.body.requestToken}}
+
+{
+  "model": "{{model}}"
 }

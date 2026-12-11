@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
@@ -26,6 +26,7 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { CharactersService } from '@app/core/services';
+import { AiAssistantWorkspaceService } from '@app/core/services/ai-assistant-workspace';
 import type {
   Character,
   CharacterCustomField,
@@ -105,6 +106,7 @@ export class CharacterDetail {
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly charactersService = inject(CharactersService);
+  private readonly aiAssistantWorkspace = inject(AiAssistantWorkspaceService);
   private readonly dialog = inject(MatDialog);
   private readonly formModel = signal<CharacterFormModel>(emptyFormModel());
   private relationLoadRequestId = 0;
@@ -165,6 +167,26 @@ export class CharacterDetail {
   });
 
   constructor() {
+    effect(() => {
+      const character = this.character();
+      if (!character) {
+        this.aiAssistantWorkspace.clearSummaryContext('character');
+        return;
+      }
+
+      const model = this.formModel();
+      const title = [model.firstName, model.lastName].filter((part) => part.trim()).join(' ');
+      this.aiAssistantWorkspace.setSummaryContext({
+        kind: 'character',
+        projectId: character.projectId,
+        characterId: character.id,
+        title: title || 'Charakterprofil',
+      });
+    });
+    this.destroyRef.onDestroy(() =>
+      this.aiAssistantWorkspace.clearSummaryContext('character'),
+    );
+
     this.route.paramMap
       .pipe(
         map((params) => ({

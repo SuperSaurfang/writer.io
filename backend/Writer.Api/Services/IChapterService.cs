@@ -11,6 +11,12 @@ internal interface IChapterService
         Guid chapterId,
         CancellationToken cancellationToken);
 
+    Task<ChapterResponse?> GetForAiSummaryAsync(
+        Guid userId,
+        Guid projectId,
+        Guid chapterId,
+        CancellationToken cancellationToken);
+
     Task<ChapterResponse?> CreateAsync(
         Guid userId,
         Guid projectId,

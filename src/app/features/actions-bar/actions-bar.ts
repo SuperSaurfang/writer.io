@@ -4,6 +4,7 @@ import { MatActionList, MatListItem } from '@angular/material/list';
 import { MatIcon } from '@angular/material/icon';
 import { NavigationEnd, Router } from '@angular/router';
 import { SideBarToggleService } from '@app/core/services';
+import { AiAssistantWorkspaceService } from '@app/core/services/ai-assistant-workspace';
 import type { LeftSideBarView } from '@app/core/models';
 import { filter } from 'rxjs';
 
@@ -16,6 +17,7 @@ import { filter } from 'rxjs';
 export class ActionsBar {
   private readonly router = inject(Router);
   private readonly sideBarToggleService = inject(SideBarToggleService);
+  protected readonly aiAssistantWorkspace = inject(AiAssistantWorkspaceService);
   private readonly destroyRef = inject(DestroyRef);
   readonly activeProjectId = signal(this.getActiveProjectId());
   readonly timelineActive = signal(this.router.url.startsWith('/app/timeline/'));
@@ -55,11 +57,19 @@ export class ActionsBar {
     }
 
     this.sideBarToggleService.setSideBarOpen('left', false);
+    this.aiAssistantWorkspace.closePanel();
     void this.router.navigate(['/app/timeline', projectId]);
   }
 
-  toggleAutoAwesome() {
-    this.sideBarToggleService.toggleSideBar('right');
+  toggleAutoAwesome(): void {
+    if (this.aiAssistantWorkspace.panelMode() !== null) {
+      this.aiAssistantWorkspace.closePanel();
+      this.sideBarToggleService.setSideBarOpen('right', false);
+      return;
+    }
+
+    this.aiAssistantWorkspace.setPanelMode('chat');
+    this.sideBarToggleService.setSideBarOpen('right', true);
   }
 
   private getActiveProjectId(): string | null {

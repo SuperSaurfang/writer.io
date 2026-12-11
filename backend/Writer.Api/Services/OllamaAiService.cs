@@ -53,20 +53,41 @@ public sealed class OllamaAiService(
             throw new OllamaUnavailableException("Ollama returned an invalid model list.");
         }
 
-        var installedModels = tags.Models
+        var installedModels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var model in tags.Models
             .Select(model => model.Name ?? model.Model)
-            .Where(name => !string.IsNullOrWhiteSpace(name))
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            .OfType<string>()
+            .Where(name => !string.IsNullOrWhiteSpace(name)))
+        {
+            var identifier = model.Trim();
+            installedModels.TryAdd(NormalizeModelIdentifier(identifier), identifier);
+        }
 
         return settings.AllowedModels
-            .Where(installedModels.Contains)
+            .Select(model => NormalizeModelIdentifier(model.Trim()))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Where(installedModels.ContainsKey)
+            .Select(identifier => installedModels[identifier])
             .Select(model => new AiModelResponse(model, "ollama", model))
             .ToArray();
     }
 
     /// <inheritdoc />
-    public async Task<AiChatResponse> ChatAsync(
+    public Task<AiChatResponse> ChatAsync(
         AiChatRequest request,
+        CancellationToken cancellationToken) =>
+        ChatCoreAsync(request, null, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<AiChatResponse> ChatWithContextAsync(
+        AiChatRequest request,
+        string systemContext,
+        CancellationToken cancellationToken) =>
+        ChatCoreAsync(request, systemContext, cancellationToken);
+
+    private async Task<AiChatResponse> ChatCoreAsync(
+        AiChatRequest request,
+        string? systemContext,
         CancellationToken cancellationToken)
     {
         var settings = options.CurrentValue;
@@ -83,6 +104,11 @@ public sealed class OllamaAiService(
         }
 
         var systemPrompt = AiSystemPromptFile.Load();
+        if (!string.IsNullOrWhiteSpace(systemContext))
+        {
+            systemPrompt = $"{systemPrompt}{Environment.NewLine}{Environment.NewLine}{systemContext}";
+        }
+
         var messages = new List<OllamaChatMessage>
         {
             new("system", systemPrompt),
@@ -171,6 +197,13 @@ public sealed class OllamaAiService(
 
     private static Uri GetEndpoint(string baseUrl, string path) =>
         new(new Uri($"{baseUrl.TrimEnd('/')}/", UriKind.Absolute), path);
+
+    private static string NormalizeModelIdentifier(string model)
+    {
+        var lastSlash = model.LastIndexOf('/');
+        var lastColon = model.LastIndexOf(':');
+        return lastColon > lastSlash ? model : $"{model}:latest";
+    }
 
     private sealed record OllamaTagsResponse(IReadOnlyList<OllamaModel>? Models);
 

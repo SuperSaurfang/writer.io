@@ -1,3 +1,4 @@
+export type * from './ai.model';
 export type * from './auth.model';
 export type * from './book-export.model';
 export type * from './book.model';

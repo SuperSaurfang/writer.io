@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   OnDestroy,
@@ -19,6 +20,7 @@ import { ActivatedRoute } from '@angular/router';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { TextSelection } from '@milkdown/kit/prose/state';
 import { ChaptersService, SideBarToggleService } from '@app/core/services';
+import { AiAssistantWorkspaceService } from '@app/core/services/ai-assistant-workspace';
 import type { Chapter, ChapterRequest } from '@app/core/models';
 import { Crepe, CrepeFeature } from '@milkdown/crepe';
 import { replaceAll } from '@milkdown/kit/utils';
@@ -63,6 +65,7 @@ export class StoryEditor implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly chaptersService = inject(ChaptersService);
   private readonly sideBarToggleService = inject(SideBarToggleService);
+  private readonly aiAssistantWorkspace = inject(AiAssistantWorkspaceService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly destroyRef = inject(DestroyRef);
   private readonly retryChapterLoad = new Subject<void>();
@@ -94,6 +97,25 @@ export class StoryEditor implements OnInit, OnDestroy {
   protected readonly editorError = signal<string | null>(null);
 
   constructor() {
+    effect(() => {
+      const chapter = this.chapter();
+      const projectId = this.routeParams.projectId;
+      if (!chapter || !projectId) {
+        this.aiAssistantWorkspace.clearSummaryContext('chapter');
+        return;
+      }
+
+      this.aiAssistantWorkspace.setSummaryContext({
+        kind: 'chapter',
+        projectId,
+        chapterId: chapter.id,
+        title: this.chapterTitle().trim() || chapter.title,
+      });
+    });
+    this.destroyRef.onDestroy(() =>
+      this.aiAssistantWorkspace.clearSummaryContext('chapter'),
+    );
+
     this.chapterChanges
       .pipe(
         groupBy((change) => change.chapterId),

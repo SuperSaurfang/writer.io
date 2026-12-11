@@ -1,0 +1,175 @@
+<section class="ai-assistant-panel" aria-label="KI-Assistent">
+  <header class="assistant-header">
+    <h2>KI-Assistent</h2>
+    <button
+      matIconButton
+      type="button"
+      aria-label="KI-Assistent schließen"
+      (click)="closePanel()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  @if (panelMode(); as activeMode) {
+    <nav class="assistant-tabs" role="tablist" aria-label="KI-Funktion">
+      <button
+        matButton="text"
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeMode === 'chat'"
+        [class.active]="activeMode === 'chat'"
+        (click)="setPanelMode('chat')"
+      >
+        Chat
+      </button>
+      <button
+        matButton="text"
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeMode === 'summarize'"
+        [class.active]="activeMode === 'summarize'"
+        (click)="setPanelMode('summarize')"
+      >
+        Zusammenfassen
+      </button>
+    </nav>
+
+    @if (isLoadingModels()) {
+      <mat-progress-bar mode="indeterminate" aria-label="KI-Modelle werden geladen" />
+    } @else if (modelsError(); as error) {
+      <div class="assistant-status assistant-error" role="alert">
+        <p>{{ error }}</p>
+        <button matButton="text" type="button" (click)="retryLoadModels()">Erneut versuchen</button>
+      </div>
+    } @else if (models().length === 0) {
+      <p class="assistant-status" role="status">
+        Es ist kein KI-Modell freigegeben oder installiert. Bitte den Betreiber, ein Ollama-Modell
+        freizuschalten.
+      </p>
+    } @else {
+      @if (activeMode === 'chat') {
+        <section class="chat-view" aria-label="Chat">
+          @if (summaryContext(); as context) {
+            <div class="summary-context">
+              <span>Aktiver Kontext</span>
+              <strong>{{ contextKindLabel(context) }}: {{ context.title }}</strong>
+            </div>
+          }
+          <div class="chat-messages" role="log" aria-live="polite" aria-label="Chatverlauf">
+            @if (chatMessages().length === 0) {
+              <p class="empty-message">Stelle eine Frage oder entwickle eine Idee weiter.</p>
+            }
+            @for (message of chatMessages(); track $index) {
+              <article
+                class="chat-message"
+                [class.user-message]="message.role === 'user'"
+                [class.assistant-message]="message.role === 'assistant'"
+              >
+                <strong>{{ message.role === 'user' ? 'Du' : 'KI' }}</strong>
+                <p>{{ message.content }}</p>
+              </article>
+            }
+            @if (isSendingChat()) {
+              <div class="typing-indicator" role="status">
+                <span class="typing-dots" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </span>
+                <span>Die KI antwortet...</span>
+              </div>
+            }
+          </div>
+
+          @if (chatError(); as error) {
+            <p class="assistant-error" role="alert">{{ error }}</p>
+          }
+
+          <form class="chat-form" (submit)="sendChatMessage($event)">
+            <label class="visually-hidden" for="ai-chat-input">Nachricht an die KI</label>
+            <textarea
+              id="ai-chat-input"
+              [value]="chatDraft()"
+              maxlength="20000"
+              rows="3"
+              placeholder="Nachricht schreiben..."
+              [disabled]="isSendingChat()"
+              (input)="updateChatDraft($event)"
+            ></textarea>
+            <div class="chat-actions">
+              <button
+                matButton="text"
+                type="button"
+                [disabled]="chatMessages().length === 0 || isSendingChat()"
+                (click)="clearChat()"
+              >
+                Chat leeren
+              </button>
+              <button matButton="filled" type="submit" [disabled]="!canSendChat()">
+                <mat-icon aria-hidden="true">send</mat-icon>
+                Senden
+              </button>
+            </div>
+          </form>
+        </section>
+      } @else {
+        <section class="summary-view" aria-label="Zusammenfassen">
+          @if (summaryContext(); as context) {
+            <div class="summary-context">
+              <span>{{ contextKindLabel(context) }}</span>
+              <strong>{{ context.title }}</strong>
+            </div>
+            @if (summaryError(); as error) {
+              <p class="assistant-error" role="alert">{{ error }}</p>
+            }
+            <button
+              matButton="filled"
+              type="button"
+              [disabled]="!canSummarize()"
+              (click)="summarize()"
+            >
+              <mat-icon aria-hidden="true">summarize</mat-icon>
+              {{ isSummarizing() ? 'Wird zusammengefasst...' : 'Zusammenfassen' }}
+            </button>
+            @if (isSummarizing()) {
+              <mat-progress-bar mode="indeterminate" aria-label="Inhalt wird zusammengefasst" />
+            }
+            @if (summaryMessage(); as message) {
+              <article class="summary-result" aria-live="polite">
+                <h3>Zusammenfassung</h3>
+                <p>{{ message }}</p>
+              </article>
+            }
+          } @else {
+            <p class="assistant-status" role="status">
+              Öffne eine Timeline, ein Kapitel oder ein Charakterprofil, um Fragen dazu zu stellen
+              oder den Inhalt zusammenzufassen.
+            </p>
+          }
+        </section>
+      }
+
+      <mat-form-field
+        appearance="outline"
+        class="model-select"
+        subscriptSizing="dynamic"
+      >
+        <mat-label>KI-Modell</mat-label>
+        <mat-select
+          [value]="selectedModel()"
+          [disabled]="activeMode === 'chat' && isSendingChat()"
+          (selectionChange)="selectModel($event)"
+        >
+          @for (model of models(); track model.id) {
+            <mat-option [value]="model.id">{{ model.displayName }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+  } @else {
+    <p class="assistant-status" role="status">
+      Öffne den KI-Assistenten über die Aktionsleiste, um Chat oder Zusammenfassen zu verwenden.
+    </p>
+  }
+</section>

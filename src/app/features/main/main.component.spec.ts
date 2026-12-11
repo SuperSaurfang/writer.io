@@ -4,6 +4,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import {
   provideBooksService,
+  provideAiService,
   provideCharactersService,
   provideChaptersService,
   provideProjectsService,
@@ -28,6 +29,7 @@ describe('MainComponent', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideAiService(),
         { provide: APP_ENVIRONMENT, useValue: testEnvironment },
         provideBooksService(),
         provideCharactersService(),

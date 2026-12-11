@@ -33,7 +33,12 @@
         <mat-icon>timeline</mat-icon>
       </button>
     }
-    <button (click)="toggleAutoAwesome()" mat-list-item aria-label="Example icon button with a vertical three dot icon">
+    <button
+      (click)="toggleAutoAwesome()"
+      mat-list-item
+      aria-label="KI-Assistent öffnen oder schließen"
+      [attr.aria-pressed]="aiAssistantWorkspace.panelMode() !== null"
+    >
       <mat-icon>auto_awesome</mat-icon>
     </button>
 </mat-action-list>

@@ -18,7 +18,13 @@
         <app-main-section></app-main-section>
       </mat-drawer-content>
 
-      <mat-drawer mode="side" [opened]="rightSideBarOpen()" position="end" appResize="end">
+      <mat-drawer
+        class="right-sidebar-drawer"
+        mode="side"
+        [opened]="rightSideBarOpen()"
+        position="end"
+        appResize="end"
+      >
         <app-right-side-bar></app-right-side-bar>
       </mat-drawer>
     </mat-drawer-container>

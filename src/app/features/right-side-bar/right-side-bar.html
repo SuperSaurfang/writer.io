@@ -1,5 +1,5 @@
-@if (timelineWorkspace.isActive()) {
-  <app-timeline-event-editor />
+@if (aiAssistantWorkspace.panelMode() !== null || !timelineWorkspace.isActive()) {
+  <app-ai-assistant-panel />
 } @else {
-  <p>right-side-bar works!</p>
+  <app-timeline-event-editor />
 }
