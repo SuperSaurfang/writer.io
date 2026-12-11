@@ -1,0 +1,24 @@
+@baseUrl = http://localhost:5170
+@model = llama3.1:latest
+
+### List Ollama models enabled by the operator and installed locally
+GET {{baseUrl}}/api/ai/models
+
+### Get an antiforgery token before sending a chat request
+# @name aiAntiforgery
+GET {{baseUrl}}/api/auth/antiforgery
+
+### Chat with an operator-enabled Ollama model
+POST {{baseUrl}}/api/ai/chat
+Content-Type: application/json
+X-CSRF-TOKEN: {{aiAntiforgery.response.body.requestToken}}
+
+{
+  "model": "{{model}}",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Schlage drei mögliche Konflikte für eine Fantasy-Geschichte vor."
+    }
+  ]
+}

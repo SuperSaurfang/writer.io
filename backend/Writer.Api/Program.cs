@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.EntityFrameworkCore;
+using Writer.Api.Configuration;
 using Writer.Api.Contracts;
 using Writer.Api.Data;
 using Writer.Api.Endpoints;
@@ -48,6 +49,23 @@ builder.Services.AddScoped<IProjectSearchService, ProjectSearchService>();
 builder.Services.AddScoped<ICharacterService, CharacterService>();
 builder.Services.AddScoped<ICharacterRelationService, CharacterRelationService>();
 builder.Services.AddScoped<ITimelineEventService, TimelineEventService>();
+builder.Services
+    .AddOptions<OllamaOptions>()
+    .BindConfiguration(OllamaOptions.SectionName)
+    .Validate(
+        options => !options.Enabled ||
+            (Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var ollamaUri) &&
+             (ollamaUri.Scheme == Uri.UriSchemeHttp || ollamaUri.Scheme == Uri.UriSchemeHttps) &&
+             string.IsNullOrEmpty(ollamaUri.UserInfo)),
+        "AI:Ollama:BaseUrl must be an absolute HTTP or HTTPS URL when Ollama is enabled.")
+    .Validate(
+        options => options.AllowedModels is not null &&
+            options.AllowedModels.All(model =>
+                !string.IsNullOrWhiteSpace(model) && model.Length <= 200),
+        "AI:Ollama:AllowedModels must contain non-empty model identifiers no longer than 200 characters.")
+    .ValidateOnStart();
+builder.Services.AddHttpClient<IOllamaAiService, OllamaAiService>(client =>
+    client.Timeout = TimeSpan.FromMinutes(5));
 builder.Services.AddValidation();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
@@ -135,6 +153,10 @@ builder.Services.ConfigureHttpJsonOptions(options =>
         new JsonStringEnumConverter<TimelineStoryPosition>(
             System.Text.Json.JsonNamingPolicy.CamelCase,
             allowIntegerValues: false));
+    options.SerializerOptions.Converters.Add(
+        new JsonStringEnumConverter<AiChatRole>(
+            System.Text.Json.JsonNamingPolicy.CamelCase,
+            allowIntegerValues: false));
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 
@@ -162,6 +184,7 @@ app.MapProjectSearchEndpoints();
 app.MapCharacterEndpoints();
 app.MapCharacterRelationEndpoints();
 app.MapTimelineEventEndpoints();
+app.MapAiEndpoints();
 
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 

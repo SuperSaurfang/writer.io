@@ -98,6 +98,16 @@ dotnet tool run dotnet-ef database update --project backend/Writer.Api --startup
 
 Register `http://localhost:5170/signin-google` as an authorized redirect URI in the Google OAuth client. The API creates a local account on first successful sign-in, keyed by Google's stable subject ID rather than email. Auth endpoints are documented in `backend/http/Auth.http`. Production must configure an HTTPS `Frontend:BaseUrl`, `Cors:AllowedOrigins`, and secrets outside the repository.
 
+### Local Ollama integration
+
+In development, the API expects Ollama at `http://localhost:11434`. Only models listed under `AI:Ollama:AllowedModels` are exposed to signed-in users, and a model is listed only while it is installed in Ollama. Add the exact model name shown by `ollama list` to local User Secrets:
+
+```bash
+dotnet user-secrets set "AI:Ollama:AllowedModels:0" "llama3.1:latest" --project backend/Writer.Api
+```
+
+Replace `llama3.1:latest` with another model installed locally. Override `AI:Ollama:BaseUrl` or `AI:Ollama:Enabled` through configuration/environment variables when needed. `GET /api/ai/models` lists enabled models and `POST /api/ai/chat` sends a non-streaming conversation to Ollama; both require authentication. The chat endpoint also requires an antiforgery token. Example requests are in `backend/http/Ai.http`.
+
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
