@@ -21,4 +21,6 @@ internal sealed class Project
     public ICollection<Book> Books { get; } = [];
 
     public ICollection<Character> Characters { get; } = [];
+
+    public ICollection<TimelineEvent> TimelineEvents { get; } = [];
 }

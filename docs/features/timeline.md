@@ -17,6 +17,10 @@ Sie unterstützt insbesondere:
 
 Die Timeline ist eine projektweite Übersicht und kein Ersatz für Kapitel oder Charakterdetails.
 
+## Implementierungsstand
+
+Das Backend stellt projektbezogene Timeline-Events mit CRUD- und Sortier-Endpunkten bereit. Die Datenbankmigration ist erstellt. Die Angular-Ansicht und ihre Navigation sind noch offen.
+
 ## Warum dieses Feature sinnvoll ist
 
 Die Timeline ergänzt die bestehenden Planungsdaten gut:
@@ -31,40 +35,43 @@ Sie kann besonders bei längeren Büchern, Mehrfachperspektiven, Flashbacks, par
 
 ## Benutzeroberfläche
 
-Die Timeline kann in einer eigenen Projektansicht oder als ein Bereich in der linken Seitenleiste dargestellt werden.
+Die Timeline wird als eigene Projektansicht unter `/app/timeline/:projectId` dargestellt. Beim Öffnen wird die linke Seitenleiste geschlossen; die Details eines ausgewählten Events erscheinen in der rechten Seitenleiste.
 
 Die Oberfläche enthält:
 
-- horizontale oder vertikale Zeitleiste
+- horizontale Zeitachse über die verfügbare Höhe
 - Ereigniskarten
-- Zeitraum oder Kalenderdatum
+- freie Story-Zeitangabe
+- Abschnitte für Ereignisse vor, während und nach der eigentlichen Story
 - Ereignistitel
 - kurze Beschreibung
 - betroffene Charaktere
-- Bezug zu Buch und Kapitel
+- Bezug zu mehreren Kapiteln
+- manuelle Reihenfolge innerhalb der Abschnitte
+- horizontales Scrollen bei vielen Ereignissen oder schmalem Viewport
 - Filter nach Charakter, Ort, Kapitel oder Ereignistyp
 - Suche nach Ereignissen
 - Zoomstufen
 - unterschiedliche Ansichten für Zeitleiste und Liste
 - Button zum Anlegen eines Ereignisses
 
-Für den ersten Umfang ist eine vertikale, chronologisch sortierbare Liste ausreichend. Eine visuelle horizontale Timeline kann danach ergänzt werden.
+Filter, Suche, Zoom und zusätzliche Ansichten sind spätere Erweiterungen. Die horizontale Position der Events stellt im ersten Umfang nur die manuelle Reihenfolge dar, keinen maßstabsgetreuen Zeitabstand.
 
 ## Ereignisse
 
-Jedes Ereignis enthält mindestens:
+Ein Event enthält im ersten Umfang:
 
 - Titel
-- Beschreibung
-- Zeitpunkt oder Zeitraum
-- Status
-- optionales Kapitel
-- optionales Buch
+- optionale Beschreibung
+- freie Story-Zeitangabe
+- Story-Position: vor, während oder nach der eigentlichen Story
+- manuelle Sortierreihenfolge innerhalb der Story-Position
 - beteiligte Charaktere
-- optionaler Ort
-- optionaler Ereignistyp
+- optionale Verknüpfungen zu mehreren Kapiteln
 - Erstellungsdatum
 - Änderungsdatum
+
+Status, Ort, Ereignistyp und Zeitraum sind spätere Erweiterungen.
 
 Beispiel:
 
@@ -81,7 +88,7 @@ Typ: Politisches Ereignis
 
 ## Zeitmodelle
 
-Das erste Projekt soll ein normales Datum oder eine frei definierte Story-Zeit unterstützen.
+Der erste Umfang speichert die Story-Zeit als frei eingegebenen Text. Die Zeitangabe wird nicht geparst; die manuelle Reihenfolge ist maßgeblich. Dadurch funktionieren reale Daten, fiktive Kalender, relative Zeiten und unbekannte Zeitpunkte ohne projektspezifische Kalenderdefinition.
 
 Mögliche Zeitdarstellungen:
 
@@ -176,13 +183,7 @@ Für den ersten Umfang genügt eine manuelle Kennzeichnung von Unsicherheit. Ein
 
 ### Chronologische Ansicht
 
-Die Timeline wird anhand der gespeicherten Zeitpunkte sortiert.
-
-Bei unsicheren oder relativen Zeiten können Ereignisse:
-
-- nicht endgültig sortiert werden
-- nach Story-Reihenfolge sortiert werden
-- in einer unpositionierten Gruppe erscheinen
+Im ersten Umfang bestimmen Story-Position und manuelle Reihenfolge die Darstellung. Eine automatische Sortierung anhand der freien Zeitangabe ist nicht vorgesehen.
 
 ### Erzählerische Ansicht
 
@@ -216,50 +217,13 @@ Die erste Backend-Entität:
 - Projekt-ID
 - Titel
 - Beschreibung
-- Zeitangabe
-- optionales Startdatum
-- optionales Enddatum
-- Unsicherheitskennzeichnung
-- Status
-- Ereignistyp
-- optionales Buch-ID
-- optionales Kapitel-ID
-- optionaler Ort
+- freie Story-Zeitangabe
+- Story-Position: vor, während oder nach der Story
 - Sortierreihenfolge
 - Erstellungsdatum
 - Änderungsdatum
 
-Zusätzliche Verknüpfungen:
-
-- Charakter-ID-Liste
-- optionales Beziehungs-ID-Liste
-- optionales Vorgänger-Ereignis
-- optionales Nachfolger-Ereignis
-
-Die Zeitdarstellung kann zunächst als strukturierte JSON-Felder auf dem Ereignis gespeichert werden.
-
-Beispiel:
-
-```json
-{
-  "mode": "fictional",
-  "label": "18. Herbstmond 341",
-  "start": "341-09-18",
-  "end": null,
-  "uncertain": false
-}
-```
-
-Für relative oder unbekannte Zeiten kann eine andere Struktur verwendet werden:
-
-```json
-{
-  "mode": "relative",
-  "label": "Fünf Jahre vor der Haupthandlung",
-  "offsetDays": -1825,
-  "uncertain": true
-}
-```
+Zusätzliche Verknüpfungstabellen ordnen einem Event mehrere Charaktere und mehrere Kapitel zu. Zugeordnete Kapitel und Charaktere müssen zum selben Projekt gehören.
 
 ## Backend-API
 
@@ -276,16 +240,16 @@ PUT    /api/projects/{projectId}/timeline/events/order
 
 Alle Änderungen benötigen den bestehenden Antiforgery-Schutz. Alle Abfragen prüfen Projekt- und Benutzerzugehörigkeit.
 
-Die API kann:
+Die API:
 
-- Ereignisse projektbezogen zurückgeben
-- Filter für Charakter, Kapitel, Typ und Status übernehmen
-- Kapitel- und Charakterzugehörigkeiten validieren
-- Zirkuläre Vorgänger-/Nachfolger-Bezüge ablehnen
+- gibt Events nach Story-Position und manueller Reihenfolge zurück
+- validiert, dass alle verknüpften Kapitel und Charaktere zum Projekt gehören
+- akzeptiert eine vollständige Reihenfolge pro Story-Abschnitt
+- lehnt ungültige oder doppelte Verknüpfungen und unvollständige Sortierlisten ab
 
 ## Frontend-Struktur
 
-Die Implementierung orientiert sich an bestehenden Angular-Patterns:
+Die Frontend-Implementierung orientiert sich an bestehenden Angular-Patterns:
 
 - `features/timeline`
 - `TimelineView`
@@ -295,7 +259,7 @@ Die Implementierung orientiert sich an bestehenden Angular-Patterns:
 - `core/services/timeline`
 - Timeline-Event-Typen
 
-Die Timeline kann in die Seitenleiste oder als eigene Projektansicht eingebunden werden.
+Die Timeline wird als eigene Projektansicht eingebunden. Die Eventdetails erscheinen in der rechten Seitenleiste.
 
 ## Verbindung zu anderen Features
 
@@ -331,17 +295,14 @@ Die Timeline kann in die Seitenleiste oder als eigene Projektansicht eingebunden
 
 ## Umsetzungsschritte
 
-1. Datenmodell und Migration für Timeline-Ereignisse ergänzen.
-2. CRUD-Endpunkte und Projektvalidierung erstellen.
+1. Datenmodell und Migration für Timeline-Ereignisse ergänzen. **Backend umgesetzt.**
+2. CRUD-Endpunkte, Sortierung und Projektvalidierung erstellen. **Backend umgesetzt.**
 3. Frontend-Typen und Timeline-Service ergänzen.
-4. Ereignisdialog für Erstellen und Bearbeiten erstellen.
-5. Chronologische Listenansicht umsetzen.
-6. Charakter-, Kapitel- und Beziehungsverknüpfungen ergänzen.
-7. Filter und Suchfunktion erstellen.
-8. Manuelle Sortierung und optionales Drag & Drop ergänzen.
-9. Unsichere und relative Zeitangaben darstellen.
-10. Optional spätere horizontale oder erzählerische Ansicht ergänzen.
-11. AI- und Charakterverknüpfungen vorbereiten.
+4. Horizontale Timeline mit den drei Story-Abschnitten umsetzen.
+5. Eventdetails und Bearbeitung in der rechten Seitenleiste ergänzen.
+6. Charakter- und Kapitelverknüpfungen in der Oberfläche anbieten.
+7. Manuelle Sortierung in der Oberfläche ergänzen.
+8. Später Filter, Suche, Kalender, Konsistenzprüfungen und AI-Integration ergänzen.
 
 ## Tests
 
@@ -349,27 +310,24 @@ Die Timeline kann in die Seitenleiste oder als eigene Projektansicht eingebunden
 
 - Ereignisse werden nur aus dem eigenen Projekt geladen.
 - Erstellen, Bearbeiten und Löschen prüfen CSRF und Benutzerzugehörigkeit.
-- Kapitel, Charaktere und Beziehungen müssen zum Projekt gehören.
-- zirkuläre Ereignisverweise werden abgewiesen.
-- unsichere und relative Zeitangaben werden validiert.
-- Sortierung und Filter liefern konsistente Ergebnisse.
+- Kapitel und Charaktere müssen zum Projekt gehören.
+- doppelte oder unvollständige Verknüpfungen und Sortierlisten werden abgewiesen.
+- Sortierung wird innerhalb der Story-Abschnitte konsistent gespeichert.
 
 ### Frontend
 
-- Ereignisse werden chronologisch dargestellt.
-- Ereignisdialog erstellt und bearbeitet ein Ereignis.
+- Ereignisse werden nach Story-Abschnitt und manueller Reihenfolge dargestellt.
+- Eventdetails werden rechts geöffnet und können dort bearbeitet werden.
 - Charakter- und Kapitelverknüpfungen öffnen die richtigen Daten.
-- Filter reduzieren die Ergebnisse korrekt.
-- unsichere Zeiten werden verständlich dargestellt.
-- Liste und Detailansicht werden bei Änderungen aktualisiert.
+- die Timeline lässt sich bei schmalem Viewport horizontal bedienen.
+- Ansicht und Detailbereich werden nach Änderungen aktualisiert.
 
 ## Abnahmekriterien
 
 - Der Autor kann projektbezogene Story-Ereignisse anlegen.
-- Ereignisse können Zeitangaben, Charaktere, Kapitel und Beziehungen enthalten.
-- Die Timeline zeigt Ereignisse in chronologischer Reihenfolge.
-- Die Autoransicht kann Ereignisse filtern und durchsuchen.
-- Unsichere oder relative Zeitangaben werden unterstützt.
-- Ereignisse können mit Kapiteln und Charakteren verknüpft werden.
+- Ereignisse können vor, während und nach der eigentlichen Story eingeordnet werden.
+- Die Timeline zeigt Events in der manuellen Reihenfolge innerhalb dieser Abschnitte.
+- Freie Story-Zeitangaben, Charaktere und mehrere Kapitel können verknüpft werden.
+- Die horizontale Ansicht nutzt die verfügbare Fläche und kann horizontal scrollen.
 - Fremde Projekte können nicht gelesen oder verändert werden.
 - Die Timeline unterstützt keine stillen automatischen Änderungen durch die KI.

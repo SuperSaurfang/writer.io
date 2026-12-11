@@ -47,6 +47,7 @@ builder.Services.AddScoped<IChapterService, ChapterService>();
 builder.Services.AddScoped<IProjectSearchService, ProjectSearchService>();
 builder.Services.AddScoped<ICharacterService, CharacterService>();
 builder.Services.AddScoped<ICharacterRelationService, CharacterRelationService>();
+builder.Services.AddScoped<ITimelineEventService, TimelineEventService>();
 builder.Services.AddValidation();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
@@ -130,6 +131,10 @@ builder.Services.ConfigureHttpJsonOptions(options =>
         new JsonStringEnumConverter<CharacterRelationStatus>(
             System.Text.Json.JsonNamingPolicy.CamelCase,
             allowIntegerValues: false));
+    options.SerializerOptions.Converters.Add(
+        new JsonStringEnumConverter<TimelineStoryPosition>(
+            System.Text.Json.JsonNamingPolicy.CamelCase,
+            allowIntegerValues: false));
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 
@@ -156,6 +161,7 @@ app.MapChapterEndpoints();
 app.MapProjectSearchEndpoints();
 app.MapCharacterEndpoints();
 app.MapCharacterRelationEndpoints();
+app.MapTimelineEventEndpoints();
 
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 

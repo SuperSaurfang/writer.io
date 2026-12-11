@@ -1,0 +1,57 @@
+@baseUrl = http://localhost:5170
+@projectId = 00000000-0000-0000-0000-000000000001
+@eventId = 00000000-0000-0000-0000-000000000004
+@characterId = 00000000-0000-0000-0000-000000000002
+@chapterId = 00000000-0000-0000-0000-000000000003
+
+### Get all timeline events in a project
+GET {{baseUrl}}/api/projects/{{projectId}}/timeline
+
+### Get one timeline event
+GET {{baseUrl}}/api/projects/{{projectId}}/timeline/events/{{eventId}}
+
+### Get an antiforgery token before creating or changing timeline events
+# @name timelineAntiforgery
+GET {{baseUrl}}/api/auth/antiforgery
+
+### Create a timeline event
+POST {{baseUrl}}/api/projects/{{projectId}}/timeline/events
+Content-Type: application/json
+X-CSRF-TOKEN: {{timelineAntiforgery.response.body.requestToken}}
+
+{
+  "title": "The coronation",
+  "description": "A turning point in the kingdom's history.",
+  "storyTimeLabel": "18th Harvest Moon, 341",
+  "storyPosition": "duringStory",
+  "characterIds": ["{{characterId}}"],
+  "chapterIds": ["{{chapterId}}"]
+}
+
+### Update a timeline event
+PUT {{baseUrl}}/api/projects/{{projectId}}/timeline/events/{{eventId}}
+Content-Type: application/json
+X-CSRF-TOKEN: {{timelineAntiforgery.response.body.requestToken}}
+
+{
+  "title": "The coronation",
+  "description": "A turning point in the kingdom's history.",
+  "storyTimeLabel": "18th Harvest Moon, 341",
+  "storyPosition": "duringStory",
+  "characterIds": ["{{characterId}}"],
+  "chapterIds": ["{{chapterId}}"]
+}
+
+### Persist event order within a story section
+PUT {{baseUrl}}/api/projects/{{projectId}}/timeline/events/order
+Content-Type: application/json
+X-CSRF-TOKEN: {{timelineAntiforgery.response.body.requestToken}}
+
+{
+  "storyPosition": "duringStory",
+  "eventIds": ["{{eventId}}"]
+}
+
+### Delete a timeline event
+DELETE {{baseUrl}}/api/projects/{{projectId}}/timeline/events/{{eventId}}
+X-CSRF-TOKEN: {{timelineAntiforgery.response.body.requestToken}}

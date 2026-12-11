@@ -19,6 +19,12 @@ internal sealed class WriterDbContext(DbContextOptions<WriterDbContext> options)
 
     public DbSet<CharacterRelation> CharacterRelations => Set<CharacterRelation>();
 
+    public DbSet<TimelineEvent> TimelineEvents => Set<TimelineEvent>();
+
+    public DbSet<TimelineEventCharacter> TimelineEventCharacters => Set<TimelineEventCharacter>();
+
+    public DbSet<TimelineEventChapter> TimelineEventChapters => Set<TimelineEventChapter>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<UserAccount>(entity =>
@@ -148,6 +154,58 @@ internal sealed class WriterDbContext(DbContextOptions<WriterDbContext> options)
                 .WithMany()
                 .HasForeignKey(relation => new { relation.SecondCharacterId, relation.ProjectId })
                 .HasPrincipalKey(character => new { character.Id, character.ProjectId })
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TimelineEvent>(entity =>
+        {
+            entity.HasKey(timelineEvent => timelineEvent.Id);
+            entity.Property(timelineEvent => timelineEvent.Title).HasMaxLength(200).IsRequired();
+            entity.Property(timelineEvent => timelineEvent.Description).HasMaxLength(4000);
+            entity.Property(timelineEvent => timelineEvent.StoryTimeLabel)
+                .HasMaxLength(200)
+                .IsRequired();
+            entity.Property(timelineEvent => timelineEvent.StoryPosition)
+                .HasConversion<string>()
+                .HasMaxLength(20)
+                .IsRequired();
+            entity.HasIndex(timelineEvent => new
+            {
+                timelineEvent.ProjectId,
+                timelineEvent.StoryPosition,
+                timelineEvent.SortOrder,
+            });
+            entity.HasOne(timelineEvent => timelineEvent.Project)
+                .WithMany(project => project.TimelineEvents)
+                .HasForeignKey(timelineEvent => timelineEvent.ProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TimelineEventCharacter>(entity =>
+        {
+            entity.HasKey(link => new { link.TimelineEventId, link.CharacterId });
+            entity.HasIndex(link => link.CharacterId);
+            entity.HasOne(link => link.TimelineEvent)
+                .WithMany(timelineEvent => timelineEvent.CharacterLinks)
+                .HasForeignKey(link => link.TimelineEventId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(link => link.Character)
+                .WithMany()
+                .HasForeignKey(link => link.CharacterId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TimelineEventChapter>(entity =>
+        {
+            entity.HasKey(link => new { link.TimelineEventId, link.ChapterId });
+            entity.HasIndex(link => link.ChapterId);
+            entity.HasOne(link => link.TimelineEvent)
+                .WithMany(timelineEvent => timelineEvent.ChapterLinks)
+                .HasForeignKey(link => link.TimelineEventId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(link => link.Chapter)
+                .WithMany()
+                .HasForeignKey(link => link.ChapterId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

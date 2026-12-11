@@ -287,6 +287,80 @@ namespace Writer.Api.Data.Migrations
                     b.ToTable("Projects");
                 });
 
+            modelBuilder.Entity("Writer.Api.Models.TimelineEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset>("LastEditedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("StoryPosition")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("StoryTimeLabel")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId", "StoryPosition", "SortOrder");
+
+                    b.ToTable("TimelineEvents");
+                });
+
+            modelBuilder.Entity("Writer.Api.Models.TimelineEventChapter", b =>
+                {
+                    b.Property<Guid>("TimelineEventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChapterId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("TimelineEventId", "ChapterId");
+
+                    b.HasIndex("ChapterId");
+
+                    b.ToTable("TimelineEventChapters");
+                });
+
+            modelBuilder.Entity("Writer.Api.Models.TimelineEventCharacter", b =>
+                {
+                    b.Property<Guid>("TimelineEventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("TimelineEventId", "CharacterId");
+
+                    b.HasIndex("CharacterId");
+
+                    b.ToTable("TimelineEventCharacters");
+                });
+
             modelBuilder.Entity("Writer.Api.Models.UserAccount", b =>
                 {
                     b.Property<Guid>("Id")
@@ -397,6 +471,55 @@ namespace Writer.Api.Data.Migrations
                     b.Navigation("UserAccount");
                 });
 
+            modelBuilder.Entity("Writer.Api.Models.TimelineEvent", b =>
+                {
+                    b.HasOne("Writer.Api.Models.Project", "Project")
+                        .WithMany("TimelineEvents")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("Writer.Api.Models.TimelineEventChapter", b =>
+                {
+                    b.HasOne("Writer.Api.Models.Chapter", "Chapter")
+                        .WithMany()
+                        .HasForeignKey("ChapterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Writer.Api.Models.TimelineEvent", "TimelineEvent")
+                        .WithMany("ChapterLinks")
+                        .HasForeignKey("TimelineEventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Chapter");
+
+                    b.Navigation("TimelineEvent");
+                });
+
+            modelBuilder.Entity("Writer.Api.Models.TimelineEventCharacter", b =>
+                {
+                    b.HasOne("Writer.Api.Models.Character", "Character")
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Writer.Api.Models.TimelineEvent", "TimelineEvent")
+                        .WithMany("CharacterLinks")
+                        .HasForeignKey("TimelineEventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Character");
+
+                    b.Navigation("TimelineEvent");
+                });
+
             modelBuilder.Entity("Writer.Api.Models.UserAccount", b =>
                 {
                     b.HasOne("Writer.Api.Models.Project", "LastOpenedProject")
@@ -417,6 +540,15 @@ namespace Writer.Api.Data.Migrations
                     b.Navigation("Books");
 
                     b.Navigation("Characters");
+
+                    b.Navigation("TimelineEvents");
+                });
+
+            modelBuilder.Entity("Writer.Api.Models.TimelineEvent", b =>
+                {
+                    b.Navigation("ChapterLinks");
+
+                    b.Navigation("CharacterLinks");
                 });
 
             modelBuilder.Entity("Writer.Api.Models.UserAccount", b =>
