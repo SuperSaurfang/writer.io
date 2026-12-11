@@ -5,27 +5,19 @@
     <p class="sidebar-message" role="alert">{{ errorMessage }}</p>
     <button matButton="outlined" type="button" (click)="retry()">Erneut versuchen</button>
   } @else if (project(); as currentProject) {
-    <header class="project-header">
-      <mat-icon aria-hidden="true">auto_stories</mat-icon>
-      <h2>{{ currentProject.name }}</h2>
-    </header>
+    <app-side-bar-header
+      [menuTrigger]="booksMenu"
+      actionLabel="Buchaktionen öffnen"
+      [title]="currentProject.name"
+    >
+      <mat-icon titleIcon aria-hidden="true">auto_stories</mat-icon>
+      <mat-icon actionIcon aria-hidden="true">more_vert</mat-icon>
+    </app-side-bar-header>
     @if (lastOpenedProjectError(); as lastOpenedError) {
       <p class="sidebar-message" role="alert">{{ lastOpenedError }}</p>
     }
 
-    <section class="sidebar-section" aria-labelledby="books-heading">
-      <header class="section-header">
-        <h3 id="books-heading">Bücher</h3>
-        <button
-          matIconButton
-          type="button"
-          aria-label="Bücheraktionen"
-          [matMenuTriggerFor]="booksMenu"
-        >
-          <mat-icon aria-hidden="true">more_vert</mat-icon>
-        </button>
-      </header>
-
+    <section class="sidebar-section" aria-label="Bücher">
       <mat-menu #booksMenu="matMenu">
         <button mat-menu-item type="button" (click)="openCreateBookDialog()">
           <mat-icon aria-hidden="true">add</mat-icon>
@@ -43,11 +35,7 @@
             <mat-icon aria-hidden="true">download</mat-icon>
             <span>Buch exportieren</span>
           </button>
-          <button
-            mat-menu-item
-            type="button"
-            (click)="openCreateChapterDialog(book)"
-          >
+          <button mat-menu-item type="button" (click)="openCreateChapterDialog(book)">
             <mat-icon aria-hidden="true">add</mat-icon>
             <span>Kapitel anlegen</span>
           </button>

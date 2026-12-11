@@ -10,35 +10,12 @@
   padding: 1rem;
 }
 
-.project-header {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
-}
-
-.project-header h2,
-.sidebar-section h3 {
-  margin: 0;
-}
-
-.project-header h2 {
-  overflow-wrap: anywhere;
-}
-
 .sidebar-section {
   margin-bottom: 1.5rem;
 }
 
 .book-tree-action-menu {
   margin-left: auto;
-}
-
-.section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.5rem;
 }
 
 .book-tree {

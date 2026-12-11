@@ -91,7 +91,7 @@ describe('BookOverview', () => {
     http.expectOne('/api/projects/project-id/books').flush([]);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('.project-header h2')?.textContent?.trim()).toBe(
+    expect(fixture.nativeElement.querySelector('.section-title-text')?.textContent?.trim()).toBe(
       'The Clockwork Garden',
     );
     const loader = TestbedHarnessEnvironment.loader(fixture);

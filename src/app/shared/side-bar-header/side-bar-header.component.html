@@ -1,0 +1,20 @@
+<header class="section-header">
+  <h2 class="section-title">
+    <span class="section-title-icon">
+      <ng-content select="[titleIcon]"></ng-content>
+    </span>
+    <span class="section-title-text">{{ title() }}</span>
+  </h2>
+  @if (menuTrigger() || actionLabel()) {
+    <button
+      matIconButton
+      type="button"
+      [attr.aria-label]="actionLabel() ?? (menuTrigger() ? 'Menü öffnen' : null)"
+      [disabled]="actionDisabled()"
+      (click)="callAction()"
+      [matMenuTriggerFor]="menuTrigger()"
+    >
+      <ng-content select="[actionIcon]"></ng-content>
+    </button>
+  }
+</header>

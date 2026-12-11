@@ -7,7 +7,7 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { CharactersService } from '@app/core/services';
 import type { Character } from '@app/core/models';
-import { ConfirmDeleteDialog } from '@app/shared';
+import { ConfirmDeleteDialog, SideBarHeaderComponent } from '@app/shared';
 import type { ConfirmDeleteDialogData } from '@app/shared';
 import {
   catchError,
@@ -26,7 +26,7 @@ import type { CreateCharacterDialogData } from './dialogs/create-character-dialo
 
 @Component({
   selector: 'app-character-overview',
-  imports: [MatButton, MatIcon, MatIconButton, MatProgressBar, RouterLink],
+  imports: [MatButton, MatIcon, MatIconButton, MatProgressBar, RouterLink, SideBarHeaderComponent],
   templateUrl: './character-overview.html',
   styleUrl: './character-overview.scss',
 })

@@ -26,7 +26,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { BooksService, ProjectsService } from '@app/core/services';
 import { ChaptersService } from '@app/core/services';
 import type { Book, ChapterSummary, Project } from '@app/core/models';
-import { ConfirmDeleteDialog } from '@app/shared';
+import { ConfirmDeleteDialog, SideBarHeaderComponent } from '@app/shared';
 import type { ConfirmDeleteDialogData } from '@app/shared';
 import { BookExportDialog } from './dialogs/book-export-dialog';
 import {
@@ -81,6 +81,7 @@ type ProjectTreeNode = BookTreeNode | ChapterTreeNode;
     MatTreeNode,
     MatTreeNodePadding,
     MatTreeNodeToggle,
+    SideBarHeaderComponent,
   ],
   templateUrl: './book-overview.html',
   styleUrl: './book-overview.scss',

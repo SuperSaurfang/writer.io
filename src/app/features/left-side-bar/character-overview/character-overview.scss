@@ -10,27 +10,8 @@
   padding: 1rem;
 }
 
-.character-header {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
-}
-
-.character-header h2,
-.sidebar-section h3 {
-  margin: 0;
-}
-
 .sidebar-section {
   margin-bottom: 1.5rem;
-}
-
-.section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.5rem;
 }
 
 .character-list {
@@ -54,10 +35,6 @@
   flex: 1;
   flex-direction: column;
   min-width: 0;
-}
-
-.character-name {
-  overflow-wrap: anywhere;
 }
 
 .character-name {
