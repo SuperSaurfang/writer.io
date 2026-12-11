@@ -96,7 +96,7 @@ dotnet tool restore
 dotnet tool run dotnet-ef database update --project backend/Writer.Api --startup-project backend/Writer.Api
 ```
 
-Register `http://localhost:5170/signin-google` as an authorized redirect URI in the Google OAuth client. The API creates a local account on first successful sign-in, keyed by Google's stable subject ID rather than email. Auth endpoints are documented in `backend/Writer.Api/Auth.http`. Production must configure an HTTPS `Frontend:BaseUrl`, `Cors:AllowedOrigins`, and secrets outside the repository.
+Register `http://localhost:5170/signin-google` as an authorized redirect URI in the Google OAuth client. The API creates a local account on first successful sign-in, keyed by Google's stable subject ID rather than email. Auth endpoints are documented in `backend/http/Auth.http`. Production must configure an HTTPS `Frontend:BaseUrl`, `Cors:AllowedOrigins`, and secrets outside the repository.
 
 ## Additional Resources
 
