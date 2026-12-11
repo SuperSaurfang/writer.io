@@ -130,11 +130,14 @@ describe('CharacterOverview', () => {
     await fixture.whenRenderingDone();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Evelyn Voss');
-    expect(fixture.nativeElement.textContent).toContain('Clockwork');
-    expect(fixture.nativeElement.textContent).toContain('Inventorin');
+    expect(fixture.nativeElement.textContent).not.toContain('Clockwork');
+    expect(fixture.nativeElement.textContent).not.toContain('Inventorin');
     expect(fixture.nativeElement.querySelector('a.character-name').getAttribute('href')).toBe(
       '/app/character/project-id/character-id',
     );
+    expect(
+      fixture.nativeElement.querySelector('a.character-name mat-icon').textContent.trim(),
+    ).toBe('person');
 
     const deleteButton: HTMLButtonElement = fixture.nativeElement.querySelector(
       'button[aria-label="Charakter Evelyn Voss löschen"]',

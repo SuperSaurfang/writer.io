@@ -39,18 +39,19 @@
         <ul class="character-list" aria-label="Charakterliste">
           @for (character of characters(); track character.id) {
             <li class="character-item">
-              <mat-icon aria-hidden="true">person</mat-icon>
               <span class="character-copy">
                 <a
                   matButton="text"
                   class="character-name"
                   [routerLink]="['/app/character', projectId(), character.id]"
                 >
-                  {{ characterDisplayName(character) }}
+                  <mat-icon aria-hidden="true">person</mat-icon>
+                  <span>{{ characterDisplayName(character) }}</span>
                 </a>
               </span>
               <button
                 matIconButton
+                class="delete-character-button"
                 type="button"
                 [attr.aria-label]="'Charakter ' + characterDisplayName(character) + ' löschen'"
                 [disabled]="isDeleting()"
