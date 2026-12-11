@@ -25,6 +25,12 @@
       class="mode-toggle"
       [disabled]="!editorReady()"
       [attr.aria-pressed]="isRawMarkdown()"
+      [attr.aria-label]="
+        isRawMarkdown() ? 'Zur Editoransicht wechseln' : 'Zur Markdown-Ansicht wechseln'
+      "
+      [matTooltip]="
+        isRawMarkdown() ? 'Zur Editoransicht wechseln' : 'Zur Markdown-Ansicht wechseln'
+      "
       (click)="toggleEditorMode()"
     >
       <mat-icon aria-hidden="true">{{ isRawMarkdown() ? 'edit_note' : 'code' }}</mat-icon>

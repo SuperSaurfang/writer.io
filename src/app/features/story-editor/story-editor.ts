@@ -14,6 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
+import { MatTooltip } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
 import { ChaptersService, SideBarToggleService } from '@app/core/services';
 import type { Chapter, ChapterRequest } from '@app/core/models';
@@ -51,7 +52,7 @@ type ChapterSaveChange = {
 
 @Component({
   selector: 'app-story-editor',
-  imports: [MatButton, MatIcon],
+  imports: [MatButton, MatIcon, MatTooltip],
   templateUrl: './story-editor.html',
   styleUrl: './story-editor.scss',
 })

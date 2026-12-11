@@ -147,8 +147,10 @@ describe('StoryEditor', () => {
 
   it('autosaves Markdown without replacing the chapter metadata title', async () => {
     const modeToggle = fixture.nativeElement.querySelector('.mode-toggle') as HTMLButtonElement;
+    expect(modeToggle.getAttribute('aria-label')).toBe('Zur Markdown-Ansicht wechseln');
     modeToggle.click();
     fixture.detectChanges();
+    expect(modeToggle.getAttribute('aria-label')).toBe('Zur Editoransicht wechseln');
 
     await new Promise((resolve) => setTimeout(resolve, 850));
     fixture.detectChanges();
