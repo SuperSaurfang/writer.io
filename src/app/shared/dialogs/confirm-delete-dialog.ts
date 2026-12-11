@@ -7,7 +7,13 @@ import {
 } from '@angular/material/dialog';
 import { DialogActions } from './dialog-actions';
 
-export type DeletableItemType = 'Projekt' | 'Buch' | 'Kapitel' | 'Charakter' | 'Beziehung';
+export type DeletableItemType =
+  | 'Projekt'
+  | 'Buch'
+  | 'Kapitel'
+  | 'Charakter'
+  | 'Beziehung'
+  | 'Timeline-Event';
 
 export interface ConfirmDeleteDialogData {
   itemType: DeletableItemType;

@@ -13,6 +13,8 @@ import {
   provideProjectsService,
   provideProjectSearchService,
   provideSideBarToggleService,
+  provideTimelineService,
+  provideTimelineWorkspaceService,
 } from './core/services';
 
 export const appConfig: ApplicationConfig = {
@@ -29,5 +31,7 @@ export const appConfig: ApplicationConfig = {
     provideProjectsService(),
     provideProjectSearchService(),
     provideSideBarToggleService(),
+    provideTimelineService(),
+    provideTimelineWorkspaceService(),
   ],
 };

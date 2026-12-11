@@ -1,0 +1,94 @@
+<main class="timeline-page">
+  <header class="timeline-header">
+    <div>
+      <h1>Timeline</h1>
+      <p>Ordne wichtige Ereignisse vor, während und nach deiner Story.</p>
+    </div>
+    <button
+      matButton="filled"
+      type="button"
+      [disabled]="workspace.isLoading()"
+      (click)="addEvent('duringStory')"
+    >
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Event hinzufügen
+    </button>
+  </header>
+
+  @if (workspace.isLoading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Timeline wird geladen" />
+    <p class="timeline-status" role="status">Timeline wird geladen...</p>
+  } @else if (workspace.loadError(); as errorMessage) {
+    <div class="timeline-error" role="alert">
+      <p>{{ errorMessage }}</p>
+      <button matButton="outlined" type="button" (click)="workspace.retryLoad()">
+        Erneut versuchen
+      </button>
+    </div>
+  } @else {
+    <div class="timeline-scroll" role="region" aria-label="Horizontale Story-Timeline">
+      <div class="timeline-sections">
+        @for (section of sections(); track section.position) {
+          <section
+            class="timeline-section"
+            [attr.aria-labelledby]="'section-' + section.position"
+            [style.--section-min-width]="section.minWidth"
+          >
+            <header class="timeline-section-header">
+              <h2 [id]="'section-' + section.position">{{ section.title }}</h2>
+              <button
+                matButton="outlined"
+                type="button"
+                [attr.aria-label]="section.title + ': Event hinzufügen'"
+                (click)="addEvent(section.position)"
+              >
+                <mat-icon aria-hidden="true">add</mat-icon>
+                Event
+              </button>
+            </header>
+
+            <div class="timeline-lane">
+              <div class="timeline-axis" aria-hidden="true"></div>
+              @if (section.events.length === 0) {
+                <div class="timeline-empty-section">
+                  <p>{{ section.emptyText }}</p>
+                  <span>Füge hier Events hinzu, sobald du sie geplant hast.</span>
+                </div>
+              } @else {
+                @for (event of section.events; track event.id; let index = $index) {
+                  <div
+                    class="timeline-event"
+                    [class.above-axis]="index % 2 === 0"
+                    [class.below-axis]="index % 2 !== 0"
+                  >
+                    <span class="timeline-marker" aria-hidden="true"></span>
+                    <span class="timeline-connector" aria-hidden="true"></span>
+                    <button
+                      class="timeline-event-card"
+                      type="button"
+                      [class.selected]="workspace.selectedEventId() === event.id"
+                      [attr.aria-pressed]="workspace.selectedEventId() === event.id"
+                      (click)="selectEvent(event.id)"
+                    >
+                      <span class="event-time">{{ event.storyTimeLabel }}</span>
+                      <strong>{{ event.title }}</strong>
+                      @if (event.description) {
+                        <span class="event-description">{{ event.description }}</span>
+                      }
+                      @if (characterSummary(event); as characters) {
+                        <span class="event-links">{{ characters }}</span>
+                      }
+                      @if (chapterCount(event); as chapters) {
+                        <span class="event-links">{{ chapters }}</span>
+                      }
+                    </button>
+                  </div>
+                }
+              }
+            </div>
+          </section>
+        }
+      </div>
+    </div>
+  }
+</main>

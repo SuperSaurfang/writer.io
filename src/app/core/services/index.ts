@@ -6,3 +6,6 @@ export * from './chapters';
 export * from './projects';
 export * from './project-search';
 export * from './side-bar-toggle';
+export * from './timeline';
+export * from './timeline-workspace';
+export * from './timeline-workspace';

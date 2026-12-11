@@ -1,0 +1,137 @@
+<section class="timeline-event-editor" aria-label="Timeline-Event-Details">
+  <header class="editor-header">
+    <div>
+      <h2>{{ workspace.isCreating() ? 'Neues Event' : workspace.selectedEvent()?.title }}</h2>
+      <p>{{ workspace.isCreating() ? 'Story-Ereignis anlegen' : 'Eventdetails bearbeiten' }}</p>
+    </div>
+    <button
+      matIconButton
+      type="button"
+      aria-label="Details schließen"
+      (click)="workspace.closeDetails()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  @if (!workspace.isCreating() && !workspace.selectedEvent()) {
+    <p class="editor-empty">Wähle ein Event in der Timeline aus oder lege ein neues an.</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <mat-form-field appearance="outline">
+        <mat-label>Titel</mat-label>
+        <input matInput formControlName="title" maxlength="200" />
+        @if (form.controls.title.hasError('required') || form.controls.title.hasError('pattern')) {
+          <mat-error>Bitte gib einen Titel ein.</mat-error>
+        }
+        @if (form.controls.title.hasError('maxlength')) {
+          <mat-error>Der Titel darf höchstens 200 Zeichen lang sein.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Story-Zeit</mat-label>
+        <input
+          matInput
+          formControlName="storyTimeLabel"
+          maxlength="200"
+          placeholder="z. B. Frühling 342 oder fünf Jahre zuvor"
+        />
+        @if (
+          form.controls.storyTimeLabel.hasError('required') ||
+          form.controls.storyTimeLabel.hasError('pattern')
+        ) {
+          <mat-error>Bitte gib eine Story-Zeitangabe ein.</mat-error>
+        }
+        @if (form.controls.storyTimeLabel.hasError('maxlength')) {
+          <mat-error>Die Zeitangabe darf höchstens 200 Zeichen lang sein.</mat-error>
+        }
+        <mat-hint>Die Reihenfolge auf der Achse wird manuell festgelegt.</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Story-Abschnitt</mat-label>
+        <mat-select formControlName="storyPosition">
+          @for (position of storyPositions; track position.value) {
+            <mat-option [value]="position.value">{{ position.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Beschreibung</mat-label>
+        <textarea matInput formControlName="description" rows="4" maxlength="4000"></textarea>
+        @if (form.controls.description.hasError('maxlength')) {
+          <mat-error>Die Beschreibung darf höchstens 4000 Zeichen lang sein.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Beteiligte Charaktere</mat-label>
+        <mat-select formControlName="characterIds" multiple>
+          @for (character of workspace.characters(); track character.id) {
+            <mat-option [value]="character.id">
+              {{ character.firstName }} {{ character.lastName }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Verknüpfte Kapitel</mat-label>
+        <mat-select formControlName="chapterIds" multiple>
+          @for (chapter of workspace.chapterOptions(); track chapter.id) {
+            <mat-option [value]="chapter.id">{{ chapter.title }} · {{ chapter.bookTitle }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      @if (workspace.mutationError(); as errorMessage) {
+        <p class="editor-error" role="alert">{{ errorMessage }}</p>
+      }
+
+      @if (!workspace.isCreating()) {
+        <div class="event-order-actions" aria-label="Manuelle Event-Reihenfolge">
+          <button
+            matButton="outlined"
+            type="button"
+            [disabled]="!workspace.canMoveSelected(-1) || workspace.isSaving()"
+            (click)="workspace.moveSelected(-1)"
+          >
+            <mat-icon aria-hidden="true">arrow_back</mat-icon>
+            Früher
+          </button>
+          <button
+            matButton="outlined"
+            type="button"
+            [disabled]="!workspace.canMoveSelected(1) || workspace.isSaving()"
+            (click)="workspace.moveSelected(1)"
+          >
+            Später
+            <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          </button>
+        </div>
+      }
+
+      <div class="editor-actions">
+        <button
+          matButton="filled"
+          type="submit"
+          [disabled]="form.invalid || workspace.isSaving() || workspace.isDeleting()"
+        >
+          {{ workspace.isSaving() ? 'Speichert...' : 'Speichern' }}
+        </button>
+        @if (!workspace.isCreating()) {
+          <button
+            matButton="outlined"
+            type="button"
+            [disabled]="workspace.isDeleting() || workspace.isSaving()"
+            (click)="deleteEvent()"
+          >
+            Event löschen
+          </button>
+        }
+      </div>
+    </form>
+  }
+</section>

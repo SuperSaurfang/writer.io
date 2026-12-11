@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { provideSideBarToggleService } from '@app/core/services';
 import { ActionsBar } from './actions-bar';
 
@@ -9,7 +10,7 @@ describe('ActionsBar', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ActionsBar],
-      providers: [provideSideBarToggleService()],
+      providers: [provideRouter([]), provideSideBarToggleService()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ActionsBar);

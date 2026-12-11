@@ -1,1 +1,5 @@
-<p>right-side-bar works!</p>
+@if (timelineWorkspace.isActive()) {
+  <app-timeline-event-editor />
+} @else {
+  <p>right-side-bar works!</p>
+}

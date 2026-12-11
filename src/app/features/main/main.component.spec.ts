@@ -7,7 +7,10 @@ import {
   provideCharactersService,
   provideChaptersService,
   provideProjectsService,
+  provideProjectSearchService,
   provideSideBarToggleService,
+  provideTimelineService,
+  provideTimelineWorkspaceService,
 } from '@app/core/services';
 import { APP_ENVIRONMENT } from '@environments';
 import type { AppEnvironment } from '@environments';
@@ -30,7 +33,10 @@ describe('MainComponent', () => {
         provideCharactersService(),
         provideChaptersService(),
         provideProjectsService(),
+        provideProjectSearchService(),
         provideSideBarToggleService(),
+        provideTimelineService(),
+        provideTimelineWorkspaceService(),
       ],
     }).compileComponents();
   });

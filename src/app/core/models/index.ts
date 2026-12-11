@@ -6,3 +6,4 @@ export type * from './character.model';
 export type * from './project.model';
 export type * from './project-search.model';
 export type * from './side-bar-toggle.model';
+export type * from './timeline-event.model';

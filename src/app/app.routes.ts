@@ -34,6 +34,11 @@ export const routes: Routes = [
           import('@app/features/character-detail').then((module) => module.CharacterDetail),
       },
       {
+        path: 'timeline/:projectId',
+        loadComponent: () =>
+          import('@app/features/timeline').then((module) => module.TimelineComponent),
+      },
+      {
         path: 'projects',
         loadComponent: () => import('@app/features/projects').then((module) => module.Projects),
       },
