@@ -179,15 +179,18 @@ export class SearchComponent {
   }
 
   protected resultRoute(result: ProjectSearchResult): string[] {
+    return result.type === 'chapter' ? ['/app/write'] : ['/app/character'];
+  }
+
+  protected openSearchResult(result: ProjectSearchResult): void {
     if (result.type === 'chapter') {
       if (result.bookId) {
         this.projectSession.selectChapter(result.bookId, result.id);
       }
-      return ['/app/write'];
+      return;
     }
 
     this.projectSession.selectCharacter(result.id);
-    return ['/app/character'];
   }
 
   protected normalizedSearchQuery(): string {

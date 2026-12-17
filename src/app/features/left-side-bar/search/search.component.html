@@ -50,6 +50,7 @@
                 class="search-result"
                 [routerLink]="resultRoute(result)"
                 [queryParams]="{ search: normalizedSearchQuery() }"
+                (click)="openSearchResult(result)"
               >
                 <span class="search-result-type">{{ result.bookTitle }}</span>
                 <strong class="search-result-title">
@@ -84,6 +85,7 @@
               <a
                 class="search-result"
                 [routerLink]="resultRoute(result)"
+                (click)="openSearchResult(result)"
               >
                 <strong class="search-result-title">
                   @for (part of highlightParts(result.title); track $index) {
