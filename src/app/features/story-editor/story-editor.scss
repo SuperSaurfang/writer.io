@@ -84,28 +84,6 @@
   );
 }
 
-.mode-toggle mat-icon {
-  width: 20px;
-  height: 20px;
-  font-size: 20px;
-  line-height: 20px;
-}
-
-.mode-toggle:hover:not(:disabled) {
-  box-shadow: var(--mat-sys-level3);
-  transform: translateY(-1px);
-}
-
-.mode-toggle:focus-visible {
-  outline: 2px solid var(--mat-sys-primary);
-  outline-offset: 2px;
-}
-
-.mode-toggle:disabled {
-  cursor: wait;
-  opacity: 0.6;
-}
-
 .editor-status,
 .editor-error {
   margin: 0;

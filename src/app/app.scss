@@ -25,6 +25,7 @@
   .app-toolbar {
     box-shadow: var(--mat-sys-level2);
     z-index: 99;
+    flex: 0 0 auto;
 
     .spacer {
       flex: 1 1 auto;
