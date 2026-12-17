@@ -87,6 +87,23 @@ export class Projects implements OnInit {
       });
   }
 
+  protected openEditDialog(project: Project): void {
+    this.dialog
+      .open<CreateProjectDialog, Project, Project>(CreateProjectDialog, {
+        data: project,
+        width: '560px',
+        maxWidth: 'calc(100vw - 32px)',
+      })
+      .afterClosed()
+      .subscribe((updatedProject) => {
+        if (updatedProject) {
+          this.projects.update((projects) =>
+            projects.map((item) => (item.id === updatedProject.id ? updatedProject : item)),
+          );
+        }
+      });
+  }
+
   protected deleteProject(project: Project): void {
     if (this.isDeleting()) {
       return;

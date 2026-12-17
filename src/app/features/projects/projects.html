@@ -77,6 +77,15 @@
               </a>
               <button
                 matMiniFab
+                class="edit-project-button"
+                type="button"
+                [attr.aria-label]="'Projekt ' + project.name + ' bearbeiten'"
+                (click)="openEditDialog(project)"
+              >
+                <mat-icon aria-hidden="true">edit</mat-icon>
+              </button>
+              <button
+                matMiniFab
                 class="delete-project-button"
                 type="button"
                 [attr.aria-label]="'Projekt ' + project.name + ' löschen'"

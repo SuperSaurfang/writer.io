@@ -31,7 +31,7 @@
 .project-card-content {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
+  align-items: flex-end;
   gap: 1.5rem;
 }
 

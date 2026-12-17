@@ -1,4 +1,4 @@
-<h2 mat-dialog-title>Neues Projekt anlegen</h2>
+<h2 mat-dialog-title>{{ isEditing ? 'Projekt bearbeiten' : 'Neues Projekt anlegen' }}</h2>
 
 <form [formGroup]="form" (ngSubmit)="save()">
   <mat-dialog-content class="dialog-form-content">
@@ -34,8 +34,8 @@
   </mat-dialog-content>
 
   <app-dialog-actions
-    primaryLabel="Projekt erstellen"
-    pendingLabel="Wird erstellt …"
+    [primaryLabel]="isEditing ? 'Änderungen speichern' : 'Projekt erstellen'"
+    [pendingLabel]="isEditing ? 'Wird gespeichert …' : 'Wird erstellt …'"
     [isBusy]="isSaving()"
     [isDisabled]="form.invalid"
     [submitForm]="true"

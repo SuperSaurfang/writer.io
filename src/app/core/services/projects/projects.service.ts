@@ -5,7 +5,7 @@ import type { Observable } from 'rxjs';
 
 import { APP_ENVIRONMENT } from '@environments';
 import { ProjectsService } from './projects-service';
-import type { CreateProjectRequest, Project } from '@app/core/models';
+import type { CreateProjectRequest, Project, UpdateProjectRequest } from '@app/core/models';
 
 interface AntiforgeryTokenResponse {
   requestToken: string;
@@ -45,6 +45,19 @@ export class ProjectsServiceImpl extends ProjectsService {
       .pipe(
         switchMap(({ requestToken }) =>
           this.http.post<Project>(this.projectsUrl, request, {
+            headers: new HttpHeaders({ 'X-CSRF-TOKEN': requestToken }),
+            withCredentials: true,
+          }),
+        ),
+      );
+  }
+
+  override update(projectId: string, request: UpdateProjectRequest): Observable<Project> {
+    return this.http
+      .get<AntiforgeryTokenResponse>(`${this.authUrl}/antiforgery`, { withCredentials: true })
+      .pipe(
+        switchMap(({ requestToken }) =>
+          this.http.put<Project>(`${this.projectsUrl}/${projectId}`, request, {
             headers: new HttpHeaders({ 'X-CSRF-TOKEN': requestToken }),
             withCredentials: true,
           }),

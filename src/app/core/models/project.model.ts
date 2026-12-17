@@ -12,3 +12,9 @@ export interface CreateProjectRequest {
   description: string | null;
   genre: string | null;
 }
+
+export interface UpdateProjectRequest {
+  name: string;
+  description: string | null;
+  genre: string | null;
+}

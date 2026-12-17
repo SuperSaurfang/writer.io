@@ -89,6 +89,29 @@ internal sealed class ProjectService(WriterDbContext dbContext) : IProjectServic
         return ToResponse(project);
     }
 
+    public async Task<ProjectResponse?> UpdateAsync(
+        Guid userId,
+        Guid projectId,
+        UpdateProjectRequest request,
+        CancellationToken cancellationToken)
+    {
+        var project = await dbContext.Projects
+            .SingleOrDefaultAsync(
+                project => project.Id == projectId && project.UserAccountId == userId,
+                cancellationToken);
+        if (project is null)
+        {
+            return null;
+        }
+
+        project.Name = request.Name.Trim();
+        project.Description = NormalizeOptionalText(request.Description);
+        project.Genre = NormalizeOptionalText(request.Genre);
+        project.LastEditedAt = DateTimeOffset.UtcNow;
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return ToResponse(project);
+    }
+
     public async Task<bool> DeleteAsync(
         Guid userId,
         Guid projectId,

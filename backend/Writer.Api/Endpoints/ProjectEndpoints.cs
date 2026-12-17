@@ -143,6 +143,52 @@ internal static class ProjectEndpoints
             .Produces(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status400BadRequest);
 
+        group.MapPut("/{projectId:guid}",
+                async Task<Results<
+                    Ok<ProjectResponse>,
+                    NotFound,
+                    UnauthorizedHttpResult,
+                    BadRequest<ProblemDetails>>> (
+                    Guid projectId,
+                    UpdateProjectRequest request,
+                    ClaimsPrincipal principal,
+                    IProjectService projectService,
+                    HttpContext context,
+                    IAntiforgery antiforgery,
+                    CancellationToken cancellationToken) =>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (!await antiforgery.IsRequestValidAsync(context))
+                    {
+                        return TypedResults.BadRequest(new ProblemDetails
+                        {
+                            Title = "A valid antiforgery token is required.",
+                            Status = StatusCodes.Status400BadRequest,
+                        });
+                    }
+
+                    var userId = GetUserId(principal);
+                    if (userId is null)
+                    {
+                        return TypedResults.Unauthorized();
+                    }
+
+                    var project = await projectService.UpdateAsync(
+                        userId.Value,
+                        projectId,
+                        request,
+                        cancellationToken);
+                    return project is null
+                        ? TypedResults.NotFound()
+                        : TypedResults.Ok(project);
+                })
+            .WithName("UpdateProject")
+            .WithSummary("Update one of the current user's projects")
+            .Produces<ProjectResponse>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status400BadRequest);
+
         group.MapDelete("/{projectId:guid}",
                 async Task<Results<
                     NoContent,

@@ -18,5 +18,11 @@ internal interface IProjectService
         CreateProjectRequest request,
         CancellationToken cancellationToken);
 
+    Task<ProjectResponse?> UpdateAsync(
+        Guid userId,
+        Guid projectId,
+        UpdateProjectRequest request,
+        CancellationToken cancellationToken);
+
     Task<bool> DeleteAsync(Guid userId, Guid projectId, CancellationToken cancellationToken);
 }
