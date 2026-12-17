@@ -12,4 +12,7 @@ public sealed record BookRequest
     /// <summary>An optional description of the book.</summary>
     [StringLength(4000)]
     public string? Description { get; init; }
+
+    /// <summary>An optional base64 data URL for the book cover.</summary>
+    public string? CoverImage { get; init; }
 }

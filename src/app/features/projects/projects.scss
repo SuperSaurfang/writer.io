@@ -28,6 +28,78 @@
   box-sizing: border-box;
 }
 
+.project-books {
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+}
+
+.project-books-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.project-books-header h2 {
+  margin: 0;
+}
+
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 180px);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.book-cover-container {
+  position: relative;
+  width: 180px;
+  height: 252px;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--mat-sys-surface-container-high);
+}
+
+.book-cover {
+  width: 180px;
+  height: 252px;
+  object-fit: contain;
+  display: block;
+  border-radius: 0.5rem;
+}
+
+.book-cover-placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.book-cover-placeholder mat-icon {
+  width: 48px;
+  height: 48px;
+  font-size: 48px;
+}
+
+.edit-book-button {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  opacity: 0;
+  transform: translateY(0.25rem);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+
+.book-cover-container:hover .edit-book-button,
+.book-cover-container:focus-within .edit-book-button {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .project-card-content {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;

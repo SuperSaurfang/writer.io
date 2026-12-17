@@ -36,13 +36,15 @@
       </mat-card-content>
     </mat-card>
   } @else {
-    <section class="project-grid" aria-label="Deine Projekte">
+    <mat-accordion class="project-grid" aria-label="Deine Projekte" multi>
       @for (project of projects(); track project.id) {
-        <mat-card class="project-card">
-          <mat-card-header>
-            <mat-card-title>{{ project.name }}</mat-card-title>
-          </mat-card-header>
-          <mat-card-content class="project-card-content">
+        <mat-expansion-panel class="project-card" (opened)="loadBooks(project.id)">
+          <mat-expansion-panel-header>
+            <mat-panel-title>{{ project.name }}</mat-panel-title>
+            <mat-panel-description>{{ project.genre || 'Kein Genre' }}</mat-panel-description>
+          </mat-expansion-panel-header>
+
+          <div class="project-card-content">
             <div class="project-details">
               @if (project.description) {
                 <p>{{ project.description }}</p>
@@ -95,9 +97,51 @@
                 <mat-icon aria-hidden="true">delete</mat-icon>
               </button>
             </div>
-          </mat-card-content>
-        </mat-card>
+          </div>
+
+          <div class="project-books">
+            <div class="project-books-header">
+              <h2>Bücher</h2>
+              <button matButton="outlined" type="button" (click)="openCreateBookDialog(project)">
+                <mat-icon aria-hidden="true">add</mat-icon>
+                Buch hinzufügen
+              </button>
+            </div>
+            @if (isLoadingBooks(project.id)) {
+              <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+            } @else if (books(project.id).length === 0) {
+              <p>Dieses Projekt enthält noch keine Bücher.</p>
+            } @else {
+              <div class="book-grid">
+                @for (book of books(project.id); track book.id) {
+                  <div class="book-cover-container">
+                    @if (book.coverImage) {
+                      <img
+                        [src]="book.coverImage"
+                        [alt]="'Cover von ' + book.title"
+                        class="book-cover"
+                      />
+                    } @else {
+                      <div class="book-cover book-cover-placeholder" [attr.aria-label]="book.title">
+                        <mat-icon aria-hidden="true">menu_book</mat-icon>
+                      </div>
+                    }
+                    <button
+                      matMiniFab
+                      class="edit-book-button"
+                      type="button"
+                      [attr.aria-label]="'Buch ' + book.title + ' bearbeiten'"
+                      (click)="openEditBookDialog(project, book)"
+                    >
+                      <mat-icon aria-hidden="true">edit</mat-icon>
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </mat-expansion-panel>
       }
-    </section>
+    </mat-accordion>
   }
 </main>

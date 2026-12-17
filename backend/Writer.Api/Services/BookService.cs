@@ -28,6 +28,7 @@ internal sealed class BookService(WriterDbContext dbContext) : IBookService
                 book.ProjectId,
                 book.Title,
                 book.Description,
+                book.CoverImage,
                 book.CreatedAt,
                 book.LastEditedAt,
                 book.Chapters
@@ -82,6 +83,7 @@ internal sealed class BookService(WriterDbContext dbContext) : IBookService
             ProjectId = projectId,
             Title = request.Title.Trim(),
             Description = NormalizeOptionalText(request.Description),
+            CoverImage = NormalizeOptionalText(request.CoverImage),
             CreatedAt = now,
             LastEditedAt = now,
         };
@@ -116,6 +118,7 @@ internal sealed class BookService(WriterDbContext dbContext) : IBookService
         var now = DateTimeOffset.UtcNow;
         book.Title = request.Title.Trim();
         book.Description = NormalizeOptionalText(request.Description);
+        book.CoverImage = NormalizeOptionalText(request.CoverImage);
         book.LastEditedAt = now;
         book.Project.LastEditedAt = now;
 
@@ -154,6 +157,7 @@ internal sealed class BookService(WriterDbContext dbContext) : IBookService
             book.ProjectId,
             book.Title,
             book.Description,
+            book.CoverImage,
             book.CreatedAt,
             book.LastEditedAt,
             book.Chapters

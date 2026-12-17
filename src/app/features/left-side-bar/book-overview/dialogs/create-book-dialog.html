@@ -27,6 +27,17 @@
       }
     </mat-form-field>
 
+    <div class="book-cover-field">
+      <span class="book-cover-label">Cover</span>
+      @if (coverImage(); as cover) {
+        <img [src]="cover" alt="Buch-Cover-Vorschau" class="book-cover-preview" />
+      }
+      <input type="file" accept="image/*" (change)="selectCover($event)" />
+      @if (coverImage()) {
+        <button matButton="outlined" type="button" (click)="removeCover()">Cover entfernen</button>
+      }
+    </div>
+
     <app-dialog-error [message]="error()" />
   </mat-dialog-content>
 

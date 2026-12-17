@@ -1,3 +1,5 @@
+@use '@angular/material' as mat;
+
 :host {
   display: block;
   height: 100%;
@@ -60,26 +62,26 @@
   font: var(--mat-sys-body-small);
 }
 
-.mode-toggle {
-  display: inline-flex;
+.editor-actions {
   position: absolute;
-  top: 16px;
+  top: 12px;
   right: 16px;
   z-index: 10;
+  display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+}
+
+.spellcheck-language {
   flex: none;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--mat-sys-primary-container);
-  color: var(--mat-sys-on-primary-container);
-  box-shadow: var(--mat-sys-level2);
-  font: var(--mat-sys-label-large);
-  cursor: pointer;
-  transition:
-    box-shadow 120ms ease,
-    transform 120ms ease;
+  width: 150px;
+
+  @include mat.form-field-overrides(
+    (
+      container-height: 40px,
+      container-vertical-padding: 8px,
+    )
+  );
 }
 
 .mode-toggle mat-icon {

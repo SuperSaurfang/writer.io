@@ -6,6 +6,7 @@ public sealed record BookResponse(
     Guid ProjectId,
     string Title,
     string? Description,
+    string? CoverImage,
     DateTimeOffset CreatedAt,
     DateTimeOffset LastEditedAt,
     IReadOnlyList<ChapterSummaryResponse> Chapters);

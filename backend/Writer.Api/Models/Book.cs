@@ -10,6 +10,8 @@ internal sealed class Book
 
     public string? Description { get; set; }
 
+    public string? CoverImage { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset LastEditedAt { get; set; }

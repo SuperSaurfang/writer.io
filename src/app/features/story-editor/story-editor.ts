@@ -12,10 +12,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButton } from '@angular/material/button';
+import { MatButton, MatMiniFabButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatOption } from '@angular/material/core';
+import { MatSelect } from '@angular/material/select';
+import type { MatSelectChange } from '@angular/material/select';
 import { ActivatedRoute } from '@angular/router';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { TextSelection } from '@milkdown/kit/prose/state';
@@ -56,9 +60,20 @@ type ChapterSaveChange = {
   markdownContent: string;
 };
 
+const SPELLCHECK_LANGUAGE_STORAGE_KEY = 'writer.story-editor.spellcheck-language';
+const DEFAULT_SPELLCHECK_LANGUAGE = 'de-DE';
+
+function readSpellcheckLanguage(): string {
+  try {
+    return localStorage.getItem(SPELLCHECK_LANGUAGE_STORAGE_KEY) ?? DEFAULT_SPELLCHECK_LANGUAGE;
+  } catch {
+    return DEFAULT_SPELLCHECK_LANGUAGE;
+  }
+}
+
 @Component({
   selector: 'app-story-editor',
-  imports: [MatButton, MatIcon, MatTooltip],
+  imports: [MatButton, MatMiniFabButton, MatIcon, MatTooltip, MatFormField, MatLabel, MatOption, MatSelect],
   templateUrl: './story-editor.html',
   styleUrl: './story-editor.scss',
 })
@@ -98,8 +113,15 @@ export class StoryEditor implements OnInit, OnDestroy {
   protected readonly isRawMarkdown = signal(false);
   protected readonly editorReady = signal(false);
   protected readonly editorError = signal<string | null>(null);
+  protected readonly spellcheckLanguage = signal(readSpellcheckLanguage());
 
   constructor() {
+    effect(() => {
+      const language = this.spellcheckLanguage();
+      this.editorReady();
+      queueMicrotask(() => this.applySpellcheckAttributes(language));
+    });
+
     effect(() => {
       const chapter = this.chapter();
       const projectId = this.routeParams.projectId;
@@ -251,6 +273,34 @@ export class StoryEditor implements OnInit, OnDestroy {
     }
   }
 
+  protected updateSpellcheckLanguage(event: MatSelectChange): void {
+    const language = event.value as string;
+    this.spellcheckLanguage.set(language);
+    try {
+      localStorage.setItem(SPELLCHECK_LANGUAGE_STORAGE_KEY, language);
+    } catch {
+      // The selected language remains active for this session.
+    }
+  }
+
+  private applySpellcheckAttributes(language: string): void {
+    let root: HTMLElement;
+    try {
+      root = this.editorMount().nativeElement;
+    } catch {
+      return;
+    }
+    const editor = root.querySelector<HTMLElement>('.ProseMirror');
+    const elements = [root, editor].filter((element): element is HTMLElement => element !== null);
+
+    for (const element of elements) {
+      element.lang = language;
+      element.setAttribute('lang', language);
+      element.spellcheck = true;
+      element.setAttribute('spellcheck', 'true');
+    }
+  }
+
   private ensureEditorInitialized(): void {
     if (
       !this.editorViewReady ||
@@ -293,6 +343,7 @@ export class StoryEditor implements OnInit, OnDestroy {
       const initialMarkdown = this.chapter()?.markdownContent ?? '';
       this.markdown.set(initialMarkdown);
       crepe.editor.action(replaceAll(initialMarkdown, true));
+      this.applySpellcheckAttributes(this.spellcheckLanguage());
       this.editorMount()
         .nativeElement.querySelector('[contenteditable="true"]')
         ?.setAttribute('aria-label', 'Geschichte schreiben');
