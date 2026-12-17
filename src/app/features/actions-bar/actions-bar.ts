@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatActionList, MatListItem } from '@angular/material/list';
 import { MatIcon } from '@angular/material/icon';
 import { NavigationEnd, Router } from '@angular/router';
-import { SideBarToggleService } from '@app/core/services';
+import { ProjectSessionService, SideBarToggleService } from '@app/core/services';
 import { AiAssistantWorkspaceService } from '@app/core/services/ai-assistant-workspace';
 import type { LeftSideBarView } from '@app/core/models';
 import { filter } from 'rxjs';
@@ -16,11 +16,12 @@ import { filter } from 'rxjs';
 })
 export class ActionsBar {
   private readonly router = inject(Router);
+  private readonly projectSession = inject(ProjectSessionService);
   private readonly sideBarToggleService = inject(SideBarToggleService);
   protected readonly aiAssistantWorkspace = inject(AiAssistantWorkspaceService);
   private readonly destroyRef = inject(DestroyRef);
   readonly activeProjectId = signal(this.getActiveProjectId());
-  readonly timelineActive = signal(this.router.url.startsWith('/app/timeline/'));
+  readonly timelineActive = signal(this.router.url === '/app/timeline');
 
   readonly searchActive = computed(
     () => this.sideBarToggleService.isLeftSideBarViewActive('search')()
@@ -42,7 +43,7 @@ export class ActionsBar {
       )
       .subscribe(() => {
         this.activeProjectId.set(this.getActiveProjectId());
-        this.timelineActive.set(this.router.url.startsWith('/app/timeline/'));
+        this.timelineActive.set(this.router.url === '/app/timeline');
       });
   }
 
@@ -58,7 +59,7 @@ export class ActionsBar {
 
     this.sideBarToggleService.setSideBarOpen('left', false);
     this.aiAssistantWorkspace.closePanel();
-    void this.router.navigate(['/app/timeline', projectId]);
+    void this.router.navigate(['/app/timeline']);
   }
 
   toggleAutoAwesome(): void {
@@ -73,11 +74,6 @@ export class ActionsBar {
   }
 
   private getActiveProjectId(): string | null {
-    let activeRoute = this.router.routerState.snapshot.root;
-    while (activeRoute.firstChild) {
-      activeRoute = activeRoute.firstChild;
-    }
-
-    return activeRoute.paramMap.get('projectId');
+    return this.projectSession.state().projectId;
   }
 }

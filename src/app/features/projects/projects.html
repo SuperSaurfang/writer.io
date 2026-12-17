@@ -69,7 +69,8 @@
               <a
                 matMiniFab
                 class="open-project-button"
-                [routerLink]="['/app/write', project.id]"
+                routerLink="/app/write"
+                (click)="openProject(project)"
                 [attr.aria-label]="'Projekt ' + project.name + ' öffnen'"
               >
                 <mat-icon aria-hidden="true">open_in_new</mat-icon>

@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { CanActivateFn, Router } from '@angular/router';
 import { filter, map, take } from 'rxjs';
-import { AuthService } from '@app/core/services';
+import { AuthService, ProjectSessionService } from '@app/core/services';
 
 function resolvedAuthStatus() {
   const auth = inject(AuthService);
@@ -22,6 +22,7 @@ export const authGuard: CanActivateFn = () => {
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
+  const projectSession = inject(ProjectSessionService);
   return resolvedAuthStatus().pipe(
     map((status) => {
       if (status !== 'authenticated') {
@@ -29,9 +30,11 @@ export const guestGuard: CanActivateFn = () => {
       }
 
       const lastOpenedProjectId = auth.currentUser()?.lastOpenedProjectId;
-      return lastOpenedProjectId
-        ? router.createUrlTree(['/app/write', lastOpenedProjectId])
-        : router.createUrlTree(['/app']);
+      if (lastOpenedProjectId) {
+        projectSession.activateProject(lastOpenedProjectId);
+        return router.createUrlTree(['/app/write']);
+      }
+      return router.createUrlTree(['/app']);
     }),
   );
 };

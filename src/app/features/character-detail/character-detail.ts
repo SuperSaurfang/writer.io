@@ -12,7 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSelect } from '@angular/material/select';
 import type { MatSelectChange } from '@angular/material/select';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import {
   FormField,
   form,
@@ -25,7 +25,7 @@ import {
   submit,
   validate,
 } from '@angular/forms/signals';
-import { CharactersService } from '@app/core/services';
+import { CharactersService, ProjectSessionService } from '@app/core/services';
 import { AiAssistantWorkspaceService } from '@app/core/services/ai-assistant-workspace';
 import type {
   Character,
@@ -42,12 +42,10 @@ import { ConfirmDeleteDialog } from '@app/shared';
 import type { ConfirmDeleteDialogData } from '@app/shared';
 import {
   catchError,
-  distinctUntilChanged,
   firstValueFrom,
   forkJoin,
   map,
   of,
-  switchMap,
   tap,
 } from 'rxjs';
 import { CharacterRelationDialog } from './dialogs/character-relation-dialog';
@@ -104,7 +102,7 @@ interface CharacterLoadResult {
 })
 export class CharacterDetail {
   private readonly destroyRef = inject(DestroyRef);
-  private readonly route = inject(ActivatedRoute);
+  protected readonly projectSession = inject(ProjectSessionService);
   private readonly charactersService = inject(CharactersService);
   private readonly aiAssistantWorkspace = inject(AiAssistantWorkspaceService);
   private readonly dialog = inject(MatDialog);
@@ -187,60 +185,52 @@ export class CharacterDetail {
       this.aiAssistantWorkspace.clearSummaryContext('character'),
     );
 
-    this.route.paramMap
-      .pipe(
-        map((params) => ({
-          projectId: params.get('projectId'),
-          characterId: params.get('characterId'),
-        })),
-        distinctUntilChanged(
-          (previous, current) =>
-            previous.projectId === current.projectId &&
-            previous.characterId === current.characterId,
-        ),
-        tap(() => {
-          this.character.set(null);
-          this.error.set(null);
-          this.saveError.set(null);
-          this.saveMessage.set(null);
-          this.projectCharacters.set([]);
-          this.characterRelations.set([]);
-          this.isLoadingRelations.set(false);
-          this.isRelationActionPending.set(false);
-          this.relationsError.set(null);
-          this.relationActionError.set(null);
-          this.isLoading.set(true);
-        }),
-        switchMap(({ projectId, characterId }) => {
-          if (!projectId || !characterId) {
+    effect((onCleanup) => {
+      const state = this.projectSession.state();
+      const { projectId, characterId } = state;
+
+      this.character.set(null);
+      this.error.set(null);
+      this.saveError.set(null);
+      this.saveMessage.set(null);
+      this.projectCharacters.set([]);
+      this.characterRelations.set([]);
+      this.isLoadingRelations.set(false);
+      this.isRelationActionPending.set(false);
+      this.relationsError.set(null);
+      this.relationActionError.set(null);
+
+      if (!projectId || !characterId) {
+        this.error.set('Die Charakterauswahl enthält keine gültige Projekt- oder Charakter-ID.');
+        this.isLoading.set(false);
+        return;
+      }
+
+      this.isLoading.set(true);
+      const subscription = this.charactersService
+        .getById(projectId, characterId)
+        .pipe(
+          map((character): CharacterLoadResult => ({ character, error: null })),
+          catchError((error: unknown) => {
+            console.error('Charakter konnte nicht geladen werden.', error);
             return of<CharacterLoadResult>({
               character: null,
-              error: 'Die Charakterroute enthält keine gültige Projekt- oder Charakter-ID.',
+              error: 'Der Charakter konnte nicht geladen werden.',
             });
+          }),
+        )
+        .subscribe(({ character, error }) => {
+          this.character.set(character);
+          this.error.set(error);
+          this.isLoading.set(false);
+          if (character) {
+            this.characterForm().reset(toFormModel(character));
+            this.loadRelationships(character.projectId, character.id);
           }
+        });
 
-          return this.charactersService.getById(projectId, characterId).pipe(
-            map((character): CharacterLoadResult => ({ character, error: null })),
-            catchError((error: unknown) => {
-              console.error('Charakter konnte nicht geladen werden.', error);
-              return of<CharacterLoadResult>({
-                character: null,
-                error: 'Der Charakter konnte nicht geladen werden.',
-              });
-            }),
-          );
-        }),
-        takeUntilDestroyed(),
-      )
-      .subscribe(({ character, error }) => {
-        this.character.set(character);
-        this.error.set(error);
-        this.isLoading.set(false);
-        if (character) {
-          this.characterForm().reset(toFormModel(character));
-          this.loadRelationships(character.projectId, character.id);
-        }
-      });
+      onCleanup(() => subscription.unsubscribe());
+    });
   }
 
   protected save(event: SubmitEvent): void {
@@ -656,8 +646,8 @@ export class CharacterDetail {
         next: ({ characters, relations }) => {
           if (
             requestId !== this.relationLoadRequestId ||
-            this.route.snapshot.paramMap.get('projectId') !== projectId ||
-            this.route.snapshot.paramMap.get('characterId') !== characterId
+            this.projectSession.state().projectId !== projectId ||
+            this.projectSession.state().characterId !== characterId
           ) {
             return;
           }
@@ -669,8 +659,8 @@ export class CharacterDetail {
         error: (error: unknown) => {
           if (
             requestId !== this.relationLoadRequestId ||
-            this.route.snapshot.paramMap.get('projectId') !== projectId ||
-            this.route.snapshot.paramMap.get('characterId') !== characterId
+            this.projectSession.state().projectId !== projectId ||
+            this.projectSession.state().characterId !== characterId
           ) {
             return;
           }
@@ -699,9 +689,9 @@ export class CharacterDetail {
   }
 
   private isCurrentCharacter(character: Character): boolean {
-    const params = this.route.snapshot.paramMap;
     return (
-      params.get('projectId') === character.projectId && params.get('characterId') === character.id
+      this.projectSession.state().projectId === character.projectId &&
+      this.projectSession.state().characterId === character.id
     );
   }
 }

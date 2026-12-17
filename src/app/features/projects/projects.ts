@@ -6,7 +6,11 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
-import { ProjectsService, SideBarToggleService } from '@app/core/services';
+import {
+  ProjectsService,
+  ProjectSessionService,
+  SideBarToggleService,
+} from '@app/core/services';
 import type { Project } from '@app/core/models';
 import { ConfirmDeleteDialog } from '@app/shared';
 import type { ConfirmDeleteDialogData } from '@app/shared';
@@ -32,6 +36,7 @@ import { CreateProjectDialog } from './create-project-dialog';
 export class Projects implements OnInit {
   private readonly projectsService = inject(ProjectsService);
   private readonly sideBarToggleService = inject(SideBarToggleService);
+  private readonly projectSession = inject(ProjectSessionService);
   private readonly dialog = inject(MatDialog);
 
   protected readonly projects = signal<readonly Project[]>([]);
@@ -39,6 +44,10 @@ export class Projects implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly actionError = signal<string | null>(null);
   protected readonly isDeleting = signal(false);
+
+  protected openProject(project: Project): void {
+    this.projectSession.activateProject(project.id);
+  }
 
   ngOnInit(): void {
     this.sideBarToggleService.setSideBarOpen('left', false);

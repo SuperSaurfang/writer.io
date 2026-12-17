@@ -3,11 +3,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
-import { ActivatedRoute } from '@angular/router';
-import type { ParamMap } from '@angular/router';
 import { TimelineWorkspaceService } from '@app/core/services/timeline-workspace';
+import { ProjectSessionService } from '@app/core/services';
 import type { TimelineEvent, TimelineStoryPosition } from '@app/core/models';
-import { distinctUntilChanged, map } from 'rxjs';
 
 interface TimelineSection {
   position: TimelineStoryPosition;
@@ -41,8 +39,8 @@ const STORY_SECTIONS: readonly Omit<TimelineSection, 'events'>[] = [
   styleUrl: './timeline.component.scss',
 })
 export class TimelineComponent {
-  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly projectSession = inject(ProjectSessionService);
   protected readonly workspace = inject(TimelineWorkspaceService);
   protected readonly sections = computed(() => {
     const events = this.workspace.events();
@@ -62,17 +60,10 @@ export class TimelineComponent {
   });
 
   constructor() {
-    this.route.paramMap
-      .pipe(
-        map((params: ParamMap) => params.get('projectId')),
-        distinctUntilChanged(),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe((projectId) => {
-        if (projectId) {
-          this.workspace.activate(projectId);
-        }
-      });
+    const projectId = this.projectSession.state().projectId;
+    if (projectId) {
+      this.workspace.activate(projectId);
+    }
 
     this.destroyRef.onDestroy(() => this.workspace.deactivate());
   }

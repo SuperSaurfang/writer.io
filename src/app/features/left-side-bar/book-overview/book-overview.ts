@@ -23,7 +23,7 @@ import {
   MatTreeNodeToggle,
 } from '@angular/material/tree';
 import { NavigationEnd, Router } from '@angular/router';
-import { BooksService, ProjectsService } from '@app/core/services';
+import { BooksService, ProjectsService, ProjectSessionService } from '@app/core/services';
 import { ChaptersService } from '@app/core/services';
 import type { Book, ChapterSummary, Project } from '@app/core/models';
 import { ConfirmDeleteDialog, SideBarHeaderComponent } from '@app/shared';
@@ -90,6 +90,7 @@ export class BookOverview {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly projectsService = inject(ProjectsService);
+  private readonly projectSession = inject(ProjectSessionService);
   private readonly booksService = inject(BooksService);
   private readonly chaptersService = inject(ChaptersService);
   private readonly bookTree = viewChild<MatTree<ProjectTreeNode>>('bookTree');
@@ -301,9 +302,10 @@ export class BookOverview {
           { injector: this.injector },
         );
 
+        this.projectSession.selectChapter(chapter.bookId, chapter.id);
         void this.router
           .navigateByUrl(
-            `/app/write/${encodeURIComponent(projectId)}/books/${encodeURIComponent(chapter.bookId)}/chapters/${encodeURIComponent(chapter.id)}`,
+            '/app/write',
           )
           .catch((error: unknown) => {
             console.error('Erstelltes Kapitel konnte nicht geöffnet werden.', error);
@@ -408,8 +410,9 @@ export class BookOverview {
             this.isDeletingChapter.set(false);
 
             if (this.router.url.includes(`/books/${book.id}/chapters/${chapterNode.id}`)) {
+              this.projectSession.clearChapter();
               void this.router
-                .navigateByUrl(`/app/write/${encodeURIComponent(projectId)}`)
+                .navigateByUrl('/app/write')
                 .catch((error: unknown) => {
                   console.error('Gelöschtes Kapitel konnte nicht verlassen werden.', error);
                   this.bookActionError.set(
@@ -450,10 +453,9 @@ export class BookOverview {
       return;
     }
 
+    this.projectSession.selectChapter(chapterNode.bookId, chapterNode.id);
     void this.router
-      .navigateByUrl(
-        `/app/write/${encodeURIComponent(projectId)}/books/${encodeURIComponent(chapterNode.bookId)}/chapters/${encodeURIComponent(chapterNode.id)}`,
-      )
+      .navigateByUrl('/app/write')
       .catch((error: unknown) => {
         console.error('Kapitel konnte nicht geöffnet werden.', error);
         this.bookActionError.set('Das Kapitel konnte nicht geöffnet werden.');
@@ -630,11 +632,6 @@ export class BookOverview {
   }
 
   private getActiveProjectId(): string | null {
-    let activeRoute = this.router.routerState.snapshot.root;
-    while (activeRoute.firstChild) {
-      activeRoute = activeRoute.firstChild;
-    }
-
-    return activeRoute.paramMap.get('projectId');
+    return this.projectSession.state().projectId;
   }
 }

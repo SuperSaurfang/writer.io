@@ -353,7 +353,8 @@
                   @if (partner) {
                     <a
                       class="relationship-partner"
-                      [routerLink]="['/app/character', currentCharacter.projectId, partner.id]"
+                      routerLink="/app/character"
+                      (click)="projectSession.selectCharacter(partner.id)"
                     >
                       {{ characterDisplayName(partner) }}
                     </a>

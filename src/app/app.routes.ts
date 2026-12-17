@@ -14,27 +14,17 @@ export const routes: Routes = [
         pathMatch: 'full',
       },
       {
-        path: 'write/:projectId/books/:bookId/chapters/:chapterId',
-        loadComponent: () =>
-          import('@app/features/story-editor').then((module) => module.StoryEditor),
-      },
-      {
-        path: 'write/:projectId',
-        loadComponent: () =>
-          import('@app/features/story-editor').then((module) => module.StoryEditor),
-      },
-      {
         path: 'write',
         loadComponent: () =>
           import('@app/features/story-editor').then((module) => module.StoryEditor),
       },
       {
-        path: 'character/:projectId/:characterId',
+        path: 'character',
         loadComponent: () =>
           import('@app/features/character-detail').then((module) => module.CharacterDetail),
       },
       {
-        path: 'timeline/:projectId',
+        path: 'timeline',
         loadComponent: () =>
           import('@app/features/timeline').then((module) => module.TimelineComponent),
       },

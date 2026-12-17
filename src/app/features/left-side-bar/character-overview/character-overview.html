@@ -36,7 +36,8 @@
                 <a
                   matButton="text"
                   class="character-name"
-                  [routerLink]="['/app/character', projectId(), character.id]"
+                  routerLink="/app/character"
+                  (click)="openCharacter(character)"
                 >
                   <mat-icon aria-hidden="true">person</mat-icon>
                   <span>{{ characterDisplayName(character) }}</span>

@@ -6,7 +6,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
-import { ProjectSearchService } from '@app/core/services';
+import { ProjectSearchService, ProjectSessionService } from '@app/core/services';
 import type { ProjectSearchResult } from '@app/core/models';
 import { SideBarHeaderComponent } from '@app/shared';
 import {
@@ -51,6 +51,7 @@ interface SearchHighlightPart {
 export class SearchComponent {
   private readonly router = inject(Router);
   private readonly searchService = inject(ProjectSearchService);
+  private readonly projectSession = inject(ProjectSessionService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly retryCount = signal(0);
 
@@ -178,18 +179,15 @@ export class SearchComponent {
   }
 
   protected resultRoute(result: ProjectSearchResult): string[] {
-    const projectId = this.projectId();
-    if (!projectId) {
-      return ['/app'];
-    }
-
     if (result.type === 'chapter') {
-      return result.bookId
-        ? ['/app/write', projectId, 'books', result.bookId, 'chapters', result.id]
-        : ['/app/write', projectId];
+      if (result.bookId) {
+        this.projectSession.selectChapter(result.bookId, result.id);
+      }
+      return ['/app/write'];
     }
 
-    return ['/app/character', projectId, result.id];
+    this.projectSession.selectCharacter(result.id);
+    return ['/app/character'];
   }
 
   protected normalizedSearchQuery(): string {
@@ -197,12 +195,7 @@ export class SearchComponent {
   }
 
   private getActiveProjectId(): string | null {
-    let activeRoute = this.router.routerState.snapshot.root;
-    while (activeRoute.firstChild) {
-      activeRoute = activeRoute.firstChild;
-    }
-
-    return activeRoute.paramMap.get('projectId');
+    return this.projectSession.state().projectId;
   }
 }
 

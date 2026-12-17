@@ -19,7 +19,11 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { TextSelection } from '@milkdown/kit/prose/state';
-import { ChaptersService, SideBarToggleService } from '@app/core/services';
+import {
+  ChaptersService,
+  ProjectSessionService,
+  SideBarToggleService,
+} from '@app/core/services';
 import { AiAssistantWorkspaceService } from '@app/core/services/ai-assistant-workspace';
 import type { Chapter, ChapterRequest } from '@app/core/models';
 import { Crepe, CrepeFeature } from '@milkdown/crepe';
@@ -32,11 +36,9 @@ import {
   EMPTY,
   groupBy,
   map,
-  merge,
   mergeMap,
   of,
   Subject,
-  switchMap,
   tap,
 } from 'rxjs';
 
@@ -64,11 +66,12 @@ export class StoryEditor implements OnInit, OnDestroy {
   private readonly editorMount = viewChild.required<ElementRef<HTMLDivElement>>('editorMount');
   private readonly route = inject(ActivatedRoute);
   private readonly chaptersService = inject(ChaptersService);
+  private readonly projectSession = inject(ProjectSessionService);
   private readonly sideBarToggleService = inject(SideBarToggleService);
   private readonly aiAssistantWorkspace = inject(AiAssistantWorkspaceService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly retryChapterLoad = new Subject<void>();
+  private readonly retryChapterLoad = signal(0);
   private readonly chapterChanges = new Subject<ChapterSaveChange>();
   private routeParams: ChapterRouteParams = {
     projectId: null,
@@ -137,6 +140,56 @@ export class StoryEditor implements OnInit, OnDestroy {
       this.editorViewReady = true;
       this.ensureEditorInitialized();
     });
+
+    effect((onCleanup) => {
+      this.retryChapterLoad();
+      const state = this.projectSession.state();
+      const params: ChapterRouteParams = {
+        projectId: state.projectId,
+        bookId: state.bookId,
+        chapterId: state.chapterId,
+      };
+      this.routeParams = params;
+      this.chapter.set(null);
+      this.chapterLoadError.set(null);
+      this.chapterTitle.set('');
+      this.isLoadingChapter.set(Boolean(params.projectId && params.bookId && params.chapterId));
+      this.markdown.set('');
+
+      if (!params.chapterId) {
+        this.replaceEditorMarkdown('');
+        this.ensureEditorInitialized();
+        return;
+      }
+
+      const { projectId, bookId, chapterId } = params;
+      if (!projectId || !bookId || !chapterId) {
+        return;
+      }
+
+      const subscription = this.chaptersService
+        .getById(projectId, bookId, chapterId)
+        .pipe(
+          catchError((error: unknown) => {
+            console.error('Kapitel konnte nicht geladen werden.', error);
+            this.chapterLoadError.set('Das Kapitel konnte nicht geladen werden.');
+            return of(null);
+          }),
+        )
+        .subscribe((chapter) => {
+          this.isLoadingChapter.set(false);
+          if (chapter) {
+            this.chapter.set(chapter);
+            this.chapterTitle.set(chapter.title);
+            this.markdown.set(chapter.markdownContent);
+            this.replaceEditorMarkdown(chapter.markdownContent);
+            this.focusSearchMatch();
+          }
+          this.ensureEditorInitialized();
+        });
+
+      onCleanup(() => subscription.unsubscribe());
+    });
   }
 
   ngOnInit(): void {
@@ -153,61 +206,6 @@ export class StoryEditor implements OnInit, OnDestroy {
         this.focusSearchMatch();
       });
 
-    const routeParams = this.route.paramMap.pipe(
-      map((params): ChapterRouteParams => ({
-        projectId: params.get('projectId'),
-        bookId: params.get('bookId'),
-        chapterId: params.get('chapterId'),
-      })),
-      distinctUntilChanged(
-        (previous, current) =>
-          previous.projectId === current.projectId &&
-          previous.bookId === current.bookId &&
-          previous.chapterId === current.chapterId,
-      ),
-    );
-
-    merge(routeParams, this.retryChapterLoad.pipe(map(() => this.routeParams)))
-      .pipe(
-        tap((params) => {
-          this.routeParams = params;
-          this.chapter.set(null);
-          this.chapterLoadError.set(null);
-          this.chapterTitle.set('');
-          this.isLoadingChapter.set(Boolean(params.projectId && params.bookId && params.chapterId));
-          this.markdown.set('');
-
-          if (!params.chapterId) {
-            this.replaceEditorMarkdown('');
-          }
-        }),
-        switchMap(({ projectId, bookId, chapterId }) => {
-          if (!projectId || !bookId || !chapterId) {
-            return of(null);
-          }
-
-          return this.chaptersService.getById(projectId, bookId, chapterId).pipe(
-            catchError((error: unknown) => {
-              console.error('Kapitel konnte nicht geladen werden.', error);
-              this.chapterLoadError.set('Das Kapitel konnte nicht geladen werden.');
-              return of(null);
-            }),
-          );
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe((chapter) => {
-        this.isLoadingChapter.set(false);
-        if (chapter) {
-          this.chapter.set(chapter);
-          this.chapterTitle.set(chapter.title);
-          this.markdown.set(chapter.markdownContent);
-          this.replaceEditorMarkdown(chapter.markdownContent);
-          this.focusSearchMatch();
-        }
-
-        this.ensureEditorInitialized();
-      });
   }
 
   ngOnDestroy(): void {
@@ -220,7 +218,7 @@ export class StoryEditor implements OnInit, OnDestroy {
   }
 
   protected retryChapter(): void {
-    this.retryChapterLoad.next();
+    this.retryChapterLoad.update((attempt) => attempt + 1);
   }
 
   protected toggleEditorMode(): void {

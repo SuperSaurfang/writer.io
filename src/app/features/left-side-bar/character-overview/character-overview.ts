@@ -5,7 +5,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
-import { CharactersService } from '@app/core/services';
+import { CharactersService, ProjectSessionService } from '@app/core/services';
 import type { Character } from '@app/core/models';
 import { ConfirmDeleteDialog, SideBarHeaderComponent } from '@app/shared';
 import type { ConfirmDeleteDialogData } from '@app/shared';
@@ -32,6 +32,7 @@ import type { CreateCharacterDialogData } from './dialogs/create-character-dialo
 })
 export class CharacterOverview {
   private readonly router = inject(Router);
+  private readonly projectSession = inject(ProjectSessionService);
   private readonly charactersService = inject(CharactersService);
   private readonly dialog = inject(MatDialog);
   private readonly refreshCharacters = new Subject<void>();
@@ -42,6 +43,10 @@ export class CharacterOverview {
   protected readonly error = signal<string | null>(null);
   protected readonly actionError = signal<string | null>(null);
   protected readonly isDeleting = signal(false);
+
+  protected openCharacter(character: Character): void {
+    this.projectSession.selectCharacter(character.id);
+  }
 
   constructor() {
     const activeProjectIds = this.router.events.pipe(
@@ -162,12 +167,7 @@ export class CharacterOverview {
   }
 
   private getActiveProjectId(): string | null {
-    let activeRoute = this.router.routerState.snapshot.root;
-    while (activeRoute.firstChild) {
-      activeRoute = activeRoute.firstChild;
-    }
-
-    return activeRoute.paramMap.get('projectId');
+    return this.projectSession.state().projectId;
   }
 }
 
