@@ -5,6 +5,7 @@ import { switchMap } from 'rxjs';
 import { AuthService } from './auth-service';
 import type { AuthenticatedUser, AuthStatus } from '@app/core/models';
 import { APP_ENVIRONMENT } from '@environments';
+import { Router } from '@angular/router';
 
 interface AntiforgeryTokenResponse {
   requestToken: string;
@@ -13,6 +14,7 @@ interface AntiforgeryTokenResponse {
 @Injectable()
 export class AuthServiceImpl extends AuthService {
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
   private readonly environment = inject(APP_ENVIRONMENT);
   private readonly authUrl = `${this.environment.apiBaseUrl.replace(/\/$/, '')}/api/auth`;
 
@@ -43,19 +45,23 @@ export class AuthServiceImpl extends AuthService {
       )
       .subscribe({
         next: () => {
-          this.currentUser.set(null);
-          this.status.set('anonymous');
+          this.handleRedirectReset();
         },
         error: (error: unknown) => {
           if (error instanceof HttpErrorResponse && error.status === 401) {
-            this.currentUser.set(null);
-            this.status.set('anonymous');
+            this.handleRedirectReset();
             return;
           }
 
           this.reportError('Abmelden fehlgeschlagen. Bitte versuche es erneut.', error);
         },
       });
+  }
+
+  private handleRedirectReset() {
+    this.currentUser.set(null);
+    this.status.set('anonymous');
+    this.router.navigate(['/']);
   }
 
   private loadCurrentUser(): void {

@@ -1,41 +1,24 @@
 @if (auth.status() === 'authenticated') {
   <mat-toolbar class="app-toolbar">
-    <span>{{ title() }}</span>
-    @if (auth.error(); as error) {
-      <span class="auth-error" role="alert">{{ error }}</span>
-    }
-    <div class="spacer"></div>
-    <div class="app-user">
-      <button
-        class="user-menu-trigger"
-        type="button"
-        aria-label="Benutzermenü"
-        [matMenuTriggerFor]="userMenu"
-      >
-        @if (avatarPictureUrl(); as pictureUrl) {
-          <img
-            class="user-avatar"
-            [src]="pictureUrl"
-            alt=""
-            referrerpolicy="no-referrer"
-            (error)="onAvatarImageError(pictureUrl)"
-          />
-        } @else {
-          <span class="user-initials" aria-hidden="true">{{ avatarInitials() }}</span>
-        }
-      </button>
-      <mat-menu #userMenu="matMenu">
-        <button mat-menu-item routerLink="/app/projects">
-          <mat-icon aria-hidden="true">create_new_folder</mat-icon>
-          <span>Neues Projekt anlegen</span>
-        </button>
-        <button mat-menu-item (click)="auth.logout()">
-          <mat-icon aria-hidden="true">logout</mat-icon>
-          <span>Abmelden</span>
-        </button>
-      </mat-menu>
+    <div class="branding">
+      <mat-icon class="app-logo" aria-hidden="true" inline>history_edu</mat-icon>
+      <span>{{ title() }}</span>
     </div>
+    <div class="spacer"></div>
+    <div class="app-quick-note">
+      <button mat-icon-button aria-label="Notiz erstellen" [matMenuTriggerFor]="quickNoteMenu">
+        <mat-icon>add_notes</mat-icon>
+      </button>
+    </div>
+
+    <app-user></app-user>
   </mat-toolbar>
 }
 
 <router-outlet></router-outlet>
+
+<mat-menu #quickNoteMenu="matMenu">
+  <p>Quick Note Menu</p>
+</mat-menu>
+
+

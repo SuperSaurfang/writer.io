@@ -1,0 +1,48 @@
+:host {
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+
+    .user-menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background-color: color-mix(in srgb, currentColor 12%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+  }
+
+  .user-avatar,
+  .user-initials {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+  }
+
+  .user-avatar {
+    object-fit: cover;
+  }
+
+  .user-initials {
+    display: grid;
+    place-items: center;
+    background: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
+    font: var(--mat-sys-label-medium);
+  }
+}
