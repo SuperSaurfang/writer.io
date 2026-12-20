@@ -21,8 +21,11 @@ type ActivityBarAction = {
 const activityBarActions: ActivityBarAction[] = [
   { icon: 'menu_book', label: 'Buchübersicht öffnen oder schließen', action: { view: 'books', side: 'left', route: null } },
   { icon: 'groups', label: 'Charakterübersicht öffnen oder schließen', action: { view: 'characters', side: 'left', route: null } },
+  { icon: 'hub', label: 'Beziehungen der Charaktere', action: { view: null, side: null, route: null } },
   { icon: 'search', label: 'Suche öffnen oder schließen', action: { view: 'search', side: 'left', route: null } },
   { icon: 'timeline', label: 'Timeline öffnen', action: { view: null, side: null, route: '/app/timeline' } },
+  { icon: 'sticky_note_2', label: 'Notizen öffnen', action: { view: null, side: null, route: null } },
+  { icon: 'globe_location_pin', label: 'Worldbuilder öffnen', action: { view: null, side: null, route: null } },
   { icon: 'auto_awesome', label: 'KI-Assistent öffnen oder schließen', action: { view: 'chat', side: 'right', route: null } },
 ];
 
