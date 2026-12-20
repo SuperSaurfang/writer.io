@@ -1,0 +1,17 @@
+@for (item of breadcrumbs(); track $index) {
+  <span class="breadcumb-divider">/</span>
+
+  @switch (item.type) {
+    @case ('project-selector') {
+      <span>Projektname</span>
+    }
+
+    @case ('book-selector') {
+      <span>Buchname</span>
+    }
+
+    @case ('text') {
+      <span>{{ item.label }}</span>
+    }
+  }
+}
