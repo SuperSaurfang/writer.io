@@ -5,20 +5,13 @@
       <span>{{ title() }}</span>
     </div>
     <div class="spacer"></div>
-    <div class="app-quick-note">
-      <button mat-icon-button aria-label="Notiz erstellen" [matMenuTriggerFor]="quickNoteMenu">
-        <mat-icon>add_notes</mat-icon>
-      </button>
-    </div>
-
+    <app-quick-note></app-quick-note>
     <app-user></app-user>
   </mat-toolbar>
 }
 
 <router-outlet></router-outlet>
 
-<mat-menu #quickNoteMenu="matMenu">
-  <p>Quick Note Menu</p>
-</mat-menu>
+
 
 
