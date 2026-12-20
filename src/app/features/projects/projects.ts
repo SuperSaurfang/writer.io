@@ -131,8 +131,8 @@ export class Projects implements OnInit {
   }
 
   ngOnInit(): void {
-    this.sideBarToggleService.setSideBarOpen('left', false);
-    this.sideBarToggleService.setSideBarOpen('right', false);
+    this.sideBarToggleService.closeSideBar('left');
+    this.sideBarToggleService.closeSideBar('right');
     this.loadProjects();
   }
 

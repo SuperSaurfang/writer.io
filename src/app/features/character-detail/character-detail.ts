@@ -25,7 +25,7 @@ import {
   submit,
   validate,
 } from '@angular/forms/signals';
-import { CharactersService, ProjectSessionService } from '@app/core/services';
+import { CharactersService, ProjectSessionService, SideBarToggleService } from '@app/core/services';
 import { AiAssistantWorkspaceService } from '@app/core/services/ai-assistant-workspace';
 import type {
   Character,
@@ -105,6 +105,7 @@ export class CharacterDetail {
   protected readonly projectSession = inject(ProjectSessionService);
   private readonly charactersService = inject(CharactersService);
   private readonly aiAssistantWorkspace = inject(AiAssistantWorkspaceService);
+  private readonly sideBarToggleService = inject(SideBarToggleService);
   private readonly dialog = inject(MatDialog);
   private readonly formModel = signal<CharacterFormModel>(emptyFormModel());
   private relationLoadRequestId = 0;
@@ -165,6 +166,7 @@ export class CharacterDetail {
   });
 
   constructor() {
+    this.sideBarToggleService.toggleSideBar('left', 'characters', true);
     effect(() => {
       const character = this.character();
       if (!character) {

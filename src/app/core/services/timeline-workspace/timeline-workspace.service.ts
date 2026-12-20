@@ -13,6 +13,7 @@ import type {
 } from '@app/core/models';
 import { forkJoin, Subscription } from 'rxjs';
 import { TimelineWorkspaceService } from './timeline-workspace-service';
+import { AiAssistantWorkspaceService } from '../ai-assistant-workspace';
 
 @Injectable()
 export class TimelineWorkspaceServiceImpl extends TimelineWorkspaceService {
@@ -20,6 +21,7 @@ export class TimelineWorkspaceServiceImpl extends TimelineWorkspaceService {
   private readonly charactersService = inject(CharactersService);
   private readonly booksService = inject(BooksService);
   private readonly sideBarToggleService = inject(SideBarToggleService);
+  private readonly aiAssistantWorkspaceService = inject(AiAssistantWorkspaceService);
   private loadSubscription: Subscription | null = null;
   private mutationSubscription = new Subscription();
 
@@ -52,7 +54,7 @@ export class TimelineWorkspaceServiceImpl extends TimelineWorkspaceService {
 
   override activate(projectId: string): void {
     if (this.isActive() && this.projectId() === projectId) {
-      this.sideBarToggleService.setSideBarOpen('left', false);
+      this.sideBarToggleService.closeSideBar('left');
       return;
     }
 
@@ -68,9 +70,14 @@ export class TimelineWorkspaceServiceImpl extends TimelineWorkspaceService {
     this.isCreating.set(false);
     this.resetMutationState();
     this.loadError.set(null);
-    this.sideBarToggleService.setSideBarOpen('left', false);
-    this.sideBarToggleService.setSideBarOpen('right', false);
+    this.sideBarToggleService.closeSideBar('left');
+    this.sideBarToggleService.closeSideBar('right');
     this.loadProjectData(projectId);
+    this.aiAssistantWorkspaceService.setSummaryContext({
+          kind: 'timeline',
+          projectId,
+          title: 'Projekt-Timeline',
+        });
   }
 
   override deactivate(): void {
@@ -88,7 +95,8 @@ export class TimelineWorkspaceServiceImpl extends TimelineWorkspaceService {
     this.isLoading.set(false);
     this.loadError.set(null);
     this.resetMutationState();
-    this.sideBarToggleService.setSideBarOpen('right', false);
+    this.sideBarToggleService.closeSideBar('right');
+    this.aiAssistantWorkspaceService.clearSummaryContext('timeline');
   }
 
   override retryLoad(): void {
@@ -121,7 +129,7 @@ export class TimelineWorkspaceServiceImpl extends TimelineWorkspaceService {
     this.selectedEventId.set(null);
     this.isCreating.set(false);
     this.mutationError.set(null);
-    this.sideBarToggleService.setSideBarOpen('right', false);
+    this.sideBarToggleService.closeSideBar('right');
   }
 
   override saveEvent(request: TimelineEventRequest): void {
@@ -152,7 +160,7 @@ export class TimelineWorkspaceServiceImpl extends TimelineWorkspaceService {
           this.selectedEventId.set(event.id);
           this.isCreating.set(false);
           this.isSaving.set(false);
-          this.sideBarToggleService.setSideBarOpen('right', true);
+          this.sideBarToggleService.toggleSideBar('right', 'event_inspector');
         },
         error: (error: unknown) => {
           console.error('Timeline-Event konnte nicht gespeichert werden.', error);

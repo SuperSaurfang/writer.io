@@ -108,7 +108,7 @@ export class AiAssistantPanelComponent {
 
   protected closePanel(): void {
     this.workspace.closePanel();
-    this.sideBarToggleService.setSideBarOpen('right', false);
+    this.sideBarToggleService.closeSideBar('right');
   }
 
   protected selectModel(event: MatSelectChange): void {

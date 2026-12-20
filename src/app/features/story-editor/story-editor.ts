@@ -215,7 +215,7 @@ export class StoryEditor implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.sideBarToggleService.setSideBarOpen('left', true);
+    this.sideBarToggleService.toggleSideBar('left', 'books', true);
 
     this.route.queryParamMap
       .pipe(
