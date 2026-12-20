@@ -1,5 +1,9 @@
-@if (aiAssistantWorkspace.panelMode() !== null || !timelineWorkspace.isActive()) {
-  <app-ai-assistant-panel />
-} @else {
-  <app-timeline-event-editor />
+@switch (activeView()) {
+  @case ('chat') {
+    <app-ai-assistant-panel />
+  }
+  @case ('event_inspector') {
+    <app-timeline-event-editor />
+  }
 }
+

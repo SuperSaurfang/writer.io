@@ -1,79 +1,51 @@
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatActionList, MatListItem } from '@angular/material/list';
+import { Component, computed, inject } from '@angular/core';
+import { MatNavList, MatListItem } from '@angular/material/list';
 import { MatIcon } from '@angular/material/icon';
-import { NavigationEnd, Router } from '@angular/router';
-import { ProjectSessionService, SideBarToggleService } from '@app/core/services';
-import { AiAssistantWorkspaceService } from '@app/core/services/ai-assistant-workspace';
-import type { LeftSideBarView } from '@app/core/models';
-import { filter } from 'rxjs';
+import { MatTooltip } from '@angular/material/tooltip';
+import { Router } from '@angular/router';
+import { SideBarToggleService } from '@app/core/services';
+import type { LeftSideBarView, RightSideBarView } from '@app/core/models';
+
+type Action = {
+  view: LeftSideBarView | RightSideBarView | null;
+  side: 'left' | 'right' | null;
+  route: string | null;
+};
+
+type ActivityBarAction = {
+  icon: string;
+  label: string;
+  action: Action;
+};
+
+const activityBarActions: ActivityBarAction[] = [
+  { icon: 'menu_book', label: 'Buchübersicht öffnen oder schließen', action: { view: 'books', side: 'left', route: null } },
+  { icon: 'groups', label: 'Charakterübersicht öffnen oder schließen', action: { view: 'characters', side: 'left', route: null } },
+  { icon: 'search', label: 'Suche öffnen oder schließen', action: { view: 'search', side: 'left', route: null } },
+  { icon: 'timeline', label: 'Timeline öffnen', action: { view: null, side: null, route: '/app/timeline' } },
+  { icon: 'auto_awesome', label: 'KI-Assistent öffnen oder schließen', action: { view: 'chat', side: 'right', route: null } },
+];
 
 @Component({
   selector: 'app-actions-bar',
-  imports: [MatIcon, MatActionList, MatListItem],
+  imports: [MatIcon, MatNavList, MatListItem, MatTooltip],
   templateUrl: './actions-bar.html',
   styleUrl: './actions-bar.scss',
 })
 export class ActionsBar {
+  readonly actions = computed(() => activityBarActions);
   private readonly router = inject(Router);
-  private readonly projectSession = inject(ProjectSessionService);
   private readonly sideBarToggleService = inject(SideBarToggleService);
-  protected readonly aiAssistantWorkspace = inject(AiAssistantWorkspaceService);
-  private readonly destroyRef = inject(DestroyRef);
-  readonly activeProjectId = signal(this.getActiveProjectId());
-  readonly timelineActive = signal(this.router.url === '/app/timeline');
 
-  readonly searchActive = computed(
-    () => this.sideBarToggleService.isLeftSideBarViewActive('search')()
-  );
-
-  readonly bookOverviewActive = computed(
-    () => this.sideBarToggleService.isLeftSideBarViewActive('books')()
-  );
-
-  readonly characterOverviewActive = computed(
-    () => this.sideBarToggleService.isLeftSideBarViewActive('characters')()
-  );
-
-  constructor() {
-    this.router.events
-      .pipe(
-        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(() => {
-        this.activeProjectId.set(this.getActiveProjectId());
-        this.timelineActive.set(this.router.url === '/app/timeline');
-      });
-  }
-
-  toggleLeftSideBarView(view: LeftSideBarView) {
-    this.sideBarToggleService.toggleLeftSideBarView(view);
-  }
-
-  openTimeline(): void {
-    const projectId = this.activeProjectId();
-    if (!projectId) {
+  handleActionClick(action: Action): void {
+    if (action.route) {
+      void this.router.navigate([action.route]);
       return;
     }
 
-    this.sideBarToggleService.setSideBarOpen('left', false);
-    this.aiAssistantWorkspace.closePanel();
-    void this.router.navigate(['/app/timeline']);
-  }
-
-  toggleAutoAwesome(): void {
-    if (this.aiAssistantWorkspace.panelMode() !== null) {
-      this.aiAssistantWorkspace.closePanel();
-      this.sideBarToggleService.setSideBarOpen('right', false);
+    if (action.side && action.view) {
+      this.sideBarToggleService.toggleSideBar(action.side, action.view);
       return;
     }
-
-    this.aiAssistantWorkspace.setPanelMode('chat');
-    this.sideBarToggleService.setSideBarOpen('right', true);
-  }
-
-  private getActiveProjectId(): string | null {
-    return this.projectSession.state().projectId;
   }
 }

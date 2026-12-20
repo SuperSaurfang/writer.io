@@ -4,7 +4,7 @@ import { AiAssistantWorkspaceService } from './ai-assistant-workspace-service';
 
 @Injectable()
 export class AiAssistantWorkspaceServiceImpl extends AiAssistantWorkspaceService {
-  override readonly panelMode = signal<AiAssistantPanelMode | null>(null);
+  override readonly panelMode = signal<AiAssistantPanelMode>("chat");
   override readonly summaryContext = signal<AiSummaryContext | null>(null);
 
   override setPanelMode(mode: AiAssistantPanelMode): void {
@@ -12,7 +12,7 @@ export class AiAssistantWorkspaceServiceImpl extends AiAssistantWorkspaceService
   }
 
   override closePanel(): void {
-    this.panelMode.set(null);
+    this.panelMode.set("chat");
   }
 
   override setSummaryContext(context: AiSummaryContext): void {

@@ -1,44 +1,12 @@
-<mat-action-list>
-    <button
-      (click)="toggleLeftSideBarView('books')"
-      mat-list-item
-      aria-label="Buchübersicht öffnen oder schließen"
-      [attr.aria-pressed]="bookOverviewActive()"
-    >
-      <mat-icon>menu_book</mat-icon>
-    </button>
-    <button
-      (click)="toggleLeftSideBarView('characters')"
-      mat-list-item
-      aria-label="Charakterübersicht öffnen oder schließen"
-      [attr.aria-pressed]="characterOverviewActive()"
-    >
-      <mat-icon>groups</mat-icon>
-    </button>
-    <button
-      (click)="toggleLeftSideBarView('search')"
-      mat-list-item
-      aria-label="Suche öffnen oder schließen"
-      [attr.aria-pressed]="searchActive()"
-    >
-      <mat-icon>search</mat-icon>
-    </button>
-    @if (activeProjectId()) {
-      <button
-        (click)="openTimeline()"
-        mat-list-item
-        aria-label="Story-Timeline öffnen"
-        [attr.aria-pressed]="timelineActive()"
-      >
-        <mat-icon>timeline</mat-icon>
-      </button>
+<mat-nav-list class="actions-bar" role="navigation" aria-label="Aktionen">
+    @for (item of actions(); track $index) {
+        <a
+          (click)="handleActionClick(item.action)"
+          mat-list-item
+          aria-label="{{ item.label }}"
+          [matTooltip]="item.label"
+        >
+          <mat-icon>{{ item.icon }}</mat-icon>
+        </a>
     }
-    <button
-      (click)="toggleAutoAwesome()"
-      mat-list-item
-      aria-label="KI-Assistent öffnen oder schließen"
-      [attr.aria-pressed]="aiAssistantWorkspace.panelMode() !== null"
-    >
-      <mat-icon>auto_awesome</mat-icon>
-    </button>
-</mat-action-list>
+</mat-nav-list>

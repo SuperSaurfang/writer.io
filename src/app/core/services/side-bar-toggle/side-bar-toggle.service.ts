@@ -1,46 +1,48 @@
-import { computed, signal, Signal } from "@angular/core";
-import type { LeftSideBarView, Side, SideBarState } from '@app/core/models';
-import { SideBarToggleService } from "./side-bar-toggle-service";
+import { computed, signal, Signal } from '@angular/core';
+import type { LeftSideBarView, RightSideBarView, Side, SideBarState } from '@app/core/models';
+import { SideBarToggleService } from './side-bar-toggle-service';
 
 export class SideBarToggleServiceImpl extends SideBarToggleService {
-    
-    private sideBarState = signal<SideBarState>({ left: true, right: false });
-    private leftSideBarViewState = signal<LeftSideBarView>("books");
-    
-    override toggleSideBar(side: Side): void {
-        this.sideBarState.update((state) => ({
-            ...state,
-            [side]: !state[side],
-        }));
+  
+  private sideBarState = signal<SideBarState>({ left: true, right: false });
+  private leftSideBarViewState = signal<LeftSideBarView>('books');
+  private rightSideBarViewState = signal<RightSideBarView>('chat');
+
+  override toggleSideBar(side: Side, view: LeftSideBarView | RightSideBarView): void {
+    console.log(side, view);
+    const isOpen = this.sideBarState()[side];
+    const isSameView = (side === 'left' && view === this.leftSideBarViewState()) || (side === 'right' && view === this.rightSideBarViewState());
+    if (!isOpen || isSameView) {
+      this.sideBarState.update((state) => ({
+        ...state,
+        [side]: !state[side],
+      }));
     }
 
-    override setSideBarOpen(side: Side, isOpen: boolean): void {
-        this.sideBarState.update((state) =>
-            state[side] === isOpen ? state : { ...state, [side]: isOpen },
-        );
+    if (side === 'left' && view) {
+      this.leftSideBarViewState.set(view as LeftSideBarView);
     }
 
-    override get isSideBarOpen(): Signal<SideBarState> {
-        return this.sideBarState;
+    if (side === 'right' && view) {
+      this.rightSideBarViewState.set(view as RightSideBarView);
     }
+  }
 
-    override toggleLeftSideBarView(view: LeftSideBarView): void {
-        if (this.leftSideBarViewState() === view) {
-            this.toggleSideBar("left");
-            return;
-        }
+  override setSideBarOpen(side: Side, isOpen: boolean): void {
+    this.sideBarState.update((state) =>
+      state[side] === isOpen ? state : { ...state, [side]: isOpen },
+    );
+  }
 
-        this.leftSideBarViewState.set(view);
-        this.setSideBarOpen("left", true);
-    }
+  override get isSideBarOpen(): Signal<SideBarState> {
+    return this.sideBarState;
+  }
 
-    override get activeLeftSideBarView(): Signal<LeftSideBarView> {
-        return this.leftSideBarViewState;
-    }
+  override get activeLeftSideBarView(): Signal<LeftSideBarView> {
+    return this.leftSideBarViewState;
+  }
 
-    override isLeftSideBarViewActive(view: LeftSideBarView): Signal<boolean> {
-        return computed(() => {
-            return this.isSideBarOpen().left && this.leftSideBarViewState() === view;
-        });
-    }
+  override get activeRightSideBarView(): Signal<RightSideBarView> {
+      return this.rightSideBarViewState;
+  }
 }

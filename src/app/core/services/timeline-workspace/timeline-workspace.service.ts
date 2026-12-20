@@ -103,7 +103,7 @@ export class TimelineWorkspaceServiceImpl extends TimelineWorkspaceService {
     this.selectedEventId.set(null);
     this.isCreating.set(true);
     this.mutationError.set(null);
-    this.sideBarToggleService.setSideBarOpen('right', true);
+    this.sideBarToggleService.toggleSideBar('right', 'event_inspector');
   }
 
   override selectEvent(eventId: string): void {
@@ -114,7 +114,7 @@ export class TimelineWorkspaceServiceImpl extends TimelineWorkspaceService {
     this.selectedEventId.set(eventId);
     this.isCreating.set(false);
     this.mutationError.set(null);
-    this.sideBarToggleService.setSideBarOpen('right', true);
+    this.sideBarToggleService.toggleSideBar('right', 'event_inspector');
   }
 
   override closeDetails(): void {

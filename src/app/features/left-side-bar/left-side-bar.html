@@ -1,3 +1,11 @@
-<app-book-overview [hidden]="activeView() !== 'books'" />
-<app-character-overview [hidden]="activeView() !== 'characters'" />
-<app-search [hidden]="activeView() !== 'search'" />
+@switch (activeView()) {
+  @case ('books') {
+    <app-book-overview />
+  }
+  @case ('characters') {
+    <app-character-overview />
+  }
+  @case ('search') {
+    <app-search />
+  }
+}
