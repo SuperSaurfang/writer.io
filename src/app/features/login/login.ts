@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { MatCard, MatCardAvatar, MatCardContent, MatCardHeader, MatCardSubtitle, MatCardTitle, MatCardActions } from '@angular/material/card';
+import { MatCard, MatCardContent, MatCardHeader, MatCardSubtitle, MatCardTitle } from '@angular/material/card';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { AuthService } from '@app/core/services';
@@ -9,12 +9,11 @@ import { AuthService } from '@app/core/services';
   imports: [
     MatButton,
     MatCard,
-    MatCardAvatar,
     MatCardContent,
     MatCardHeader,
     MatCardTitle,
     MatIcon,
-    MatCardActions
+    MatCardSubtitle
 ],
   templateUrl: './login.html',
   styleUrl: './login.scss',

@@ -1,21 +1,23 @@
-<mat-card class="login-card">
-  <mat-card-header>
-    <mat-icon mat-card-avatar aria-hidden="true">auto_stories</mat-icon>
-    <mat-card-title>Willkommen bei Writer.io</mat-card-title>
+<mat-card class="login-card" appearance="outlined">
+  <mat-card-header class="centered-header">
+    <mat-card-title>
+      <mat-icon class="logo" aria-hidden="true" inline>history_edu</mat-icon>
+    </mat-card-title>
+    <mat-card-subtitle>Willkommen bei Writer.io</mat-card-subtitle>
   </mat-card-header>
 
-  <mat-card-content>
+  <mat-card-content class="centered-text">
     <p>Melde dich an, um mit deinen Geschichten weiterzuarbeiten.</p>
-  </mat-card-content>
-  <mat-card-actions>
+    
     <div class="login-actions">
       <button
         matButton="elevated"
+        class="login-btn"
         type="button"
         [disabled]="auth.status() === 'loading'"
         (click)="auth.loginWithGoogle()"
       >
-        <mat-icon aria-hidden="true">login</mat-icon>
+        <mat-icon svgIcon="google-logo" aria-hidden="true"></mat-icon>
         <span>Mit Google anmelden</span>
       </button>
 
@@ -23,5 +25,7 @@
         <p class="login-error" role="alert">{{ error }}</p>
       }
     </div>
-  </mat-card-actions>
+
+    <p> Sichere Anmeldung über deinen Account</p>
+  </mat-card-content>
 </mat-card>

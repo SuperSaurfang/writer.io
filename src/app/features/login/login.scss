@@ -1,9 +1,45 @@
+@use '@angular/material' as mat;
+
 :host {
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
 
-  .login-card, .login-actions {
+  .centered-header {
+    justify-content: center;
+  }
+
+  .centered-header,
+  .centered-text {
+    text-align: center;
+  }
+
+  .logo {
+    font-size: 64px;
+    height: 64px;
+    width: 64px;
+    color: var(--mat-sys-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .login-card {
     margin: auto;
+
+    @include mat.card-overrides((
+      outlined-container-color: #ffffff,
+    ));
+  }
+
+  .login-btn {
+    @include mat.button-overrides((
+      protected-container-color: #ffffff,
+      protected-label-text-color: #1f1f1f,
+      protected-state-layer-color: #1f1f1f,
+      protected-hover-state-layer-opacity: 0.04,
+      protected-focus-state-layer-opacity: 0.08,
+      protected-pressed-state-layer-opacity: 0.08,
+    ));
   }
 }
