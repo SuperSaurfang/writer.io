@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import {
   MatDrawer,
   MatDrawerContainer,
@@ -7,7 +7,7 @@ import {
   MatSidenavContainer,
   MatSidenavContent,
 } from '@angular/material/sidenav';
-import { SideBarToggleService } from '@app/core/services';
+import { AuthService, ProjectManagerService, SideBarToggleService } from '@app/core/services';
 import { ActionsBar } from '@app/features/actions-bar';
 import { LeftSideBar } from '@app/features/left-side-bar';
 import { MainSection } from '@app/features/main-section';
@@ -32,9 +32,20 @@ import { ResizeDirective } from '@app/shared';
   templateUrl: './main.component.html',
   styleUrls: ['./main.component.scss'],
 })
-export class MainComponent {
+export class MainComponent implements OnInit {
   private readonly sideBarToggleService = inject(SideBarToggleService);
+  private readonly auth = inject(AuthService);
+  private readonly projectManager = inject(ProjectManagerService);
 
   readonly leftSideBarOpen = computed(() => this.sideBarToggleService.isSideBarOpen().left);
   readonly rightSideBarOpen = computed(() => this.sideBarToggleService.isSideBarOpen().right);
+
+  ngOnInit(): void {
+    const currentUser = this.auth.currentUser();
+    if(!currentUser) {
+      console.log("No user found");
+    }
+
+    this.projectManager.loadProject(currentUser?.lastOpenedProjectId ?? '')
+  }
 }

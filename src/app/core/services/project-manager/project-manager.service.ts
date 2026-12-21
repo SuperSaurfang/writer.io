@@ -30,6 +30,16 @@ export class ProjectManagerServiceImpl extends ProjectManagerService {
     this._projectService.markAsLastOpened(project.id);
   }
 
+  override loadProject(projectId: string, forceMarkAsLastOpened?: boolean): void {
+    this._projectService.getById(projectId).subscribe(project => {
+        this._currentProject.set(project);
+
+        if(forceMarkAsLastOpened) {
+            this._projectService.markAsLastOpened(project.id);
+        }
+    })
+  }
+
   override upsertProject(project: Project): void {
     console.log(project);
     const request = {
