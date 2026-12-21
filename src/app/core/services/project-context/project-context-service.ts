@@ -10,7 +10,7 @@ export type BookManager = {
 }
 
 export abstract class ProjectContextService {
-    abstract currentProject: Signal<Project>;
+    abstract currentProject: Signal<Project | null>;
 
     abstract get book(): BookManager;
 }

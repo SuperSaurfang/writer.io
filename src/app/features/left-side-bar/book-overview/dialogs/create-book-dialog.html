@@ -6,34 +6,32 @@
   }
 </h2>
 
-<form [formGroup]="form" (ngSubmit)="save()">
+<form>
   <mat-dialog-content class="dialog-form-content">
     <mat-form-field appearance="outline">
       <mat-label>Titel</mat-label>
-      <input matInput formControlName="title" maxlength="200" required />
-      @if (form.controls.title.hasError('required') || form.controls.title.hasError('pattern')) {
-        <mat-error>Bitte gib einen Buchtitel ein.</mat-error>
-      } @else if (form.controls.title.hasError('maxlength')) {
-        <mat-error>Der Titel darf höchstens 200 Zeichen lang sein.</mat-error>
+      <input matInput [formField]="bookForm.title" />
+      @for (error of bookForm.title().errors(); track error) {
+        <mat-error>{{error.message}}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
       <mat-label>Beschreibung</mat-label>
-      <textarea matInput formControlName="description" rows="4" maxlength="4000"></textarea>
+      <textarea matInput [formField]="bookForm.description" rows="4"></textarea>
       <mat-hint>Optional</mat-hint>
-      @if (form.controls.description.hasError('maxlength')) {
-        <mat-error>Die Beschreibung darf höchstens 4000 Zeichen lang sein.</mat-error>
+      @for (error of bookForm.description().errors(); track error) {
+        <mat-error>{{error.message}}</mat-error>
       }
     </mat-form-field>
 
     <div class="book-cover-field">
       <span class="book-cover-label">Cover</span>
-      @if (coverImage(); as cover) {
+      @if (bookForm().value().coverImage; as cover) {
         <img [src]="cover" alt="Buch-Cover-Vorschau" class="book-cover-preview" />
       }
       <input type="file" accept="image/*" (change)="selectCover($event)" />
-      @if (coverImage()) {
+      @if (bookForm().value().coverImage) {
         <button matButton="outlined" type="button" (click)="removeCover()">Cover entfernen</button>
       }
     </div>
@@ -45,8 +43,8 @@
     [primaryLabel]="data.book ? 'Änderungen speichern' : 'Buch erstellen'"
     [pendingLabel]="data.book ? 'Wird gespeichert …' : 'Wird erstellt …'"
     [isBusy]="isSaving()"
-    [isDisabled]="form.invalid"
-    [submitForm]="true"
+    [isDisabled]="bookForm().invalid()"
+    (confirm)="save()"
     (cancel)="cancel()"
   />
 </form>

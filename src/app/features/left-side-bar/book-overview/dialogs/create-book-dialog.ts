@@ -12,9 +12,15 @@ import { MatInput } from '@angular/material/input';
 import { BooksService } from '@app/core/services';
 import type { Book, BookRequest } from '@app/core/models';
 import { DialogActions, DialogError } from '@app/shared';
+import { form, maxLength, pattern, required, FormField } from '@angular/forms/signals';
 
-export interface CreateBookDialogData {
-  projectId: string;
+export interface BookFormModel {
+  title: string;
+  description: string;
+  coverImage: string;
+}
+
+export interface DialogData {
   projectName: string;
   book?: Book;
 }
@@ -33,27 +39,27 @@ export interface CreateBookDialogData {
     ReactiveFormsModule,
     DialogActions,
     DialogError,
-  ],
+    FormField
+],
   templateUrl: './create-book-dialog.html',
   styleUrl: './create-book-dialog.scss',
 })
 export class CreateBookDialog {
-  private readonly formBuilder = inject(FormBuilder);
-  private readonly booksService = inject(BooksService);
-  private readonly dialogRef = inject(MatDialogRef<CreateBookDialog, Book>);
-
-  protected readonly data = inject<CreateBookDialogData>(MAT_DIALOG_DATA);
+  private readonly dialogRef: MatDialogRef<CreateBookDialog, Book>  = inject(MatDialogRef<CreateBookDialog, Book>);
+  protected readonly data = inject<DialogData>(MAT_DIALOG_DATA);
+  private bookFormModel = signal<BookFormModel>({
+    title: this.data.book?.title ?? '',
+    coverImage: this.data.book?.coverImage ?? '',
+    description: this.data.book?.description ?? ''
+  });
   protected readonly isSaving = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly coverImage = signal(this.data.book?.coverImage ?? null);
-  protected readonly form = this.formBuilder.nonNullable.group({
-    title: [
-      this.data.book?.title ?? '',
-      [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200)],
-    ],
-    description: [this.data.book?.description ?? '', Validators.maxLength(4000)],
-    coverImage: [this.data.book?.coverImage ?? ''],
-  });
+  bookForm = form(this.bookFormModel, (schemaPath) => {
+    required(schemaPath.title, {message: ''})
+    pattern(schemaPath.title, /\S/, {message: ''})
+    maxLength(schemaPath.title, 200, {message: ''})
+    maxLength(schemaPath.description, 4000, {message: ''})
+  })
 
   protected selectCover(event: Event): void {
     const input = event.target;
@@ -70,45 +76,30 @@ export class CreateBookDialog {
     const reader = new FileReader();
     reader.onload = () => {
       const coverImage = typeof reader.result === 'string' ? reader.result : null;
-      this.coverImage.set(coverImage);
-      this.form.controls.coverImage.setValue(coverImage ?? '');
+      this.bookForm.coverImage().value.set(coverImage ?? '');
     };
     reader.readAsDataURL(file);
   }
 
   protected removeCover(): void {
-    this.coverImage.set(null);
-    this.form.controls.coverImage.setValue('');
+    this.bookForm.coverImage().value.set('');
   }
 
   protected save(): void {
-    if (this.form.invalid || this.isSaving()) {
-      this.form.markAllAsTouched();
+    if (this.bookForm().invalid() || this.isSaving()) {
+      this.bookForm().markAsTouched();
       return;
     }
-
-    this.isSaving.set(true);
-    this.error.set(null);
-
-    const values = this.form.getRawValue();
-    const request: BookRequest = {
-      title: values.title.trim(),
-      description: values.description.trim() || null,
-      coverImage: values.coverImage.trim() || null,
-    };
-
-    const saveBook = this.data.book
-      ? this.booksService.update(this.data.projectId, this.data.book.id, request)
-      : this.booksService.create(this.data.projectId, request);
-
-    saveBook.subscribe({
-      next: (book) => this.dialogRef.close(book),
-      error: (error: unknown) => {
-        console.error('Buch konnte nicht gespeichert werden.', error);
-        this.isSaving.set(false);
-        this.error.set('Das Buch konnte nicht gespeichert werden. Bitte versuche es erneut.');
-      },
-    });
+    this.dialogRef.close({
+      id: this.data.book?.id ?? '',
+      projectId: this.data.book?.projectId ?? '',
+      chapters: this.data.book?.chapters ?? [],
+      createdAt: this.data.book?.createdAt ?? '',
+      lastEditedAt: this.data.book?.lastEditedAt ?? '',
+      title: this.bookForm().value().title,
+      description: this.bookForm().value().description,
+      coverImage: this.bookForm().value().coverImage
+    })
   }
 
   protected cancel(): void {

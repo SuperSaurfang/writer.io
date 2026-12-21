@@ -4,10 +4,11 @@ import { BooksService } from '../books';
 import { BookRequest } from '@app/core/models';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
+import { ProjectManagerService } from '../project-manager';
 
 @Injectable()
 export class ProjectContextServiceImpl extends ProjectContextService{
-  private projectManager = inject(ProjectContextService);
+  private projectManager = inject(ProjectManagerService);
   private bookService = inject(BooksService)
 
   private readonly booksResource = rxResource({
@@ -30,7 +31,7 @@ export class ProjectContextServiceImpl extends ProjectContextService{
     },
 
     update: (bookId: string, request: BookRequest) => {
-      this.bookService.update(this.currentProject().id, bookId, request).subscribe((updated) => {
+      this.bookService.update(this.currentProject()?.id!, bookId, request).subscribe((updated) => {
         this.booksResource.update((list) =>
           (list ?? []).map((b) => (b.id === bookId ? updated : b))
         );
@@ -38,7 +39,7 @@ export class ProjectContextServiceImpl extends ProjectContextService{
     },
 
     delete: (bookId: string) => {
-      this.bookService.delete(this.currentProject().id, bookId).subscribe(() => {
+      this.bookService.delete(this.currentProject()?.id!, bookId).subscribe(() => {
         this.booksResource.update((list) =>
           (list ?? []).filter((b) => b.id !== bookId)
         );
