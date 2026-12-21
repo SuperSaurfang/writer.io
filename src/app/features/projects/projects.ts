@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { MatButton, MatMiniFabButton } from '@angular/material/button';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
@@ -9,9 +9,9 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { RouterLink } from '@angular/router';
 import {
   BooksService,
-  ProjectsService,
   ProjectSessionService,
   SideBarToggleService,
+  ProjectMangerService,
 } from '@app/core/services';
 import type { Book, Project } from '@app/core/models';
 import { ConfirmDeleteDialog } from '@app/shared';
@@ -36,14 +36,14 @@ import { CreateBookDialog } from '@app/features/left-side-bar/book-overview/dial
   styleUrl: './projects.scss',
 })
 export class Projects implements OnInit {
-  private readonly projectsService = inject(ProjectsService);
+  private readonly projectManagerService = inject(ProjectMangerService);
   private readonly booksService = inject(BooksService);
   private readonly sideBarToggleService = inject(SideBarToggleService);
   private readonly projectSession = inject(ProjectSessionService);
   private readonly dialog = inject(MatDialog);
 
-  protected readonly projects = signal<readonly Project[]>([]);
-  protected readonly isLoading = signal(true);
+  protected readonly projects = computed(() => this.projectManagerService.projects());
+  protected readonly isLoading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly actionError = signal<string | null>(null);
   protected readonly isDeleting = signal(false);
@@ -133,25 +133,6 @@ export class Projects implements OnInit {
   ngOnInit(): void {
     this.sideBarToggleService.closeSideBar('left');
     this.sideBarToggleService.closeSideBar('right');
-    this.loadProjects();
-  }
-
-  protected loadProjects(): void {
-    this.isLoading.set(true);
-    this.error.set(null);
-    this.actionError.set(null);
-
-    this.projectsService.getAll().subscribe({
-      next: (projects) => {
-        this.projects.set(projects);
-        this.isLoading.set(false);
-      },
-      error: (error: unknown) => {
-        console.error('Projekte konnten nicht geladen werden.', error);
-        this.error.set('Deine Projekte konnten nicht geladen werden. Bitte versuche es erneut.');
-        this.isLoading.set(false);
-      },
-    });
   }
 
   protected openCreateDialog(): void {
@@ -163,7 +144,7 @@ export class Projects implements OnInit {
       .afterClosed()
       .subscribe((project) => {
         if (project) {
-          this.projects.update((projects) => [project, ...projects]);
+          this.projectManagerService.addProject(project);
         }
       });
   }
@@ -178,9 +159,7 @@ export class Projects implements OnInit {
       .afterClosed()
       .subscribe((updatedProject) => {
         if (updatedProject) {
-          this.projects.update((projects) =>
-            projects.map((item) => (item.id === updatedProject.id ? updatedProject : item)),
-          );
+          this.projectManagerService.addProject(project);
         }
       });
   }
@@ -203,19 +182,7 @@ export class Projects implements OnInit {
         }
 
         this.isDeleting.set(true);
-        this.projectsService.deleteProject(project.id).subscribe({
-          next: () => {
-            this.projects.update((projects) => projects.filter((item) => item.id !== project.id));
-            this.isDeleting.set(false);
-          },
-          error: (error: unknown) => {
-            console.error('Projekt konnte nicht gelöscht werden.', error);
-            this.actionError.set(
-              'Das Projekt konnte nicht gelöscht werden. Bitte versuche es erneut.',
-            );
-            this.isDeleting.set(false);
-          },
-        });
+        this.projectManagerService.deleteProject(project.id);
       });
   }
 }

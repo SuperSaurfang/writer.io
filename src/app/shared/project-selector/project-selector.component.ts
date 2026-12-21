@@ -1,9 +1,9 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
 import { MatMenu, MatMenuTrigger, MatMenuItem } from '@angular/material/menu';
 import { Project } from '@app/core/models';
-import { ProjectSessionService, ProjectsService } from '@app/core/services';
+import { ProjectMangerService, ProjectSessionService, ProjectsService } from '@app/core/services';
 import { MatDivider } from '@angular/material/divider';
 import { CreateProjectDialog } from '@app/features/projects/create-project-dialog';
 import { MatDialog } from '@angular/material/dialog';
@@ -14,22 +14,16 @@ import { MatDialog } from '@angular/material/dialog';
   styleUrls: ['./project-selector.component.scss'],
   imports: [MatIcon, MatIconButton, MatMenu, MatMenuItem, MatMenuTrigger, MatDivider]
 })
-export class ProjectSelectorComponent implements OnInit {
-  private projectService = inject(ProjectsService);
+export class ProjectSelectorComponent {
+  private projectMangerService = inject(ProjectMangerService);
   private projectSession = inject(ProjectSessionService);
   private dialog = inject(MatDialog);
-  projects = signal<Project[]>([]);
+  projects = computed(() => this.projectMangerService.projects());
 
   currentProject = computed(() => {
     const state = this.projectSession.state();
     return this.projects().find((p) => p.id === state.projectId);
   });
-
-  ngOnInit(): void {
-    this.projectService.getAll().subscribe((projects) => {
-      this.projects.set(projects);
-    });
-  }
 
   openProject(projectId: string) {
     this.projectSession.activateProject(projectId);
@@ -44,7 +38,8 @@ export class ProjectSelectorComponent implements OnInit {
       .afterClosed()
       .subscribe((project) => {
         if (project) {
-          this.projects.update((projects) => [project, ...projects]);
+          this.projectMangerService.addProject(project);
+          
         }
       });
   }

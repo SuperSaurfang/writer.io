@@ -18,6 +18,7 @@ import {
   provideSideBarToggleService,
   provideTimelineService,
   provideTimelineWorkspaceService,
+  provideProjectManager,
 } from './core/services';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -51,6 +52,7 @@ export const appConfig: ApplicationConfig = {
     provideCharactersService(),
     provideChaptersService(),
     provideProjectsService(),
+    provideProjectManager(),
     provideProjectSessionService(),
     provideProjectSearchService(),
     provideSideBarToggleService(),
