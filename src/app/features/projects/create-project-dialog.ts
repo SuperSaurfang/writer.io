@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
+import { form, FormField, maxLength, required } from '@angular/forms/signals';
 import {
   MAT_DIALOG_DATA,
   MatDialogContent,
@@ -8,9 +9,14 @@ import {
 } from '@angular/material/dialog';
 import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { ProjectsService } from '@app/core/services';
-import type { CreateProjectRequest, Project } from '@app/core/models';
+import type { Project } from '@app/core/models';
 import { DialogActions, DialogError } from '@app/shared';
+
+type ProjectFormModel = {
+  projectName: string;
+  description: string;
+  genre: string;
+};
 
 @Component({
   selector: 'app-create-project-dialog',
@@ -25,21 +31,32 @@ import { DialogActions, DialogError } from '@app/shared';
     ReactiveFormsModule,
     DialogActions,
     DialogError,
+    FormField,
   ],
   templateUrl: './create-project-dialog.html',
 })
 export class CreateProjectDialog {
-  private readonly formBuilder = inject(FormBuilder);
-  private readonly projectsService = inject(ProjectsService);
-  private readonly dialogRef = inject(MatDialogRef<CreateProjectDialog, Project>);
+  private readonly dialogRef: MatDialogRef<CreateProjectDialog, Project> = inject(MatDialogRef<CreateProjectDialog, Project>);
   protected readonly project = inject<Project | null>(MAT_DIALOG_DATA, { optional: true });
+  private readonly formModel = signal<ProjectFormModel>({
+    projectName: this.project?.name ?? '',
+    description: this.project?.description ?? '',
+    genre: this.project?.genre ?? '',
+  });
 
   protected readonly isSaving = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly form = this.formBuilder.nonNullable.group({
-    name: [this.project?.name ?? '', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(200)]],
-    description: [this.project?.description ?? '', Validators.maxLength(4000)],
-    genre: [this.project?.genre ?? '', Validators.maxLength(100)],
+  projectForm = form<ProjectFormModel>(this.formModel, (schemaPath) => {
+    (required(schemaPath.projectName, { message: 'Bitte gib einen Projektnamen ein.' }),
+      maxLength(schemaPath.projectName, 200, {
+        message: 'Der Name darf höchstens 200 Zeichen lang sein.',
+      }),
+      maxLength(schemaPath.description, 4000, {
+        message: 'Die Beschreibung darf höchstens 4000 Zeichen lang sein.',
+      }),
+      maxLength(schemaPath.genre, 100, {
+        message: 'Das Genre darf höchstens 100 Zeichen lang sein.',
+      }));
   });
 
   protected get isEditing(): boolean {
@@ -47,36 +64,19 @@ export class CreateProjectDialog {
   }
 
   protected save(): void {
-    if (this.form.invalid || this.isSaving()) {
-      this.form.markAllAsTouched();
+    if (this.projectForm().invalid() || this.isSaving()) {
+      this.projectForm().markAsTouched();
       return;
     }
-
-    this.isSaving.set(true);
     this.error.set(null);
 
-    const values = this.form.getRawValue();
-    const request: CreateProjectRequest = {
-      name: values.name.trim(),
-      description: values.description.trim() || null,
-      genre: values.genre.trim() || null,
-    };
-
-    const result = this.isEditing
-      ? this.projectsService.update(this.project!.id, request)
-      : this.projectsService.create(request);
-
-    result.subscribe({
-      next: (project) => this.dialogRef.close(project),
-      error: (error: unknown) => {
-        console.error(this.isEditing ? 'Projekt konnte nicht aktualisiert werden.' : 'Projekt konnte nicht erstellt werden.', error);
-        this.isSaving.set(false);
-        this.error.set(
-          this.isEditing
-            ? 'Das Projekt konnte nicht aktualisiert werden. Bitte versuche es erneut.'
-            : 'Das Projekt konnte nicht erstellt werden. Bitte versuche es erneut.',
-        );
-      },
+    this.dialogRef.close({
+      id: this.project?.id ?? '',
+      createdAt: this.project?.createdAt ?? '',
+      lastEditedAt: this.project?.lastEditedAt ?? '',
+      name: this.projectForm().value().projectName,
+      description: this.projectForm().value().description,
+      genre: this.projectForm().value().genre
     });
   }
 

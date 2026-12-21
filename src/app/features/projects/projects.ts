@@ -11,7 +11,7 @@ import {
   BooksService,
   ProjectSessionService,
   SideBarToggleService,
-  ProjectMangerService,
+  ProjectManagerService,
 } from '@app/core/services';
 import type { Book, Project } from '@app/core/models';
 import { ConfirmDeleteDialog } from '@app/shared';
@@ -36,7 +36,7 @@ import { CreateBookDialog } from '@app/features/left-side-bar/book-overview/dial
   styleUrl: './projects.scss',
 })
 export class Projects implements OnInit {
-  private readonly projectManagerService = inject(ProjectMangerService);
+  private readonly projectManagerService = inject(ProjectManagerService);
   private readonly booksService = inject(BooksService);
   private readonly sideBarToggleService = inject(SideBarToggleService);
   private readonly projectSession = inject(ProjectSessionService);
@@ -142,9 +142,9 @@ export class Projects implements OnInit {
         maxWidth: 'calc(100vw - 32px)',
       })
       .afterClosed()
-      .subscribe((project) => {
-        if (project) {
-          this.projectManagerService.addProject(project);
+      .subscribe((newProject) => {
+        if (newProject) {
+          this.projectManagerService.upsertProject(newProject);
         }
       });
   }
@@ -159,7 +159,7 @@ export class Projects implements OnInit {
       .afterClosed()
       .subscribe((updatedProject) => {
         if (updatedProject) {
-          this.projectManagerService.addProject(project);
+          this.projectManagerService.upsertProject(updatedProject);
         }
       });
   }
@@ -180,8 +180,6 @@ export class Projects implements OnInit {
         if (confirmed !== true || this.isDeleting()) {
           return;
         }
-
-        this.isDeleting.set(true);
         this.projectManagerService.deleteProject(project.id);
       });
   }

@@ -1,32 +1,30 @@
 <h2 mat-dialog-title>{{ isEditing ? 'Projekt bearbeiten' : 'Neues Projekt anlegen' }}</h2>
 
-<form [formGroup]="form" (ngSubmit)="save()">
+<form>
   <mat-dialog-content class="dialog-form-content">
     <mat-form-field appearance="outline">
       <mat-label>Name</mat-label>
-      <input matInput formControlName="name" maxlength="200" required />
-      @if (form.controls.name.hasError('required') || form.controls.name.hasError('pattern')) {
-        <mat-error>Bitte gib einen Projektnamen ein.</mat-error>
-      } @else if (form.controls.name.hasError('maxlength')) {
-        <mat-error>Der Name darf höchstens 200 Zeichen lang sein.</mat-error>
+      <input matInput [formField]="projectForm.projectName" />
+      @for (error of projectForm.projectName().errors(); track error) {
+        <mat-error>{{error.message}}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
       <mat-label>Beschreibung</mat-label>
-      <textarea matInput formControlName="description" rows="4" maxlength="4000"></textarea>
+      <textarea matInput [formField]="projectForm.description" rows="4"></textarea>
       <mat-hint>Optional</mat-hint>
-      @if (form.controls.description.hasError('maxlength')) {
-        <mat-error>Die Beschreibung darf höchstens 4000 Zeichen lang sein.</mat-error>
+      @for (error of projectForm.description().errors(); track error) {
+        <mat-error>{{error.message}}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
       <mat-label>Genre</mat-label>
-      <input matInput formControlName="genre" maxlength="100" />
+      <input matInput [formField]="projectForm.genre" />
       <mat-hint>Freitext, optional</mat-hint>
-      @if (form.controls.genre.hasError('maxlength')) {
-        <mat-error>Das Genre darf höchstens 100 Zeichen lang sein.</mat-error>
+      @for (error of projectForm.genre().errors(); track error) {
+        <mat-error>{{error.message}}</mat-error>
       }
     </mat-form-field>
 
@@ -37,8 +35,8 @@
     [primaryLabel]="isEditing ? 'Änderungen speichern' : 'Projekt erstellen'"
     [pendingLabel]="isEditing ? 'Wird gespeichert …' : 'Wird erstellt …'"
     [isBusy]="isSaving()"
-    [isDisabled]="form.invalid"
-    [submitForm]="true"
+    [isDisabled]="projectForm().invalid()"
+    (confirm)="save()"
     (cancel)="cancel()"
   />
 </form>
