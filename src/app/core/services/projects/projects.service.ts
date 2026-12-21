@@ -18,8 +18,8 @@ export class ProjectsServiceImpl extends ProjectsService {
   private readonly projectsUrl = `${this.environment.apiBaseUrl.replace(/\/$/, '')}/api/projects`;
   private readonly authUrl = `${this.environment.apiBaseUrl.replace(/\/$/, '')}/api/auth`;
 
-  override getAll(): Observable<readonly Project[]> {
-    return this.http.get<readonly Project[]>(this.projectsUrl, { withCredentials: true });
+  override getAll(): Observable<Project[]> {
+    return this.http.get<Project[]>(this.projectsUrl, { withCredentials: true });
   }
 
   override getById(projectId: string): Observable<Project> {

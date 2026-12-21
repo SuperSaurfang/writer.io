@@ -2,7 +2,7 @@ import type { Observable } from 'rxjs';
 import type { CreateProjectRequest, Project, UpdateProjectRequest } from '@app/core/models';
 
 export abstract class ProjectsService {
-  abstract getAll(): Observable<readonly Project[]>;
+  abstract getAll(): Observable<Project[]>;
 
   abstract getById(projectId: string): Observable<Project>;
 

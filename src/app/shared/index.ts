@@ -7,3 +7,4 @@ export * from './side-bar-header/side-bar-header.component';
 export * from './user/user.component';
 export * from './quick-note/quick-note.component';
 export * from './breadcumbs/breadcumbs.component';
+export * from './project-selector/project-selector.component';

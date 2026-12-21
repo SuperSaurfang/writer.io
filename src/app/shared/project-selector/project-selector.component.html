@@ -1,0 +1,26 @@
+<span>{{ currentProject()?.name }}</span>
+
+<button matIconButton [matMenuTriggerFor]="projectMenu">
+  <mat-icon>keyboard_arrow_down</mat-icon>
+</button>
+
+<mat-menu #projectMenu>
+  @for (item of projects(); track $index) {
+    <button mat-menu-item (click)="openProject(item.id)">
+      <span class="menu-item">
+        {{ item.name }}
+
+        @if (item.id == currentProject()?.id) {
+          <mat-icon>check</mat-icon>
+        }
+      </span>
+    </button>
+  }
+
+  <mat-divider></mat-divider>
+
+  <button mat-menu-item (click)="openCreateProjectDialog()">
+    <mat-icon>add</mat-icon>
+    <span>Neues Projekt anlegen</span>
+  </button>
+</mat-menu>

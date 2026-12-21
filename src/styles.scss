@@ -92,3 +92,10 @@ body {
   > h1:first-child {
   display: none;
 }
+
+.menu-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}

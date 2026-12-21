@@ -1,13 +1,15 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MatMenu, MatMenuTrigger, MatMenuItem } from '@angular/material/menu';
 import { MatIcon } from '@angular/material/icon';
 import { AuthService } from '@app/core/services';
+import { MatDivider } from '@angular/material/divider';
 
 @Component({
   selector: 'app-user',
   templateUrl: './user.component.html',
   styleUrls: ['./user.component.scss'],
-  imports: [MatMenu, MatMenuTrigger, MatMenuItem, MatIcon],
+  imports: [MatMenu, MatMenuTrigger, MatMenuItem, MatIcon, RouterLink, MatDivider],
 })
 export class UserComponent {
   protected readonly auth = inject(AuthService);

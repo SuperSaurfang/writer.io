@@ -18,10 +18,24 @@
 </button>
 
 <mat-menu #userMenu="matMenu">
-  <button mat-menu-item routerLink="/app/projects">
-    <mat-icon aria-hidden="true">create_new_folder</mat-icon>
-    <span>Neues Projekt anlegen</span>
+
+  <button mat-menu-item>
+    <mat-icon aria-hidden="true">account_box</mat-icon>
+    <span>Mein Profil</span>
   </button>
+
+  <button mat-menu-item routerLink="/app/projects">
+    <mat-icon aria-hidden="true">folder_open</mat-icon>
+    <span>Meine Projekte</span>
+  </button>
+  
+  <button mat-menu-item>
+    <mat-icon aria-hidden="true">monitoring</mat-icon>
+    <span>Statistiken</span>
+  </button>
+
+  <mat-divider></mat-divider>
+  
   <button mat-menu-item (click)="auth.logout()">
     <mat-icon aria-hidden="true">logout</mat-icon>
     <span>Abmelden</span>
