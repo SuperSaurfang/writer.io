@@ -6,7 +6,7 @@
 
 <mat-menu #projectMenu>
   @for (item of projects(); track $index) {
-    <button mat-menu-item (click)="openProject(item.id)">
+    <button mat-menu-item (click)="openProject(item)">
       <span class="menu-item">
         {{ item.name }}
 

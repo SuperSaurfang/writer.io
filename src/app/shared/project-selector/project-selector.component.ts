@@ -3,7 +3,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
 import { MatMenu, MatMenuTrigger, MatMenuItem } from '@angular/material/menu';
 import { Project } from '@app/core/models';
-import { ProjectManagerService, ProjectSessionService, ProjectsService } from '@app/core/services';
+import { ProjectManagerService } from '@app/core/services';
 import { MatDivider } from '@angular/material/divider';
 import { CreateProjectDialog } from '@app/features/projects/create-project-dialog';
 import { MatDialog } from '@angular/material/dialog';
@@ -16,17 +16,13 @@ import { MatDialog } from '@angular/material/dialog';
 })
 export class ProjectSelectorComponent {
   private projectMangerService = inject(ProjectManagerService);
-  private projectSession = inject(ProjectSessionService);
   private dialog = inject(MatDialog);
   projects = computed(() => this.projectMangerService.projects());
 
-  currentProject = computed(() => {
-    const state = this.projectSession.state();
-    return this.projects().find((p) => p.id === state.projectId);
-  });
+  currentProject = computed(() => this.projectMangerService.currentProject());
 
-  openProject(projectId: string) {
-    this.projectSession.activateProject(projectId);
+  openProject(project: Project) {
+    this.projectMangerService.setProject(project)
   }
 
   openCreateProjectDialog() {

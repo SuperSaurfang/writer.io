@@ -23,7 +23,7 @@ import {
   MatTreeNodeToggle,
 } from '@angular/material/tree';
 import { NavigationEnd, Router } from '@angular/router';
-import { BooksService, ProjectsService, ProjectSessionService } from '@app/core/services';
+import { BooksService, ProjectsService, ProjectSessionService, ProjectManagerService } from '@app/core/services';
 import { ChaptersService } from '@app/core/services';
 import type { Book, ChapterSummary, Project } from '@app/core/models';
 import { ConfirmDeleteDialog, SideBarHeaderComponent } from '@app/shared';
@@ -90,6 +90,7 @@ export class BookOverview {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly projectsService = inject(ProjectsService);
+  private readonly projectManagerService = inject(ProjectManagerService)
   private readonly projectSession = inject(ProjectSessionService);
   private readonly booksService = inject(BooksService);
   private readonly chaptersService = inject(ChaptersService);

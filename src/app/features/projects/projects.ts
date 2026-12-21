@@ -128,6 +128,7 @@ export class Projects implements OnInit {
 
   protected openProject(project: Project): void {
     this.projectSession.activateProject(project.id);
+    this.projectManagerService.setProject(project);
   }
 
   ngOnInit(): void {

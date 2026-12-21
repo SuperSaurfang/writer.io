@@ -1,10 +1,9 @@
 import { Component, computed, DestroyRef, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { TimelineWorkspaceService } from '@app/core/services/timeline-workspace';
-import { ProjectSessionService } from '@app/core/services';
+import { ProjectManagerService } from '@app/core/services';
 import type { TimelineEvent, TimelineStoryPosition } from '@app/core/models';
 
 interface TimelineSection {
@@ -40,7 +39,7 @@ const STORY_SECTIONS: readonly Omit<TimelineSection, 'events'>[] = [
 })
 export class TimelineComponent {
   private readonly destroyRef = inject(DestroyRef);
-  private readonly projectSession = inject(ProjectSessionService);
+  private readonly projectManagerService = inject(ProjectManagerService);
   protected readonly workspace = inject(TimelineWorkspaceService);
   protected readonly sections = computed(() => {
     const events = this.workspace.events();
@@ -60,9 +59,9 @@ export class TimelineComponent {
   });
 
   constructor() {
-    const projectId = this.projectSession.state().projectId;
-    if (projectId) {
-      this.workspace.activate(projectId);
+    const project = this.projectManagerService.currentProject();
+    if (project) {
+      this.workspace.activate(project.id);
     }
 
     this.destroyRef.onDestroy(() => this.workspace.deactivate());
