@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import {
   MatDrawer,
   MatDrawerContainer,
@@ -32,7 +32,7 @@ import { ResizeDirective } from '@app/shared';
   templateUrl: './main.component.html',
   styleUrls: ['./main.component.scss'],
 })
-export class MainComponent implements OnInit {
+export class MainComponent {
   private readonly sideBarToggleService = inject(SideBarToggleService);
   private readonly auth = inject(AuthService);
   private readonly projectManager = inject(ProjectManagerService);
@@ -40,12 +40,12 @@ export class MainComponent implements OnInit {
   readonly leftSideBarOpen = computed(() => this.sideBarToggleService.isSideBarOpen().left);
   readonly rightSideBarOpen = computed(() => this.sideBarToggleService.isSideBarOpen().right);
 
-  ngOnInit(): void {
-    const currentUser = this.auth.currentUser();
-    if(!currentUser) {
-      console.log("No user found");
-    }
+  constructor() {
+    effect(() => {
+      const user = this.auth.currentUser();
+      if (!user) return; // Wartet geduldig, bis der User nach F5 geladen ist
 
-    this.projectManager.loadProject(currentUser?.lastOpenedProjectId ?? '')
+      this.projectManager.loadProject(user.lastOpenedProjectId ?? '');
+    });
   }
 }
