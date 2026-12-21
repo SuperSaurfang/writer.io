@@ -12,3 +12,4 @@ export * from './side-bar-toggle';
 export * from './timeline';
 export * from './timeline-workspace';
 export * from './project-manager';
+export * from './project-context';
