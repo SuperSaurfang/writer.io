@@ -31,10 +31,10 @@ const STORY_POSITIONS: readonly { value: TimelineStoryPosition; label: string }[
     MatSelect,
     ReactiveFormsModule,
   ],
-  templateUrl: './timeline-event-editor.component.html',
-  styleUrl: './timeline-event-editor.component.scss',
+  templateUrl: './timeline-event-inspector.component.html',
+  styleUrl: './timeline-event-inspector.component.scss',
 })
-export class TimelineEventEditorComponent {
+export class TimelineEventInspectorComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly dialog = inject(MatDialog);
   protected readonly workspace = inject(TimelineWorkspaceService);

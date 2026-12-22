@@ -33,10 +33,10 @@ const MAX_CHAT_HISTORY_LENGTH = 100_000;
     MatProgressBar,
     MatSelect,
   ],
-  templateUrl: './ai-assistant-panel.component.html',
-  styleUrl: './ai-assistant-panel.component.scss',
+  templateUrl: './ai-assistant.component.html',
+  styleUrl: './ai-assistant.component.scss',
 })
-export class AiAssistantPanelComponent {
+export class AiAssistantComponent {
   private readonly aiService = inject(AiService);
   private readonly workspace = inject(AiAssistantWorkspaceService);
   private readonly sideBarToggleService = inject(SideBarToggleService);

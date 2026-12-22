@@ -4,10 +4,10 @@ import { AiAssistantWorkspaceService } from '@app/core/services/ai-assistant-wor
 import { AiAssistantWorkspaceServiceImpl } from '@app/core/services/ai-assistant-workspace/ai-assistant-workspace.service';
 import { AiService } from '@app/core/services/ai';
 import { SideBarToggleService } from '@app/core/services';
-import { AiAssistantPanelComponent } from './ai-assistant-panel.component';
+import { AiAssistantComponent } from './ai-assistant.component';
 
 describe('AiAssistantPanelComponent', () => {
-  let fixture: ComponentFixture<AiAssistantPanelComponent>;
+  let fixture: ComponentFixture<AiAssistantComponent>;
   let workspace: AiAssistantWorkspaceService;
   const aiService = {
     getModels: vi.fn(() =>
@@ -43,7 +43,7 @@ describe('AiAssistantPanelComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [AiAssistantPanelComponent],
+      imports: [AiAssistantComponent],
       providers: [
         { provide: AiAssistantWorkspaceService, useValue: workspace },
         { provide: AiService, useValue: aiService },
@@ -51,7 +51,7 @@ describe('AiAssistantPanelComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(AiAssistantPanelComponent);
+    fixture = TestBed.createComponent(AiAssistantComponent);
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();

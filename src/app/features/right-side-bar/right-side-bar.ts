@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { SideBarToggleService } from '@app/core/services';
-import { AiAssistantPanelComponent } from '@app/features/ai-assistant/ai-assistant-panel.component';
-import { TimelineEventEditorComponent } from '@app/features/timeline/timeline-event-editor.component';
+import { AiAssistantComponent } from './ai-assistant';
+import { TimelineEventInspectorComponent } from './timeline-event-inspector';
 
 @Component({
   selector: 'app-right-side-bar',
-  imports: [AiAssistantPanelComponent, TimelineEventEditorComponent],
+  imports: [AiAssistantComponent, TimelineEventInspectorComponent],
   templateUrl: './right-side-bar.html',
   styleUrl: './right-side-bar.scss',
 })
