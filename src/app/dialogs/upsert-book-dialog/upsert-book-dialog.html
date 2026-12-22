@@ -42,7 +42,6 @@
   <app-dialog-actions
     [primaryLabel]="data.book ? 'Änderungen speichern' : 'Buch erstellen'"
     [pendingLabel]="data.book ? 'Wird gespeichert …' : 'Wird erstellt …'"
-    [isBusy]="isSaving()"
     [isDisabled]="bookForm().invalid()"
     (confirm)="save()"
     (cancel)="cancel()"

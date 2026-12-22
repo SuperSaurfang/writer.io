@@ -28,7 +28,6 @@ import { ChaptersService } from '@app/core/services';
 import type { Book, ChapterSummary, Project } from '@app/core/models';
 import { ConfirmDeleteDialog, SideBarHeaderComponent } from '@app/shared';
 import type { ConfirmDeleteDialogData } from '@app/shared';
-import { BookExportDialog } from './dialogs/book-export-dialog';
 import {
   catchError,
   distinctUntilChanged,
@@ -42,8 +41,7 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
-import { CreateChapterDialog } from './dialogs/create-chapter-dialog';
-import { CreateBookDialog } from './dialogs/create-book-dialog';
+import { UpsertBookDialog, CreateChapterDialog, BookExportDialog } from '@app/dialogs';
 
 type ChapterTreeNode = {
   id: string;
@@ -217,7 +215,7 @@ export class BookOverview {
 
     this.bookActionError.set(null);
     this.dialog
-      .open<CreateBookDialog, { projectId: string; projectName: string }, Book>(CreateBookDialog, {
+      .open<UpsertBookDialog, { projectId: string; projectName: string }, Book>(UpsertBookDialog, {
         data: { projectId, projectName: project.name },
         width: '560px',
         maxWidth: 'calc(100vw - 32px)',
@@ -240,8 +238,8 @@ export class BookOverview {
 
     this.bookActionError.set(null);
     this.dialog
-      .open<CreateBookDialog, { projectId: string; projectName: string; book: Book }, Book>(
-        CreateBookDialog,
+      .open<UpsertBookDialog, { projectId: string; projectName: string; book: Book }, Book>(
+        UpsertBookDialog,
         {
           data: { projectId, projectName: project.name, book },
           width: '560px',

@@ -5,7 +5,7 @@ import { MatMenu, MatMenuTrigger, MatMenuItem } from '@angular/material/menu';
 import { Project } from '@app/core/models';
 import { ProjectManagerService } from '@app/core/services';
 import { MatDivider } from '@angular/material/divider';
-import { CreateProjectDialog } from '@app/features/projects/create-project-dialog';
+import { UpsertProjectDialog } from '@app/dialogs';
 import { MatDialog } from '@angular/material/dialog';
 
 @Component({
@@ -27,7 +27,7 @@ export class ProjectSelectorComponent {
 
   openCreateProjectDialog() {
     this.dialog
-      .open<CreateProjectDialog, void, Project>(CreateProjectDialog, {
+      .open<UpsertProjectDialog, void, Project>(UpsertProjectDialog, {
         width: '560px',
         maxWidth: 'calc(100vw - 32px)',
       })

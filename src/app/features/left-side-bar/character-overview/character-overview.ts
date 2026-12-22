@@ -21,8 +21,8 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
-import { CreateCharacterDialog } from './dialogs/create-character-dialog';
-import type { CreateCharacterDialogData } from './dialogs/create-character-dialog';
+import { CreateCharacterDialog } from '@app/dialogs';
+import type { CreateCharacterDialogData } from '@app/dialogs';
 
 @Component({
   selector: 'app-character-overview',

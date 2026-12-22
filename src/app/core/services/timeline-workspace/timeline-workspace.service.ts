@@ -1,8 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { BooksService } from '@app/core/services/books';
 import { CharactersService } from '@app/core/services/characters';
-import { SideBarToggleService } from '@app/core/services/side-bar-toggle';
-import { TimelineService } from '@app/core/services/timeline';
+import { TimelineService, AiAssistantWorkspaceService, SideBarToggleService } from '@app/core/services';
 import type {
   Book,
   Character,
@@ -13,7 +12,6 @@ import type {
 } from '@app/core/models';
 import { forkJoin, Subscription } from 'rxjs';
 import { TimelineWorkspaceService } from './timeline-workspace-service';
-import { AiAssistantWorkspaceService } from '../ai-assistant-workspace';
 
 @Injectable()
 export class TimelineWorkspaceServiceImpl extends TimelineWorkspaceService {

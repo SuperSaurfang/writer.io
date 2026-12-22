@@ -1,7 +1,7 @@
 import { createComponent, Directive, ElementRef, EnvironmentInjector, inject, Input, OnChanges, OnDestroy } from '@angular/core';
 import { MatDrawerContainer } from '@angular/material/sidenav';
 import { Subscription } from 'rxjs';
-import { ResizeControlComponent } from '../resize-control/resize-control.component';
+import { ResizeControlComponent } from '@app/shared/resize-control';
 
 @Directive({
   selector: '[appResize]',

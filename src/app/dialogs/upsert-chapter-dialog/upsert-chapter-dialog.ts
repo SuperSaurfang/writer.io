@@ -33,7 +33,7 @@ export interface CreateChapterDialogData {
     DialogActions,
     DialogError,
   ],
-  templateUrl: './create-chapter-dialog.html',
+  templateUrl: './upsert-chapter-dialog.html',
 })
 export class CreateChapterDialog {
   private readonly formBuilder = inject(FormBuilder);

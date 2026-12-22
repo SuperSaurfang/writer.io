@@ -63,12 +63,12 @@ export interface CharacterRelationDialogResult {
     MatOption,
     MatSelect,
   ],
-  templateUrl: './character-relation-dialog.html',
+  templateUrl: './upsert-character-relation-dialog.html',
 })
-export class CharacterRelationDialog {
+export class UpsertCharacterRelationDialog {
   protected readonly data = inject<CharacterRelationDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(
-    MatDialogRef<CharacterRelationDialog, CharacterRelationDialogResult>,
+    MatDialogRef<UpsertCharacterRelationDialog, CharacterRelationDialogResult>,
   );
   private readonly formModel = signal<CharacterRelationDraft>(createInitialDraft(this.data));
 

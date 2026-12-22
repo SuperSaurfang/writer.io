@@ -16,8 +16,7 @@ import {
 import type { Book, Project } from '@app/core/models';
 import { ConfirmDeleteDialog } from '@app/shared';
 import type { ConfirmDeleteDialogData } from '@app/shared';
-import { CreateProjectDialog } from './create-project-dialog';
-import { CreateBookDialog } from '@app/features/left-side-bar/book-overview/dialogs/create-book-dialog';
+import { UpsertProjectDialog, UpsertBookDialog } from '@app/dialogs';
 
 @Component({
   selector: 'app-projects',
@@ -86,7 +85,7 @@ export class Projects implements OnInit {
 
   protected openCreateBookDialog(project: Project): void {
     this.dialog
-      .open<CreateBookDialog, { projectId: string; projectName: string }, Book>(CreateBookDialog, {
+      .open<UpsertBookDialog, { projectId: string; projectName: string }, Book>(UpsertBookDialog, {
         data: { projectId: project.id, projectName: project.name },
         width: '560px',
         maxWidth: 'calc(100vw - 32px)',
@@ -105,10 +104,10 @@ export class Projects implements OnInit {
   protected openEditBookDialog(project: Project, book: Book): void {
     this.dialog
       .open<
-        CreateBookDialog,
+        UpsertBookDialog,
         { projectId: string; projectName: string; book: Book },
         Book
-      >(CreateBookDialog, {
+      >(UpsertBookDialog, {
         data: { projectId: project.id, projectName: project.name, book },
         width: '560px',
         maxWidth: 'calc(100vw - 32px)',
@@ -138,7 +137,7 @@ export class Projects implements OnInit {
 
   protected openCreateDialog(): void {
     this.dialog
-      .open<CreateProjectDialog, void, Project>(CreateProjectDialog, {
+      .open<UpsertProjectDialog, void, Project>(UpsertProjectDialog, {
         width: '560px',
         maxWidth: 'calc(100vw - 32px)',
       })
@@ -152,7 +151,7 @@ export class Projects implements OnInit {
 
   protected openEditDialog(project: Project): void {
     this.dialog
-      .open<CreateProjectDialog, Project, Project>(CreateProjectDialog, {
+      .open<UpsertProjectDialog, Project, Project>(UpsertProjectDialog, {
         data: project,
         width: '560px',
         maxWidth: 'calc(100vw - 32px)',

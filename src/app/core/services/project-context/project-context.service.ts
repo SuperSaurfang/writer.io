@@ -1,10 +1,9 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { BookManager, ProjectContextService } from './project-context-service';
-import { BooksService } from '../books';
+import { BooksService, ProjectManagerService } from '@app/core/services';
 import { BookRequest } from '@app/core/models';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
-import { ProjectManagerService } from '../project-manager';
 
 @Injectable()
 export class ProjectContextServiceImpl extends ProjectContextService{

@@ -48,13 +48,12 @@ import {
   of,
   tap,
 } from 'rxjs';
-import { CharacterRelationDialog } from './dialogs/character-relation-dialog';
+import { UpsertCharacterRelationDialog, CreateCustomFieldDialog } from '@app/dialogs';
 import type {
   CharacterRelationDialogData,
   CharacterRelationDialogResult,
-} from './dialogs/character-relation-dialog';
-import { CreateCustomFieldDialog } from './dialogs/create-custom-field-dialog';
-import type { CreateCustomFieldDialogResult } from './dialogs/create-custom-field-dialog';
+  CreateCustomFieldDialogResult
+} from '@app/dialogs';
 
 interface CharacterFormModel {
   firstName: string;
@@ -356,8 +355,8 @@ export class CharacterDetail {
       (item) => item.id !== currentCharacter.id,
     );
     this.dialog
-      .open<CharacterRelationDialog, CharacterRelationDialogData, CharacterRelationDialogResult>(
-        CharacterRelationDialog,
+      .open<UpsertCharacterRelationDialog, CharacterRelationDialogData, CharacterRelationDialogResult>(
+        UpsertCharacterRelationDialog,
         {
           data: { currentCharacter, characters },
           width: '560px',
@@ -414,8 +413,8 @@ export class CharacterDetail {
     }
 
     this.dialog
-      .open<CharacterRelationDialog, CharacterRelationDialogData, CharacterRelationDialogResult>(
-        CharacterRelationDialog,
+      .open<UpsertCharacterRelationDialog, CharacterRelationDialogData, CharacterRelationDialogResult>(
+        UpsertCharacterRelationDialog,
         {
           data: {
             currentCharacter,

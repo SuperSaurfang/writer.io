@@ -33,10 +33,10 @@ type ProjectFormModel = {
     DialogError,
     FormField,
   ],
-  templateUrl: './create-project-dialog.html',
+  templateUrl: './upsert-project-dialog.html',
 })
-export class CreateProjectDialog {
-  private readonly dialogRef: MatDialogRef<CreateProjectDialog, Project> = inject(MatDialogRef<CreateProjectDialog, Project>);
+export class UpsertProjectDialog {
+  private readonly dialogRef: MatDialogRef<UpsertProjectDialog, Project> = inject(MatDialogRef<UpsertProjectDialog, Project>);
   protected readonly project = inject<Project | null>(MAT_DIALOG_DATA, { optional: true });
   private readonly formModel = signal<ProjectFormModel>({
     projectName: this.project?.name ?? '',

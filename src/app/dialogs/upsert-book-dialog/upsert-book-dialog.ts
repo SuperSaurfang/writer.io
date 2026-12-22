@@ -41,18 +41,17 @@ export interface DialogData {
     DialogError,
     FormField
 ],
-  templateUrl: './create-book-dialog.html',
-  styleUrl: './create-book-dialog.scss',
+  templateUrl: './upsert-book-dialog.html',
+  styleUrl: './upsert-book-dialog.scss',
 })
-export class CreateBookDialog {
-  private readonly dialogRef: MatDialogRef<CreateBookDialog, Book>  = inject(MatDialogRef<CreateBookDialog, Book>);
+export class UpsertBookDialog {
+  private readonly dialogRef: MatDialogRef<UpsertBookDialog, Book>  = inject(MatDialogRef<UpsertBookDialog, Book>);
   protected readonly data = inject<DialogData>(MAT_DIALOG_DATA);
   private bookFormModel = signal<BookFormModel>({
     title: this.data.book?.title ?? '',
     coverImage: this.data.book?.coverImage ?? '',
     description: this.data.book?.description ?? ''
   });
-  protected readonly isSaving = signal(false);
   protected readonly error = signal<string | null>(null);
   bookForm = form(this.bookFormModel, (schemaPath) => {
     required(schemaPath.title, {message: ''})
@@ -86,7 +85,7 @@ export class CreateBookDialog {
   }
 
   protected save(): void {
-    if (this.bookForm().invalid() || this.isSaving()) {
+    if (this.bookForm().invalid()) {
       this.bookForm().markAsTouched();
       return;
     }

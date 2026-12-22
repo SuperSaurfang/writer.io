@@ -1,7 +1,7 @@
 import { inject, Injectable, signal, Signal } from '@angular/core';
 import { Project } from '@app/core/models';
 import { ProjectManagerService } from './project-manager-service';
-import { ProjectsService } from '../projects';
+import { ProjectsService } from '@app/core/services';
 
 @Injectable()
 export class ProjectManagerServiceImpl extends ProjectManagerService {
