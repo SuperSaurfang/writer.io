@@ -1,0 +1,26 @@
+<span>{{ current()?.title }}</span>
+
+<button matIconButton [matMenuTriggerFor]="bookMenu">
+  <mat-icon>keyboard_arrow_down</mat-icon>
+</button>
+
+<mat-menu #bookMenu>
+  @for (item of books(); track $index) {
+    <button mat-menu-item (click)="selectBook(item.id)">
+      <span class="menu-item">
+        {{ item.title }}
+
+        @if (item.id == current()?.id) {
+          <mat-icon>check</mat-icon>
+        }
+      </span>
+    </button>
+  }
+
+  <mat-divider></mat-divider>
+
+  <button mat-menu-item (click)="openCreateBookDialog()">
+    <mat-icon>add</mat-icon>
+    <span>Neues Buch anlegen</span>
+  </button>
+</mat-menu>

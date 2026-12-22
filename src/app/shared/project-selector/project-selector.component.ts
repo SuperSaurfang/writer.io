@@ -17,9 +17,9 @@ import { MatDialog } from '@angular/material/dialog';
 export class ProjectSelectorComponent {
   private projectMangerService = inject(ProjectManagerService);
   private dialog = inject(MatDialog);
-  projects = computed(() => this.projectMangerService.projects());
-
-  currentProject = computed(() => this.projectMangerService.currentProject());
+  
+  projects = this.projectMangerService.projects;
+  currentProject = this.projectMangerService.currentProject;
 
   openProject(project: Project) {
     this.projectMangerService.setProject(project)

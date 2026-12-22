@@ -1,5 +1,5 @@
 import { Component, computed, OnInit } from '@angular/core';
-import { ProjectSelectorComponent } from '@app/shared';
+import { ProjectSelectorComponent, BookSelectorComponent } from '@app/shared';
 
 type BreadcrumbItem =
   | { type: 'text'; label: string }
@@ -10,7 +10,7 @@ type BreadcrumbItem =
   selector: 'app-breadcumbs',
   templateUrl: './breadcumbs.component.html',
   styleUrls: ['./breadcumbs.component.scss'],
-  imports: [ProjectSelectorComponent],
+  imports: [ProjectSelectorComponent, BookSelectorComponent],
 })
 export class BreadcumbsComponent implements OnInit {
   breadcrumbs = computed<BreadcrumbItem[]>(() => {
