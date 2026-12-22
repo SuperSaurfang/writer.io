@@ -13,6 +13,7 @@ import { LeftSideBar } from '@app/features/left-side-bar';
 import { MainSection } from '@app/features/main-section';
 import { RightSideBar } from '@app/features/right-side-bar';
 import { ResizeDirective } from '@app/shared';
+import { DebugContextInspectorComponent } from '../debug-context-inspector/debug-context-inspector.component';
 
 @Component({
   selector: 'app-main',
@@ -28,7 +29,8 @@ import { ResizeDirective } from '@app/shared';
     MainSection,
     RightSideBar,
     ResizeDirective,
-  ],
+    DebugContextInspectorComponent
+],
   templateUrl: './main.component.html',
   styleUrls: ['./main.component.scss'],
 })

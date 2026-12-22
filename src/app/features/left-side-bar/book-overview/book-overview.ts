@@ -25,7 +25,7 @@ import {
 import { NavigationEnd, Router } from '@angular/router';
 import { BooksService, ProjectsService, ProjectSessionService, ProjectManagerService, ProjectContextService } from '@app/core/services';
 import { ChaptersService } from '@app/core/services';
-import type { Book, ChapterSummary, Project } from '@app/core/models';
+import type { Book, BookRequest, ChapterRequest, ChapterSummary, Project } from '@app/core/models';
 import { ConfirmDeleteDialog, SideBarHeaderComponent } from '@app/shared';
 import type { ConfirmDeleteDialogData } from '@app/shared';
 import {
@@ -41,7 +41,7 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
-import { UpsertBookDialog, CreateChapterDialog, BookExportDialog } from '@app/dialogs';
+import { UpsertBookDialog, UpsertChapterDialog, BookExportDialog } from '@app/dialogs';
 
 type ChapterTreeNode = {
   id: string;
@@ -99,7 +99,10 @@ export class BookOverview {
 
   protected readonly projectId = signal<string | null>(null);
   protected readonly project = signal<Project | null>(null);
-  protected readonly books = signal<readonly Book[]>([]);
+  protected readonly books = computed(() => { 
+    console.log(this.projectContextService.book.list());
+    return this.projectContextService.book.list()}
+  );
   protected readonly bookTreeData = computed<ProjectTreeNode[]>(() =>
     this.books().map((book) => ({
       id: book.id,
@@ -125,16 +128,12 @@ export class BookOverview {
   protected readonly error = signal<string | null>(null);
   protected readonly lastOpenedProjectError = signal<string | null>(null);
   protected readonly bookActionError = signal<string | null>(null);
-  protected readonly isDeletingBook = signal(false);
+  protected readonly isDeletingBook = computed(() => this.projectContextService.book.isLoading());
   protected readonly isDeletingChapter = signal(false);
   protected readonly isReorderingChapters = signal(false);
   hasChild = (_: number, node: ProjectTreeNode) => node.kind === 'book' && node.children.length > 0;
 
   constructor() {
-    this.chaptersService.chapterTitleUpdates$
-      .pipe(takeUntilDestroyed())
-      .subscribe((chapter) => this.updateChapterSummary(chapter));
-
     const activeProjectIds = this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       map(() => this.getActiveProjectId()),
@@ -170,7 +169,6 @@ export class BookOverview {
         tap((projectId) => {
           this.projectId.set(projectId);
           this.project.set(null);
-          this.books.set([]);
           this.error.set(null);
           this.isLoading.set(projectId !== null);
         }),
@@ -197,7 +195,6 @@ export class BookOverview {
         }
 
         this.project.set(overview.project);
-        this.books.set(overview.books);
         this.isLoading.set(false);
       });
   }
@@ -215,7 +212,7 @@ export class BookOverview {
 
     this.bookActionError.set(null);
     this.dialog
-      .open<UpsertBookDialog, { projectId: string; projectName: string }, Book>(UpsertBookDialog, {
+      .open<UpsertBookDialog, { projectId: string; projectName: string }, BookRequest>(UpsertBookDialog, {
         data: { projectId, projectName: project.name },
         width: '560px',
         maxWidth: 'calc(100vw - 32px)',
@@ -223,7 +220,7 @@ export class BookOverview {
       .afterClosed()
       .subscribe((book) => {
         if (book) {
-          this.books.update((books) => [...books, book]);
+          this.projectContextService.book.create(book)
         }
       });
   }
@@ -238,7 +235,7 @@ export class BookOverview {
 
     this.bookActionError.set(null);
     this.dialog
-      .open<UpsertBookDialog, { projectId: string; projectName: string; book: Book }, Book>(
+      .open<UpsertBookDialog, { projectId: string; projectName: string; book: Book }, BookRequest>(
         UpsertBookDialog,
         {
           data: { projectId, projectName: project.name, book },
@@ -249,11 +246,7 @@ export class BookOverview {
       .afterClosed()
       .subscribe((updatedBook) => {
         if (updatedBook) {
-          this.books.update((books) =>
-            books.map((currentBook) =>
-              currentBook.id === updatedBook.id ? updatedBook : currentBook,
-            ),
-          );
+          this.projectContextService.book.update(book.id, updatedBook)
         }
       });
   }
@@ -268,10 +261,10 @@ export class BookOverview {
     this.bookActionError.set(null);
     this.dialog
       .open<
-        CreateChapterDialog,
+        UpsertChapterDialog,
         { projectId: string; bookId: string; bookTitle: string },
-        ChapterSummary
-      >(CreateChapterDialog, {
+        ChapterRequest
+      >(UpsertChapterDialog, {
         data: { projectId, bookId: book.id, bookTitle: book.title },
         width: '560px',
         maxWidth: 'calc(100vw - 32px)',
@@ -281,38 +274,7 @@ export class BookOverview {
         if (!chapter) {
           return;
         }
-
-        this.books.update((books) =>
-          books.map((currentBook) =>
-            currentBook.id === chapter.bookId
-              ? { ...currentBook, chapters: [...currentBook.chapters, chapter] }
-              : currentBook,
-          ),
-        );
-
-        afterNextRender(
-          () => {
-            const bookTreeNode = this.bookTreeData().find(
-              (node): node is BookTreeNode => node.kind === 'book' && node.id === chapter.bookId,
-            );
-            if (bookTreeNode) {
-              this.bookTree()?.expand(bookTreeNode);
-            }
-          },
-          { injector: this.injector },
-        );
-
-        this.projectSession.selectChapter(chapter.bookId, chapter.id);
-        void this.router
-          .navigateByUrl(
-            '/app/write',
-          )
-          .catch((error: unknown) => {
-            console.error('Erstelltes Kapitel konnte nicht geöffnet werden.', error);
-            this.bookActionError.set(
-              'Das Kapitel wurde erstellt, konnte aber nicht geöffnet werden.',
-            );
-          });
+        this.projectContextService.book.chapter.create(chapter);
       });
   }
 
@@ -347,15 +309,15 @@ export class BookOverview {
     this.bookActionError.set(null);
     this.dialog
       .open<
-        CreateChapterDialog,
+        UpsertChapterDialog,
         {
           projectId: string;
           bookId: string;
           bookTitle: string;
           chapter: Pick<ChapterSummary, 'id' | 'title'>;
         },
-        ChapterSummary
-      >(CreateChapterDialog, {
+        ChapterRequest
+      >(UpsertChapterDialog, {
         data: {
           projectId,
           bookId: book.id,
@@ -368,7 +330,7 @@ export class BookOverview {
       .afterClosed()
       .subscribe((updatedChapter) => {
         if (updatedChapter) {
-          this.updateChapterSummary(updatedChapter);
+          this.projectContextService.book.chapter.update(chapterNode.id, updatedChapter)
         }
       });
   }
@@ -391,60 +353,8 @@ export class BookOverview {
           return;
         }
 
-        this.bookActionError.set(null);
-        this.isDeletingChapter.set(true);
-        this.chaptersService.delete(projectId, book.id, chapterNode.id).subscribe({
-          next: () => {
-            this.books.update((books) =>
-              books.map((currentBook) =>
-                currentBook.id === book.id
-                  ? {
-                      ...currentBook,
-                      chapters: currentBook.chapters.filter(
-                        (chapter) => chapter.id !== chapterNode.id,
-                      ),
-                    }
-                  : currentBook,
-              ),
-            );
-            this.isDeletingChapter.set(false);
-
-            if (this.router.url.includes(`/books/${book.id}/chapters/${chapterNode.id}`)) {
-              this.projectSession.clearChapter();
-              void this.router
-                .navigateByUrl('/app/write')
-                .catch((error: unknown) => {
-                  console.error('Gelöschtes Kapitel konnte nicht verlassen werden.', error);
-                  this.bookActionError.set(
-                    'Das Kapitel wurde gelöscht, die Editoransicht konnte aber nicht verlassen werden.',
-                  );
-                });
-            }
-          },
-          error: (error: unknown) => {
-            console.error('Kapitel konnte nicht gelöscht werden.', error);
-            this.bookActionError.set(
-              'Das Kapitel konnte nicht gelöscht werden. Bitte versuche es erneut.',
-            );
-            this.isDeletingChapter.set(false);
-          },
-        });
+        this.projectContextService.book.chapter.delete(chapterNode.id);
       });
-  }
-
-  private updateChapterSummary(chapter: ChapterSummary): void {
-    this.books.update((books) =>
-      books.map((book) =>
-        book.id === chapter.bookId
-          ? {
-              ...book,
-              chapters: book.chapters.map((currentChapter) =>
-                currentChapter.id === chapter.id ? chapter : currentChapter,
-              ),
-            }
-          : book,
-      ),
-    );
   }
 
   protected openChapter(chapterNode: ChapterTreeNode): void {
@@ -559,34 +469,34 @@ export class BookOverview {
     }
 
     this.isReorderingChapters.set(true);
-    this.books.update((books) =>
-      books.map((currentBook) =>
-        currentBook.id === book.id ? { ...currentBook, chapters: orderedChapters } : currentBook,
-      ),
-    );
+    // this.books.update((books) =>
+    //   books.map((currentBook) =>
+    //     currentBook.id === book.id ? { ...currentBook, chapters: orderedChapters } : currentBook,
+    //   ),
+    // );
     this.chaptersService.reorder(projectId, book.id, orderedChapterIds).subscribe({
       next: () => this.isReorderingChapters.set(false),
       error: (error: unknown) => {
         console.error('Kapitelreihenfolge konnte nicht gespeichert werden.', error);
         const originalChapterIds = new Set(currentChapterIds);
-        this.books.update((books) =>
-          books.map((currentBook) => {
-            if (currentBook.id !== book.id) {
-              return currentBook;
-            }
+        // this.books.update((books) =>
+        //   books.map((currentBook) => {
+        //     if (currentBook.id !== book.id) {
+        //       return currentBook;
+        //     }
 
-            const currentChaptersById = new Map(
-              currentBook.chapters.map((chapter) => [chapter.id, chapter]),
-            );
-            const restoredChapters = currentChapterIds
-              .map((chapterId) => currentChaptersById.get(chapterId))
-              .filter((chapter): chapter is ChapterSummary => chapter !== undefined);
-            const addedChapters = currentBook.chapters.filter(
-              (chapter) => !originalChapterIds.has(chapter.id),
-            );
-            return { ...currentBook, chapters: [...restoredChapters, ...addedChapters] };
-          }),
-        );
+        //     const currentChaptersById = new Map(
+        //       currentBook.chapters.map((chapter) => [chapter.id, chapter]),
+        //     );
+        //     const restoredChapters = currentChapterIds
+        //       .map((chapterId) => currentChaptersById.get(chapterId))
+        //       .filter((chapter): chapter is ChapterSummary => chapter !== undefined);
+        //     const addedChapters = currentBook.chapters.filter(
+        //       (chapter) => !originalChapterIds.has(chapter.id),
+        //     );
+        //     return { ...currentBook, chapters: [...restoredChapters, ...addedChapters] };
+        //   }),
+        // );
         this.isReorderingChapters.set(false);
         this.bookActionError.set(
           'Die Kapitelreihenfolge konnte nicht gespeichert werden. Die vorherige Reihenfolge wurde wiederhergestellt.',
@@ -614,21 +524,7 @@ export class BookOverview {
         }
 
         this.bookActionError.set(null);
-        this.isDeletingBook.set(true);
         this.projectContextService.book.delete(book.id);
-        this.booksService.delete(projectId, book.id).subscribe({
-          next: () => {
-            this.books.update((books) => books.filter((currentBook) => currentBook.id !== book.id));
-            this.isDeletingBook.set(false);
-          },
-          error: (error: unknown) => {
-            console.error('Buch konnte nicht gelöscht werden.', error);
-            this.bookActionError.set(
-              'Das Buch konnte nicht gelöscht werden. Bitte versuche es erneut.',
-            );
-            this.isDeletingBook.set(false);
-          },
-        });
       });
   }
 

@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
@@ -9,16 +9,9 @@ import {
 } from '@angular/material/dialog';
 import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { BooksService } from '@app/core/services';
 import type { Book, BookRequest } from '@app/core/models';
 import { DialogActions, DialogError } from '@app/shared';
 import { form, maxLength, pattern, required, FormField } from '@angular/forms/signals';
-
-export interface BookFormModel {
-  title: string;
-  description: string;
-  coverImage: string;
-}
 
 export interface DialogData {
   projectName: string;
@@ -45,19 +38,19 @@ export interface DialogData {
   styleUrl: './upsert-book-dialog.scss',
 })
 export class UpsertBookDialog {
-  private readonly dialogRef: MatDialogRef<UpsertBookDialog, Book>  = inject(MatDialogRef<UpsertBookDialog, Book>);
+  private readonly dialogRef: MatDialogRef<UpsertBookDialog, BookRequest>  = inject(MatDialogRef<UpsertBookDialog, BookRequest>);
   protected readonly data = inject<DialogData>(MAT_DIALOG_DATA);
-  private bookFormModel = signal<BookFormModel>({
+  private bookFormModel = signal<BookRequest>({
     title: this.data.book?.title ?? '',
     coverImage: this.data.book?.coverImage ?? '',
     description: this.data.book?.description ?? ''
   });
   protected readonly error = signal<string | null>(null);
   bookForm = form(this.bookFormModel, (schemaPath) => {
-    required(schemaPath.title, {message: ''})
-    pattern(schemaPath.title, /\S/, {message: ''})
-    maxLength(schemaPath.title, 200, {message: ''})
-    maxLength(schemaPath.description, 4000, {message: ''})
+    required(schemaPath.title, {message: 'Bitte gib einen Buchtitel ein'})
+    pattern(schemaPath.title, /\S/, {message: 'Bitte gib einen Buchtitel ein'})
+    maxLength(schemaPath.title, 200, {message: 'Der Titel darf höchstens 200 Zeichen lang sein.'})
+    maxLength(schemaPath.description, 4000, {message: 'Die Beschreibung darf höchstens 4000 Zeichen lang sein.'})
   })
 
   protected selectCover(event: Event): void {
@@ -89,16 +82,7 @@ export class UpsertBookDialog {
       this.bookForm().markAsTouched();
       return;
     }
-    this.dialogRef.close({
-      id: this.data.book?.id ?? '',
-      projectId: this.data.book?.projectId ?? '',
-      chapters: this.data.book?.chapters ?? [],
-      createdAt: this.data.book?.createdAt ?? '',
-      lastEditedAt: this.data.book?.lastEditedAt ?? '',
-      title: this.bookForm().value().title,
-      description: this.bookForm().value().description,
-      coverImage: this.bookForm().value().coverImage
-    })
+    this.dialogRef.close(this.bookForm().value())
   }
 
   protected cancel(): void {

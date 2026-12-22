@@ -1,0 +1,51 @@
+@if (devMode) {
+      <button class="debug-toggle" (click)="isOpen.set(!isOpen())">
+        🐞 Context
+      </button>
+
+      @if (isOpen()) {
+        <aside class="debug-panel">
+          <header>
+            <strong>ProjectContext Inspector</strong>
+            <button (click)="isOpen.set(false)">✕</button>
+          </header>
+
+          <section>
+            <h4>Aktiver State</h4>
+            <ul>
+              <li><strong>Projekt:</strong> {{ ctx.currentProject()?.name ?? 'null' }} ({{ ctx.currentProject()?.id ?? '-' }})</li>
+              <li><strong>Buch:</strong> {{ ctx.book.current()?.title ?? 'null' }} ({{ ctx.book.current()?.id ?? '-' }})</li>
+              <li><strong>Kapitel:</strong> {{ ctx.book.chapter.current()?.title ?? 'null' }}</li>
+              <li><strong>Loading:</strong> Bücher={{ ctx.book.isLoading() }} | Kapitel={{ ctx.book.chapter.isLoading() }}</li>
+            </ul>
+          </section>
+
+          <section>
+            <h4>Projekte</h4>
+            <div class="actions">
+              @for (p of manager.projects(); track p.id) {
+                <button (click)="manager.setProject(p)">Projekt: {{ p.name }}</button>
+              }
+              
+            </div>
+            <h4>Bücher</h4>
+            <div class="actions">
+              @for (b of ctx.book.list(); track b.id) {
+                <button (click)="ctx.book.select(b.id)">Buch: {{ b.title }}</button>
+              }
+            </div>
+            <h4>Chapter</h4>
+            <div class="actions">
+              @for (c of ctx.book.current()?.chapters; track c.id) {
+                <button (click)="ctx.book.chapter.select(c.id)">{{c.title}}</button>
+              }
+            </div>
+          </section>
+
+          <details>
+            <summary>Raw JSON (Current Chapter)</summary>
+            <pre>{{ ctx.book.chapter.current() | json }}</pre>
+          </details>
+        </aside>
+      }
+    }

@@ -2,28 +2,22 @@
   {{ data.chapter ? 'Kapitel bearbeiten' : 'Kapitel für ' + data.bookTitle + ' anlegen' }}
 </h2>
 
-<form [formGroup]="form" (ngSubmit)="save()">
+<form>
   <mat-dialog-content class="dialog-form-content">
     <mat-form-field appearance="outline">
       <mat-label>Titel in der Übersicht</mat-label>
-      <input matInput formControlName="title" maxlength="200" required />
-      <mat-hint>Der Titel ist unabhängig von Überschriften im Markdown-Text.</mat-hint>
-      @if (form.controls.title.hasError('required') || form.controls.title.hasError('pattern')) {
-        <mat-error>Bitte gib einen Kapiteltitel ein.</mat-error>
-      } @else if (form.controls.title.hasError('maxlength')) {
-        <mat-error>Der Titel darf höchstens 200 Zeichen lang sein.</mat-error>
+      <input matInput [formField]="chapterForm.title"/>
+      @for (error of chapterForm().errors(); track error) {
+        <mat-error>{{error.message}}</mat-error>
       }
     </mat-form-field>
-
-    <app-dialog-error [message]="error()" />
   </mat-dialog-content>
 
   <app-dialog-actions
     [primaryLabel]="data.chapter ? 'Änderungen speichern' : 'Kapitel anlegen'"
     [pendingLabel]="data.chapter ? 'Wird gespeichert …' : 'Wird erstellt …'"
-    [isBusy]="isSaving()"
-    [isDisabled]="form.invalid"
-    [submitForm]="true"
+    [isDisabled]="chapterForm().invalid()"
     (cancel)="cancel()"
+    (confirm)="save()"
   />
 </form>

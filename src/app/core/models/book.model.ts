@@ -13,6 +13,6 @@ export interface Book {
 
 export interface BookRequest {
   title: string;
-  description: string | null;
+  description: string;
   coverImage: string | null;
 }
