@@ -1,31 +1,7 @@
 <section class="editor-page" aria-label="Geschichte schreiben">
-  @if (chapterLoadError(); as error) {
-    <div class="editor-message editor-error" role="alert">
-      <p>{{ error }}</p>
-      <button matButton type="button" (click)="retryChapter()">Erneut versuchen</button>
-    </div>
-  } @else if (isLoadingChapter()) {
-    <p class="editor-status" role="status">Kapitel wird geladen...</p>
-  }
-
-  @if (editorError(); as error) {
-    <p class="editor-error" role="alert">{{ error }}</p>
-  } @else if (!editorReady() && !isLoadingChapter() && !chapterLoadError()) {
-    <p class="editor-status" role="status">Editor wird geladen...</p>
-  }
-
-  <div
-    class="editor-content"
-    [class.has-chapter-title]="chapter() !== null"
-    [class.has-matching-chapter-heading]="markdownHeadingMatchesTitle()"
-    [hidden]="isLoadingChapter() || chapterLoadError() !== null || editorError() !== null"
-  >
+  <div class="editor-content" [class.has-chapter-title]="chapter() !== null">
     <div class="editor-actions" aria-label="Editoraktionen">
-      <mat-form-field
-        appearance="outline"
-        class="spellcheck-language"
-        subscriptSizing="dynamic"
-      >
+      <mat-form-field appearance="outline" class="spellcheck-language" subscriptSizing="dynamic">
         <mat-label>Sprache</mat-label>
         <mat-select
           [value]="spellcheckLanguage()"
@@ -45,8 +21,6 @@
       <button
         type="button"
         matMiniFab
-        [disabled]="!editorReady()"
-        [attr.aria-pressed]="isRawMarkdown()"
         [attr.aria-label]="
           isRawMarkdown() ? 'Zur Editoransicht wechseln' : 'Zur Markdown-Ansicht wechseln'
         "
@@ -60,32 +34,26 @@
     </div>
 
     <div class="editor-surface">
-      @if (chapter()) {
-        <div class="chapter-title-row">
-          <input
-            class="chapter-title-input"
-            type="text"
-            required
-            maxlength="200"
-            [value]="chapterTitle()"
-            aria-label="Kapitelüberschrift"
-            placeholder="Kapitelüberschrift"
-            [attr.lang]="spellcheckLanguage()"
-            spellcheck="true"
-            (input)="updateChapterTitle($event)"
-          />
-          @if (chapterTitleInvalid()) {
-            <p class="chapter-title-error" role="alert">
-              Die Kapitelüberschrift darf nicht leer sein.
-            </p>
-          }
-        </div>
-      }
+      <div class="chapter-title-row">
+        <input
+          class="chapter-title-input"
+          type="text"
+          required
+          maxlength="200"
+          [(ngModel)]="title"
+          aria-label="Kapitelüberschrift"
+          placeholder="Kapitelüberschrift"
+          spellcheck="true"
+          [attr.lang]="spellcheckLanguage()"
+          ,
+          (ngModelChange)="queueChapterSave()"
+        />
+      </div>
       <div #editorMount class="milkdown-mount" [hidden]="isRawMarkdown()"></div>
       <textarea
         [hidden]="!isRawMarkdown()"
-        [value]="markdown()"
-        (input)="updateMarkdown($event)"
+        [(ngModel)]="markdown"
+        (ngModelChange)="queueChapterSave()"
         aria-label="Markdown-Quelltext der Geschichte"
         [attr.lang]="spellcheckLanguage()"
         spellcheck="true"

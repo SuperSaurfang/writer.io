@@ -1,166 +1,66 @@
-<aside class="project-overview" aria-label="Buch- und Projektübersicht">
-  @if (isLoading()) {
-    <mat-progress-bar mode="indeterminate" aria-label="Projektübersicht wird geladen" />
-  } @else if (error(); as errorMessage) {
-    <p class="sidebar-message" role="alert">{{ errorMessage }}</p>
-    <button matButton="outlined" type="button" (click)="retry()">Erneut versuchen</button>
-  } @else if (project(); as currentProject) {
-    <app-side-bar-header
-      [menuTrigger]="booksMenu"
-      actionLabel="Buchaktionen öffnen"
-      [title]="currentProject.name"
-    >
-      <mat-icon titleIcon aria-hidden="true">auto_stories</mat-icon>
-      <mat-icon actionIcon aria-hidden="true">more_vert</mat-icon>
-    </app-side-bar-header>
-    @if (lastOpenedProjectError(); as lastOpenedError) {
-      <p class="sidebar-message" role="alert">{{ lastOpenedError }}</p>
-    }
+<app-side-bar-header [menuTrigger]="bookActionsMenu" [title]="ctx.book.current()?.title!">
+  <mat-icon titleIcon aria-hidden="true">menu_book</mat-icon>
+  <mat-icon actionIcon aria-hidden="true">more_vert</mat-icon>
+</app-side-bar-header>
 
-    <section class="sidebar-section" aria-label="Bücher">
-      <mat-menu #booksMenu="matMenu">
-        <button mat-menu-item type="button" (click)="openCreateBookDialog()">
-          <mat-icon aria-hidden="true">add</mat-icon>
-          <span>Buch anlegen</span>
-        </button>
-      </mat-menu>
+<mat-nav-list cdkDropList (cdkDropListDropped)="onDrop($event)">
+  @for (chapter of ctx.book.current()?.chapters; track chapter.id) {
+    <a
+      class="chapter-list-item"
+      mat-list-item
+      cdkDrag
+      [activated]="chapter.id === ctx.book.chapter.current()?.id"
+      (click)="ctx.book.chapter.select(chapter.id)">
+      
+      <mat-icon class="chapter-drag-indicator" matListItemIcon cdkDragHandle>drag_indicator</mat-icon>
+      
+      <span matListItemTitle>{{ chapter.title }}</span>
 
-      <mat-menu #bookActionsMenu="matMenu">
-        <ng-template matMenuContent let-book="book">
-          <button mat-menu-item type="button" (click)="openEditBookDialog(book)">
-            <mat-icon aria-hidden="true">edit</mat-icon>
-            <span>Buch bearbeiten</span>
-          </button>
-          <button mat-menu-item type="button" (click)="openExportDialog(book)">
-            <mat-icon aria-hidden="true">download</mat-icon>
-            <span>Buch exportieren</span>
-          </button>
-          <button mat-menu-item type="button" (click)="openCreateChapterDialog(book)">
-            <mat-icon aria-hidden="true">add</mat-icon>
-            <span>Kapitel anlegen</span>
-          </button>
-          <button mat-menu-item type="button" (click)="deleteBook(book)">
-            <mat-icon aria-hidden="true">delete</mat-icon>
-            <span>Buch löschen</span>
-          </button>
-        </ng-template>
-      </mat-menu>
-
-      <mat-menu #chapterActionsMenu="matMenu">
-        <ng-template matMenuContent let-chapter="chapter">
-          <button mat-menu-item type="button" (click)="openEditChapterTitleDialog(chapter)">
-            <mat-icon aria-hidden="true">edit</mat-icon>
-            <span>Titel ändern</span>
-          </button>
-          <button mat-menu-item type="button" (click)="deleteChapter(chapter)">
-            <mat-icon aria-hidden="true">delete</mat-icon>
-            <span>Kapitel löschen</span>
-          </button>
-        </ng-template>
-      </mat-menu>
-
-      @if (bookActionError(); as actionError) {
-        <p class="sidebar-message" role="alert">{{ actionError }}</p>
-      }
-      @if (isDeletingBook() || isDeletingChapter()) {
-        <mat-progress-bar mode="indeterminate" aria-label="Eintrag wird gelöscht" />
-      }
-
-      @if (books().length === 0) {
-        <p class="sidebar-message">Noch keine Bücher angelegt.</p>
-      } @else {
-        <mat-tree
-          #bookTree
-          cdkDropList
-          class="book-tree"
-          aria-label="Bücher und Kapitel"
-          [dataSource]="bookTreeData()"
-          [cdkDropListData]="bookTreeData()"
-          [cdkDropListDisabled]="isReorderingChapters()"
-          [cdkDropListSortPredicate]="canSortChapter"
-          cdkDropListOrientation="vertical"
-          (cdkDropListDropped)="reorderChapters($event)"
-          [childrenAccessor]="getBookTreeChildren"
-          [expansionKey]="getBookTreeExpansionKey"
-          [trackBy]="trackBookTreeNode"
-        >
-          <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding>
-            @if (node.kind === 'chapter') {
-              <div
-                #chapterActionsTrigger="matMenuTrigger"
-                class="chapter-tree-context-trigger"
-                tabindex="-1"
-                cdkDrag
-                [cdkDragData]="node"
-                [matMenuTriggerFor]="chapterActionsMenu"
-                [matMenuTriggerData]="{ chapter: node }"
-              >
-                <button
-                  matButton
-                  class="chapter-tree-link"
-                  type="button"
-                  [attr.aria-label]="'Kapitel ' + node.title + ' öffnen; Rechtsklick für Aktionen'"
-                  (click)="$event.stopPropagation(); openChapter(node)"
-                  (contextmenu)="openChapterContextMenu($event, chapterActionsTrigger)"
-                >
-                  <mat-icon aria-hidden="true">description</mat-icon>
-                  <span>{{ node.title }}</span>
-                </button>
-              </div>
-            } @else {
-              <span class="book-tree-toggle-spacer" aria-hidden="true"></span>
-              <mat-icon aria-hidden="true">menu_book</mat-icon>
-              <span class="book-title">{{ node.title }}</span>
-              <button
-                class="book-tree-action-menu"
-                matIconButton
-                type="button"
-                [attr.aria-label]="'Aktionen für ' + node.title"
-                [matMenuTriggerFor]="bookActionsMenu"
-                [matMenuTriggerData]="{ book: node }"
-              >
-                <mat-icon aria-hidden="true">more_vert</mat-icon>
-              </button>
-            }
-          </mat-tree-node>
-
-          <mat-tree-node
-            *matTreeNodeDef="let node; when: hasChild"
-            matTreeNodePadding
-            [cdkTreeNodeTypeaheadLabel]="node.title"
-            class="book-tree-node"
-          >
-            <button
-              matIconButton
-              matTreeNodeToggle
-              type="button"
-              [attr.aria-label]="
-                bookTree.isExpanded(node)
-                  ? 'Kapitel von ' + node.title + ' ausblenden'
-                  : 'Kapitel von ' + node.title + ' anzeigen'
-              "
-            >
-              <mat-icon aria-hidden="true">
-                {{ bookTree.isExpanded(node) ? 'expand_more' : 'chevron_right' }}
-              </mat-icon>
-            </button>
-            <mat-icon aria-hidden="true">menu_book</mat-icon>
-            <span class="book-title">{{ node.title }}</span>
-            <button
-              class="book-tree-action-menu"
-              matIconButton
-              type="button"
-              [attr.aria-label]="'Aktionen für ' + node.title"
-              [matMenuTriggerFor]="bookActionsMenu"
-              [matMenuTriggerData]="{ book: node }"
-            >
-              <mat-icon aria-hidden="true">more_vert</mat-icon>
-            </button>
-          </mat-tree-node>
-        </mat-tree>
-      }
-    </section>
-  } @else {
-    <p class="sidebar-message">Öffne ein Projekt, um dessen Übersicht anzuzeigen.</p>
+      <button
+        class="chapter-menu-trigger"
+        mat-icon-button
+        matListItemMeta
+        [matMenuTriggerFor]="chapterActionsMenu"
+        [matMenuTriggerData]="{ chapter: chapter }"
+        (click)="$event.stopPropagation();">
+        <mat-icon>more_vert</mat-icon>
+      </button>
+    </a>
+  } @empty {
+    <p class="empty-hint">Noch keine Kapitel vorhanden.</p>
   }
-</aside>
+</mat-nav-list>
+
+<mat-menu #bookActionsMenu="matMenu">
+  <ng-template matMenuContent>
+    <button mat-menu-item type="button" (click)="openEditBookDialog()">
+      <mat-icon aria-hidden="true">edit</mat-icon>
+      <span>Buch bearbeiten</span>
+    </button>
+    <button mat-menu-item type="button" (click)="openExportDialog()">
+      <mat-icon aria-hidden="true">download</mat-icon>
+      <span>Buch exportieren</span>
+    </button>
+    <button mat-menu-item type="button" (click)="openCreateChapterDialog()">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      <span>Kapitel anlegen</span>
+    </button>
+    <button mat-menu-item type="button" (click)="deleteBook()">
+      <mat-icon aria-hidden="true">delete</mat-icon>
+      <span>Buch löschen</span>
+    </button>
+  </ng-template>
+</mat-menu>
+
+<mat-menu #chapterActionsMenu="matMenu">
+  <ng-template matMenuContent let-chapter="chapter">
+    <button mat-menu-item type="button" (click)="openEditChapterTitleDialog(chapter)">
+      <mat-icon aria-hidden="true">edit</mat-icon>
+      <span>Titel ändern</span>
+    </button>
+    <button mat-menu-item type="button" (click)="deleteChapter(chapter)">
+      <mat-icon aria-hidden="true">delete</mat-icon>
+      <span>Kapitel löschen</span>
+    </button>
+  </ng-template>
+</mat-menu>

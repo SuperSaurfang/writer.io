@@ -12,7 +12,7 @@ import type { ChapterRequest, ChapterSummary } from '@app/core/models';
 import { DialogActions } from '@app/shared';
 import { form, maxLength, pattern, required, FormField } from '@angular/forms/signals';
 
-export interface CreateChapterDialogData {
+export interface UpsertChapterDialogData {
   projectId: string;
   bookId: string;
   bookTitle: string;
@@ -40,7 +40,7 @@ type ChapterFormModel = {
 })
 export class UpsertChapterDialog {
   private readonly dialogRef: MatDialogRef<UpsertChapterDialog, ChapterRequest> = inject(MatDialogRef<UpsertChapterDialog, ChapterRequest>);
-  protected readonly data = inject<CreateChapterDialogData>(MAT_DIALOG_DATA);
+  protected readonly data = inject<UpsertChapterDialogData>(MAT_DIALOG_DATA);
   private chapterData = signal<ChapterFormModel>({
     title: this.data.chapter?.title ?? ''
   })

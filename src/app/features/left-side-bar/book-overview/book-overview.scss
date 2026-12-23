@@ -1,66 +1,30 @@
+@use '@angular/material' as mat;
+
 :host {
   display: block;
-}
-
-:host([hidden]) {
-  display: none;
-}
-
-.project-overview {
   padding: 1rem;
-}
 
-.sidebar-section {
-  margin-bottom: 1.5rem;
-}
+  .chapter-list-item {
+    align-items: center;
 
-.book-tree-action-menu {
-  margin-left: auto;
-}
+    .chapter-drag-indicator,
+    .chapter-menu-trigger {
+      opacity: 0;
+    }
 
-.book-tree {
-  background: transparent;
-}
+    &:focus,
+    &:has(.chapter-menu-trigger[aria-expanded='true']),
+    &:hover {
+      .chapter-drag-indicator,
+      .chapter-menu-trigger {
+        opacity: 1;
+      }
 
-.book-tree mat-tree-node {
-  gap: 0.25rem;
-  min-width: 0;
-}
-
-.book-tree-toggle-spacer {
-  width: 40px;
-  height: 40px;
-  flex: none;
-}
-
-.chapter-tree-link {
-  display: flex;
-  flex: 1;
-  width: auto;
-  min-width: 0;
-  justify-content: flex-start;
-  text-align: left;
-}
-
-.chapter-tree-context-trigger {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  cursor: grab;
-}
-
-.chapter-tree-context-trigger.cdk-drag-dragging {
-  cursor: grabbing;
-}
-
-.chapter-tree-link span {
-  overflow-wrap: anywhere;
-}
-
-.book-title {
-  overflow-wrap: anywhere;
-}
-
-.sidebar-message {
-  color: var(--mat-sys-on-surface-variant);
+      @include mat.list-overrides(
+        (
+          list-item-container-color: color-mix(in srgb, var(--mat-sys-on-surface) 8%, transparent),
+        )
+      );
+    }
+  }
 }

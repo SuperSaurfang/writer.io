@@ -13,7 +13,7 @@ import type { Book, BookRequest } from '@app/core/models';
 import { DialogActions, DialogError } from '@app/shared';
 import { form, maxLength, pattern, required, FormField } from '@angular/forms/signals';
 
-export interface DialogData {
+export interface UpsertBookDialogData {
   projectName: string;
   book?: Book;
 }
@@ -39,7 +39,7 @@ export interface DialogData {
 })
 export class UpsertBookDialog {
   private readonly dialogRef: MatDialogRef<UpsertBookDialog, BookRequest>  = inject(MatDialogRef<UpsertBookDialog, BookRequest>);
-  protected readonly data = inject<DialogData>(MAT_DIALOG_DATA);
+  protected readonly data = inject<UpsertBookDialogData>(MAT_DIALOG_DATA);
   private bookFormModel = signal<BookRequest>({
     title: this.data.book?.title ?? '',
     coverImage: this.data.book?.coverImage ?? '',
