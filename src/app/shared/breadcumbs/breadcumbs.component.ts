@@ -17,7 +17,6 @@ export class BreadcumbsComponent implements OnInit {
     return [
       { type: 'project-selector' },
       { type: 'book-selector' },
-      { type: 'text', label: 'Benutzer' },
     ];
   });
 

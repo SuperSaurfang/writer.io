@@ -28,11 +28,20 @@ export const routes: Routes = [
         loadComponent: () =>
           import('@app/features/timeline').then((module) => module.TimelineComponent),
       },
+      
+    ],
+  },
+  {
+    path: 'manage',
+    canActivate: [authGuard],
+    canActivateChild: [authGuard],
+    loadComponent:() => import('@app/features/manage').then((moudle) => moudle.ManageComponent),
+    children: [
       {
         path: 'projects',
         loadComponent: () => import('@app/features/projects').then((module) => module.Projects),
       },
-    ],
+    ]
   },
   {
     path: '',

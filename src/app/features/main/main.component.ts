@@ -10,15 +10,16 @@ import {
 import { AuthService, ProjectManagerService, SideBarToggleService } from '@app/core/services';
 import { ActionsBar } from '@app/features/actions-bar';
 import { LeftSideBar } from '@app/features/left-side-bar';
-import { MainSection } from '@app/features/main-section';
 import { RightSideBar } from '@app/features/right-side-bar';
 import { ResizeDirective } from '@app/shared';
 import { DebugContextInspectorComponent } from '../debug-context-inspector/debug-context-inspector.component';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-main',
   imports: [
     ActionsBar,
+    RouterOutlet,
     MatSidenav,
     MatSidenavContainer,
     MatSidenavContent,
@@ -26,7 +27,6 @@ import { DebugContextInspectorComponent } from '../debug-context-inspector/debug
     MatDrawerContainer,
     MatDrawerContent,
     LeftSideBar,
-    MainSection,
     RightSideBar,
     ResizeDirective,
     DebugContextInspectorComponent

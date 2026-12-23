@@ -5,6 +5,7 @@ import {
   ElementRef,
   inject,
   linkedSignal,
+  OnInit,
   signal,
   untracked,
   viewChild,
@@ -17,7 +18,7 @@ import { MatOption } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
 import type { MatSelectChange } from '@angular/material/select';
 import { FormsModule } from '@angular/forms';
-import { ProjectContextService } from '@app/core/services';
+import { ProjectContextService, SideBarToggleService } from '@app/core/services';
 import { AiAssistantWorkspaceService } from '@app/core/services/ai-assistant-workspace';
 import { Crepe, CrepeFeature } from '@milkdown/crepe';
 import { replaceAll } from '@milkdown/kit/utils';
@@ -48,10 +49,11 @@ function readSpellcheckLanguage(): string {
   templateUrl: './story-editor.html',
   styleUrl: './story-editor.scss',
 })
-export class StoryEditor {
+export class StoryEditor implements OnInit {
   private readonly editorMount = viewChild<ElementRef<HTMLDivElement>>('editorMount');
   private ctx = inject(ProjectContextService);
   private aiAssistantWorkspace = inject(AiAssistantWorkspaceService);
+  private sideBarToggleService = inject(SideBarToggleService);
   private readonly destroyRef = inject(DestroyRef);
 
   isRawMarkdown = signal(false);
@@ -116,6 +118,10 @@ export class StoryEditor {
         this.editorMount()?.nativeElement.scrollTo({ top: 0 });
       }
     });
+  }
+  
+  ngOnInit(): void {
+    this.sideBarToggleService.toggleSideBar('left', 'books', true);
   }
 
   toggleEditorMode() {
