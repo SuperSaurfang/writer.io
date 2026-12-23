@@ -27,7 +27,7 @@ export class ProjectManagerServiceImpl extends ProjectManagerService {
 
   override setProject(project: Project): void {
     this._currentProject.set(project);
-    this._projectService.markAsLastOpened(project.id);
+    this._projectService.markAsLastOpened(project.id).subscribe();
   }
 
   override loadProject(projectId: string, forceMarkAsLastOpened?: boolean): void {

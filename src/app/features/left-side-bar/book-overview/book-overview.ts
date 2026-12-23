@@ -43,6 +43,11 @@ export class BookOverview {
   readonly ctx = inject(ProjectContextService);
   private readonly dialog = inject(MatDialog);
 
+protected selectChapter(chapterId: string): void {
+  this.ctx.book.chapter.select(chapterId);
+  void this.router.navigate(['/app/write']);
+}
+
   protected openCreateBookDialog(): void {
     const project = this.ctx.currentProject();
     if (!project) {

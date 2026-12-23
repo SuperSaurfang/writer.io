@@ -10,7 +10,7 @@
       mat-list-item
       cdkDrag
       [activated]="chapter.id === ctx.book.chapter.current()?.id"
-      (click)="ctx.book.chapter.select(chapter.id)">
+      (click)="selectChapter(chapter.id)">
       
       <mat-icon class="chapter-drag-indicator" matListItemIcon cdkDragHandle>drag_indicator</mat-icon>
       
