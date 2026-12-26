@@ -50,22 +50,14 @@ export interface CharacterRelation {
   lastEditedAt: string;
 }
 
-export interface CreateCharacterRelationRequest {
+export interface CharacterRelationRequest {
   relatedCharacterId: string;
   label: string;
   reverseLabel: string | null;
   description: string | null;
   status: CharacterRelationStatus;
 }
-
-export interface UpdateCharacterRelationRequest {
-  label: string;
-  reverseLabel: string | null;
-  description: string | null;
-  status: CharacterRelationStatus;
-}
-
-export interface CreateCharacterRequest {
+export interface CharacterRequest {
   firstName: string;
   lastName: string | null;
   nickname: string | null;
@@ -82,5 +74,3 @@ export interface CreateCharacterRequest {
     fields: readonly CharacterCustomField[];
   };
 }
-
-export type UpdateCharacterRequest = CreateCharacterRequest;

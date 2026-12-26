@@ -8,10 +8,8 @@ import { CharactersService } from './characters-service';
 import type {
   Character,
   CharacterRelation,
-  CreateCharacterRequest,
-  CreateCharacterRelationRequest,
-  UpdateCharacterRequest,
-  UpdateCharacterRelationRequest,
+  CharacterRequest,
+  CharacterRelationRequest,
 } from '@app/core/models';
 
 interface AntiforgeryTokenResponse {
@@ -40,7 +38,7 @@ export class CharactersServiceImpl extends CharactersService {
     });
   }
 
-  override create(projectId: string, request: CreateCharacterRequest): Observable<Character> {
+  override create(projectId: string, request: CharacterRequest): Observable<Character> {
     return this.http
       .get<AntiforgeryTokenResponse>(`${this.apiUrl}/auth/antiforgery`, {
         withCredentials: true,
@@ -58,7 +56,7 @@ export class CharactersServiceImpl extends CharactersService {
   override update(
     projectId: string,
     characterId: string,
-    request: UpdateCharacterRequest,
+    request: CharacterRequest,
   ): Observable<Character> {
     return this.http
       .get<AntiforgeryTokenResponse>(`${this.apiUrl}/auth/antiforgery`, {
@@ -102,7 +100,7 @@ export class CharactersServiceImpl extends CharactersService {
   override createRelation(
     projectId: string,
     characterId: string,
-    request: CreateCharacterRelationRequest,
+    request: CharacterRelationRequest,
   ): Observable<CharacterRelation> {
     return this.http
       .get<AntiforgeryTokenResponse>(`${this.apiUrl}/auth/antiforgery`, {
@@ -122,7 +120,7 @@ export class CharactersServiceImpl extends CharactersService {
     projectId: string,
     characterId: string,
     relationId: string,
-    request: UpdateCharacterRelationRequest,
+    request: CharacterRelationRequest,
   ): Observable<CharacterRelation> {
     return this.http
       .get<AntiforgeryTokenResponse>(`${this.apiUrl}/auth/antiforgery`, {

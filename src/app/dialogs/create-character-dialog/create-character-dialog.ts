@@ -9,7 +9,7 @@ import {
 import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { CharactersService } from '@app/core/services';
-import type { Character, CreateCharacterRequest } from '@app/core/models';
+import type { Character, CharacterRequest } from '@app/core/models';
 import { DialogActions, DialogError } from '@app/shared';
 
 export interface CreateCharacterDialogData {
@@ -56,7 +56,7 @@ export class CreateCharacterDialog {
     this.isSaving.set(true);
     this.error.set(null);
     const values = this.form.getRawValue();
-    const request: CreateCharacterRequest = {
+    const request: CharacterRequest = {
       firstName: values.firstName.trim(),
       lastName: values.lastName.trim() || null,
       nickname: values.nickname.trim() || null,

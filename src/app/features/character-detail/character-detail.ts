@@ -33,10 +33,9 @@ import type {
   CharacterCustomFieldType,
   CharacterRelation,
   CharacterRelationStatus,
-  CreateCharacterRelationRequest,
+  CharacterRelationRequest,
   JsonValue,
-  UpdateCharacterRelationRequest,
-  UpdateCharacterRequest,
+  CharacterRequest,
 } from '@app/core/models';
 import { ConfirmDeleteDialog } from '@app/shared';
 import type { ConfirmDeleteDialogData } from '@app/shared';
@@ -373,7 +372,7 @@ export class CharacterDetail {
           return;
         }
 
-        const request: CreateCharacterRelationRequest = {
+        const request: CharacterRelationRequest = {
           relatedCharacterId: result.relatedCharacterId,
           label: result.label,
           reverseLabel: result.reverseLabel,
@@ -435,7 +434,8 @@ export class CharacterDetail {
           return;
         }
 
-        const request: UpdateCharacterRelationRequest = {
+        const request: CharacterRelationRequest = {
+          relatedCharacterId: currentCharacter.id,
           label: result.label,
           reverseLabel: result.reverseLabel,
           description: result.description,
@@ -735,7 +735,7 @@ function toFormModel(character: Character): CharacterFormModel {
   };
 }
 
-function toUpdateRequest(model: CharacterFormModel): UpdateCharacterRequest {
+function toUpdateRequest(model: CharacterFormModel): CharacterRequest {
   return {
     firstName: model.firstName.trim(),
     lastName: model.lastName.trim() || null,

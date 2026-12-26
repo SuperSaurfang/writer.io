@@ -2,10 +2,8 @@ import type { Observable } from 'rxjs';
 import type {
   Character,
   CharacterRelation,
-  CreateCharacterRelationRequest,
-  CreateCharacterRequest,
-  UpdateCharacterRelationRequest,
-  UpdateCharacterRequest,
+  CharacterRelationRequest,
+  CharacterRequest,
 } from '@app/core/models';
 
 export abstract class CharactersService {
@@ -13,12 +11,12 @@ export abstract class CharactersService {
 
   abstract getById(projectId: string, characterId: string): Observable<Character>;
 
-  abstract create(projectId: string, request: CreateCharacterRequest): Observable<Character>;
+  abstract create(projectId: string, request: CharacterRequest): Observable<Character>;
 
   abstract update(
     projectId: string,
     characterId: string,
-    request: UpdateCharacterRequest,
+    request: CharacterRequest,
   ): Observable<Character>;
 
   abstract delete(projectId: string, characterId: string): Observable<void>;
@@ -31,14 +29,14 @@ export abstract class CharactersService {
   abstract createRelation(
     projectId: string,
     characterId: string,
-    request: CreateCharacterRelationRequest,
+    request: CharacterRelationRequest,
   ): Observable<CharacterRelation>;
 
   abstract updateRelation(
     projectId: string,
     characterId: string,
     relationId: string,
-    request: UpdateCharacterRelationRequest,
+    request: CharacterRelationRequest,
   ): Observable<CharacterRelation>;
 
   abstract deleteRelation(
