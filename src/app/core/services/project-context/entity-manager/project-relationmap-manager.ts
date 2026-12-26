@@ -11,6 +11,7 @@ type RelationMapManagerDeps = ManagerDeps;
 export function createRelationMapManager(deps: RelationMapManagerDeps): RelationMapManager {
     return {
         list: signal([]),
+        clear: () => {},
         isLoading: signal(false),
         create: (request: CharacterRelationRequest) => {},
         update: (relationId: string, request: CharacterRelationRequest) => {},

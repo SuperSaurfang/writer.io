@@ -6,6 +6,7 @@ export type EntityManager<T, TRequest> = {
   readonly current: Signal<T | null>;
   readonly isLoading: Signal<boolean>;
   select(id: string): void;
+  clear(): void
   create(request: TRequest): void;
   update(id: string, request: TRequest): void;
   delete(id: string): void;
@@ -58,6 +59,10 @@ export function createEntityManager<T extends { readonly id: string }, TRequest>
     select: (id: string) => {
       selectedId.set(id);
     },
+
+    clear: () => {
+      selectedId.set(null)
+    },
     
     create: (request: TRequest) => {
         const projectId = currentProject()?.id;
@@ -98,8 +103,6 @@ export function createEntityManager<T extends { readonly id: string }, TRequest>
   };
 }
 
-
-
 export function createEnityListManager<T extends { readonly id: string }, TRequest>(deps: EntityListManagerDeps<T, TRequest>): EntityListManager<T, TRequest> {
   const { currentListResource, selectedId } = deps;
 
@@ -108,9 +111,13 @@ export function createEnityListManager<T extends { readonly id: string }, TReque
     isLoading: currentListResource.isLoading,
     current: computed(() => {
         const currentList = currentListResource.value() ?? [];
-        return currentList.find((c) => c.id === selectedId()) ?? currentList[0] ?? null;
+        return currentList.find((c) => c.id === selectedId()) ?? null;
     }),
     list: computed(() => currentListResource.value() ?? []),
+    
+    clear: () => {
+      selectedId.set(null);
+    }
   };
 }
 

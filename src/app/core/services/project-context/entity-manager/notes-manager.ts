@@ -9,6 +9,7 @@ export function createNotesManager(deps: NotesManagerDeps): NotesManager {
     return {
         list: signal([]),
         current: signal(null),
+        clear: () => {},
         isLoading: signal(false),
         select: (worldBuilderId: string) => {},
         create: (request: {}) => {},

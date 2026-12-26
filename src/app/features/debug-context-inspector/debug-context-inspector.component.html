@@ -16,7 +16,7 @@
           <li><strong>Kapitel:</strong> {{ ctx.book.chapter.current()?.title ?? 'null' }}</li>
           <li><strong>Charakter:</strong> {{ ctx.character.current()?.firstName ?? 'null' }}</li>
           <li><strong>Beziehungen:</strong> ({{ ctx.character.relation.current()?.id ?? '-' }})</li>
-          <li><strong>Timeline Event:</strong> ({{ ctx.timeline.current()?.title ?? 'null' }})</li>
+          <li><strong>Timeline Event:</strong> {{ ctx.timeline.current()?.title ?? 'null' }}</li>
           <li>
             <strong>Loading:</strong>
             Bücher={{ ctx.book.isLoading() }} 
@@ -67,6 +67,20 @@
           @for (c of ctx.timeline.list(); track c.id) {
             <button (click)="ctx.timeline.select(c.id)">{{ c.title }}</button>
           }
+        </div>
+      </section>
+
+      <section>
+        <h4>Bücher Clear</h4>
+        <div class="actions">
+          <button (click)="ctx.book.clear()">Clear</button>
+        </div>
+        
+        
+
+        <h4>Chapter Clear</h4>
+        <div class="actions">
+          <button (click)="ctx.book.chapter.clear()">Clear</button>
         </div>
       </section>
 

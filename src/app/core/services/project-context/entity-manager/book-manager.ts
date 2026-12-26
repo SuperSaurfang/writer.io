@@ -60,6 +60,10 @@ export function createBookManager(deps: BookManagerDeps): BookManager {
 
   return {
     ...entityManager,
-    chapter: chapterManager
+    chapter: chapterManager,
+    clear: () => {
+      selectedBookId.set(null);
+      chapterManager.clear();
+    }
   }
 }

@@ -9,6 +9,7 @@ export function createWorldBuilderManager(deps: WorldBuilderManagerDeps): WorldB
     return {
         current: signal(null),
         isLoading: signal(false),
+        clear: () => {},
         select: (worldBuilderId: string) => {},
         create: (request: {}) => {},
         update: (worldBuilderId: string, request: {}) => {},
