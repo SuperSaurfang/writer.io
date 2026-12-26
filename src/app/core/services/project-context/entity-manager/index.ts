@@ -4,3 +4,6 @@ export * from './book-manager';
 export * from './character-relation-manager';
 export * from './character-manager';
 export * from './project-relationmap-manager';
+export * from './timeline-manager';
+export * from './notes-manager';
+export * from './world-builder-manager';

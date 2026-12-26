@@ -1,5 +1,7 @@
+import { signal } from "@angular/core";
 import { CharacterRelationManager } from "./character-relation-manager";
 import { ManagerDeps } from "./entity-manager";
+import { CharacterRelationRequest } from "@app/core/models";
 
 
 export type RelationMapManager = Omit<CharacterRelationManager, "current" | "select">;
@@ -7,5 +9,11 @@ export type RelationMapManager = Omit<CharacterRelationManager, "current" | "sel
 type RelationMapManagerDeps = ManagerDeps;
 
 export function createRelationMapManager(deps: RelationMapManagerDeps): RelationMapManager {
-    throw new Error('Method not implemented.');
+    return {
+        list: signal([]),
+        isLoading: signal(false),
+        create: (request: CharacterRelationRequest) => {},
+        update: (relationId: string, request: CharacterRelationRequest) => {},
+        delete: (relationId: string) => {}
+    }
 }

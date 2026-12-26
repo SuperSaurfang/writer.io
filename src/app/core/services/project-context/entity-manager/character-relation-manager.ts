@@ -14,9 +14,7 @@ type CharacterRelationManagerDeps = ManagerDeps & {
   currentCharacter: Signal<Character | null>;
 };
 
-export function createCharacterRelationManager(
-  deps: CharacterRelationManagerDeps,
-): CharacterRelationManager {
+export function createCharacterRelationManager(deps: CharacterRelationManagerDeps): CharacterRelationManager {
   const characterService = inject(CharactersService);
   const { currentProject, currentCharacter } = deps;
 
@@ -71,9 +69,13 @@ export function createCharacterRelationManager(
       const characterId = currentCharacter()?.id;
       if (!projectId || !characterId) return;
 
-      characterService.updateRelation(projectId, characterId, relationId, request).subscribe((updated) => {
-        characterRelationResource.update((list) => (list ?? []).map((r) => (r.id === relationId ? updated : r)));
-      });
+      characterService
+        .updateRelation(projectId, characterId, relationId, request)
+        .subscribe((updated) => {
+          characterRelationResource.update((list) =>
+            (list ?? []).map((r) => (r.id === relationId ? updated : r)),
+          );
+        });
     },
 
     delete: (relationId: string) => {
