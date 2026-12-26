@@ -16,16 +16,16 @@ export class ProjectContextServiceImpl extends ProjectContextService {
   //   currentProject: this.currentProject
   // });
 
-  // private readonly characterManager = createCharacterManager({
-  //   currentProject: this.currentProject
-  // });
+  private readonly characterManager = createCharacterManager({
+    currentProject: this.currentProject
+  });
 
   override get book(): BookManager {
     return this.bookManager;
   }
 
   override get character(): CharacterManager {
-    throw new Error('Method not implemented.');
+    return this.characterManager;
   }
 
   override get relationMap(): RelationMapManager {
