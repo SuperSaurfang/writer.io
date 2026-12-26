@@ -1,9 +1,9 @@
 import { Character, CharacterRelation, CharacterRelationRequest } from '@app/core/models';
-import { EntityListManager, ManagerDeps } from './entity-manager';
+import { createEnityListManager, EntityListManager, listResourceUpdater, ManagerDeps } from './entity-manager';
 import { computed, inject, linkedSignal, Signal } from '@angular/core';
 import { CharactersService } from '@app/core/services';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 
 export type CharacterRelationManager = EntityListManager<
   CharacterRelation,
@@ -42,50 +42,30 @@ export function createCharacterRelationManager(deps: CharacterRelationManagerDep
     },
   });
 
-  return {
-    list: computed(() => characterRelationResource.value() ?? []),
-    isLoading: characterRelationResource.isLoading,
-    current: computed(() => {
-      const relations = characterRelationResource.value() ?? [];
-      return relations.find((r) => r.id === selectedRelationId()) ?? relations[0] ?? null;
-    }),
+  return createEnityListManager<CharacterRelation, CharacterRelationRequest>({
+    currentProject: currentProject,
+    currentListResource: characterRelationResource,
+    selectedId: selectedRelationId,
+    stateUpdater: listResourceUpdater(characterRelationResource),
+    api: {
+      create: (projectId, request) => {
+        const characterId = currentCharacter()?.id;
+        if (!characterId) return EMPTY;
+       
+        return characterService.createRelation(projectId, characterId, request);
+      },
+      update: (projectId, relationId, request) => {
+        const characterId = currentCharacter()?.id;
+        if (!characterId) return EMPTY;
 
-    select: (relationId: string) => {
-      selectedRelationId.set(relationId);
-    },
+        return characterService.updateRelation(projectId, characterId, relationId, request);
+      },
+      delete: (projectId, relationId) => {
+        const characterId = currentCharacter()?.id;
+        if (!characterId) return EMPTY;
 
-    create: (request: CharacterRelationRequest) => {
-      const projectId = currentProject()?.id;
-      const characterId = currentCharacter()?.id;
-      if (!projectId || !characterId) return;
-
-      characterService.createRelation(projectId, characterId, request).subscribe((newRelation) => {
-        characterRelationResource.update((list) => [...(list ?? []), newRelation]);
-      });
-    },
-
-    update: (relationId: string, request: CharacterRelationRequest) => {
-      const projectId = currentProject()?.id;
-      const characterId = currentCharacter()?.id;
-      if (!projectId || !characterId) return;
-
-      characterService
-        .updateRelation(projectId, characterId, relationId, request)
-        .subscribe((updated) => {
-          characterRelationResource.update((list) =>
-            (list ?? []).map((r) => (r.id === relationId ? updated : r)),
-          );
-        });
-    },
-
-    delete: (relationId: string) => {
-      const projectId = currentProject()?.id;
-      const characterId = currentCharacter()?.id;
-      if (!projectId || !characterId) return;
-
-      characterService.deleteRelation(projectId, characterId, relationId).subscribe(() => {
-        characterRelationResource.update((list) => (list ?? []).filter((r) => r.id !== relationId));
-      });
-    },
-  };
+        return characterService.deleteRelation(projectId, characterId, relationId);
+      },
+    }
+  })
 }

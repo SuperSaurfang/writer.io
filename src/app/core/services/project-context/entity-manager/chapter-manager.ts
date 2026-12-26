@@ -1,9 +1,9 @@
 import { Book, Chapter, ChapterRequest, ChapterSummary, Project } from '@app/core/models';
-import { EntityManager, ManagerDeps } from './entity-manager';
+import { createEntityManager, EntityManager, ManagerDeps, singleResourceUpdater } from './entity-manager';
 import { computed, inject, linkedSignal, ResourceRef, Signal } from '@angular/core';
 import { ChaptersService } from '@app/core/services';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { of } from 'rxjs';
+import { EMPTY, of, tap } from 'rxjs';
 
 export type ChapterManager = EntityManager<Chapter, ChapterRequest> & {
   reorder(chapterIds: readonly string[]): void;
@@ -37,72 +37,71 @@ export function createChapterManager(deps: ChapterManagerDeps): ChapterManager {
     },
   });
 
+  const entityManager = createEntityManager<Chapter, ChapterRequest>({
+    currentProject: currentProject,
+    currentResource: currentChapterResource,
+    selectedId: selectedChapterId,
+    stateUpdater: singleResourceUpdater(currentChapterResource, selectedChapterId),
+    api: {
+      create: (projectId, request) => {
+        const bookId = currentBook()?.id;
+        if (!bookId) return EMPTY;
+        
+        return chapterService.create(projectId, bookId, request).pipe(
+          tap((chapter) => {
+            booksResource.update((books) =>
+              (books ?? []).map((b) =>
+                b.id === bookId ? { ...b, chapters: [...b.chapters, chapter] } : b,
+              ),
+            );
+          })
+        );
+      },
+
+      update: (projectId, chapterId, request) => {
+        const bookId = currentBook()?.id;
+        if (!bookId) return EMPTY;
+        
+        return chapterService.update(projectId, bookId, chapterId, request).pipe(
+          tap((chapter) => {
+            booksResource.update((books) =>
+              (books ?? []).map((b) =>
+                b.id === bookId
+                  ? {
+                      ...b,
+                      chapters: b.chapters.map((c) => (c.id === chapterId ? chapter : c)),
+                    }
+                  : b,
+              ),
+            );
+          })
+        );
+      },
+
+      delete: (projectId, chapterId) => {
+        const bookId = currentBook()?.id;
+        if (!bookId) return EMPTY;
+
+        return chapterService.delete(projectId, bookId, chapterId).pipe(
+          tap(() => {
+            booksResource.update((books) =>
+              (books ?? []).map((b) =>
+                b.id === bookId
+                  ? {
+                      ...b,
+                      chapters: b.chapters.filter((c) => c.id !== chapterId),
+                    }
+                  : b,
+              ),
+            );
+          })
+        );
+      }
+    }
+  })
+  
   return {
-    isLoading: currentChapterResource.isLoading,
-    current: computed(() => currentChapterResource.value() ?? null),
-    select: (chapterId) => selectedChapterId.set(chapterId),
-
-    create: (request: ChapterRequest) => {
-      const projectId = currentProject()?.id;
-      const bookId = currentBook()?.id;
-      if (!projectId || !bookId) return;
-
-      chapterService.create(projectId, bookId, request).subscribe((chapter) => {
-        booksResource.update((books) =>
-          (books ?? []).map((b) =>
-            b.id === bookId ? { ...b, chapters: [...b.chapters, chapter] } : b,
-          ),
-        );
-        selectedChapterId.set(chapter.id);
-        currentChapterResource.set(chapter);
-      });
-    },
-
-    update: (chapterId: string, request: ChapterRequest) => {
-      const projectId = currentProject()?.id;
-      const bookId = currentBook()?.id;
-      if (!projectId || !bookId) return;
-
-      chapterService.update(projectId, bookId, chapterId, request).subscribe((chapter) => {
-        booksResource.update((books) =>
-          (books ?? []).map((b) =>
-            b.id === bookId
-              ? {
-                  ...b,
-                  chapters: b.chapters.map((c) => (c.id === chapterId ? chapter : c)),
-                }
-              : b,
-          ),
-        );
-
-        selectedChapterId.set(chapter.id);
-        currentChapterResource.set(chapter);
-      });
-    },
-
-    delete: (chapterId: string) => {
-      const projectId = currentProject()?.id;
-      const bookId = currentBook()?.id;
-      if (!projectId || !bookId) return;
-
-      chapterService.delete(projectId, bookId, chapterId).subscribe(() => {
-        booksResource.update((books) =>
-          (books ?? []).map((b) =>
-            b.id === bookId
-              ? {
-                  ...b,
-                  chapters: b.chapters.filter((c) => c.id !== chapterId),
-                }
-              : b,
-          ),
-        );
-        if (selectedChapterId() === chapterId) {
-          selectedChapterId.set(null);
-        }
-        currentChapterResource.set(undefined);
-      });
-    },
-
+    ...entityManager,
     reorder: (chapterIds: readonly string[]) => {
       const projectId = currentProject()?.id;
       const bookId = currentBook()?.id;
@@ -122,5 +121,5 @@ export function createChapterManager(deps: ChapterManagerDeps): ChapterManager {
 
       chapterService.reorder(projectId, bookId, chapterIds).subscribe(() => {});
     },
-  };
+  }
 }

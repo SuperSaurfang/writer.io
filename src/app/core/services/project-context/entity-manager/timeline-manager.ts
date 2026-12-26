@@ -1,6 +1,6 @@
 import { TimelineEvent, TimelineEventRequest, TimelineStoryPosition } from '@app/core/models';
-import { EntityListManager, ManagerDeps } from './entity-manager';
-import { computed, inject, signal } from '@angular/core';
+import { createEnityListManager, EntityListManager, listResourceUpdater, ManagerDeps } from './entity-manager';
+import { inject, signal } from '@angular/core';
 import { TimelineService } from '@app/core/services';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
@@ -22,48 +22,20 @@ export function createTimeLineManager(deps: TimelineManagerDeps): TimelineManage
 
   const selectedTimelineEventId = signal<string | null>(null);
 
+  const entityManager = createEnityListManager<TimelineEvent, TimelineEventRequest>({
+    currentProject: currentProject,
+    currentListResource: timelineRessource,
+    selectedId: selectedTimelineEventId,
+    stateUpdater: listResourceUpdater(timelineRessource),
+    api: {
+      create: (projectId, request) => timelineService.create(projectId, request),
+      update: (projectId, eventId, request) => timelineService.update(projectId, eventId, request),
+      delete: (projectId, eventId) => timelineService.delete(projectId, eventId)
+    }
+  })
+
   return {
-    list: computed(() => timelineRessource.value() ?? []),
-    isLoading: timelineRessource.isLoading,
-    current: computed(() => {
-      const timelineEvents = timelineRessource.value() ?? [];
-      return (
-        timelineEvents.find((t) => t.id === selectedTimelineEventId()) ?? timelineEvents[0] ?? null
-      );
-    }),
-
-    select: (eventId) => {
-      selectedTimelineEventId.set(eventId);
-    },
-
-    create: (request: TimelineEventRequest) => {
-      const projectId = currentProject()?.id;
-      if (!projectId) return;
-
-      timelineService.create(projectId, request).subscribe((newTimelineEvent) => {
-        timelineRessource.update((list) => [...(list ?? []), newTimelineEvent]);
-      });
-    },
-
-    update: (eventId: string, request: TimelineEventRequest) => {
-      const projectId = currentProject()?.id;
-      if (!projectId) return;
-
-      timelineService.update(projectId, eventId, request).subscribe((updated) => {
-        timelineRessource.update((list) =>
-          (list ?? []).map((t) => (t.id === eventId ? updated : t)),
-        );
-      });
-    },
-
-    delete: (eventId: string) => {
-      const projectId = currentProject()?.id;
-      if (!projectId) return;
-
-      timelineService.delete(projectId, eventId).subscribe(() => {
-        timelineRessource.update((list) => (list ?? []).filter((t) => t.id !== eventId));
-      });
-    },
+    ...entityManager,
 
     reorder: (eventIds: string[], position: TimelineStoryPosition) => {
       const projectId = currentProject()?.id;
@@ -85,5 +57,5 @@ export function createTimeLineManager(deps: TimelineManagerDeps): TimelineManage
 
       timelineService.reorder(projectId, position, eventIds).subscribe(() => {});
     },
-  };
+  }
 }

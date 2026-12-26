@@ -1,5 +1,5 @@
 import { Character, CharacterRequest } from '@app/core/models';
-import { EntityListManager, ManagerDeps } from './entity-manager';
+import { createEnityListManager, EntityListManager, listResourceUpdater, ManagerDeps } from './entity-manager';
 import {
   CharacterRelationManager,
   createCharacterRelationManager,
@@ -44,43 +44,20 @@ export function createCharacterManager(deps: CharacterManagerDeps): CharacterMan
     currentCharacter: currentCharacter,
   });
 
+  const entityManager = createEnityListManager<Character, CharacterRequest>({
+    currentProject: currentProject,
+    currentListResource: charactersResource,
+    selectedId: selectedCharacterId,
+    stateUpdater: listResourceUpdater(charactersResource),
+    api: {
+      create: (projectId, request) => characterService.create(projectId, request),
+      update: (projectId, characterId, request) => characterService.update(projectId, characterId, request),
+      delete: (projectId, characterId) => characterService.delete(projectId, characterId)
+    }
+  })
+
   return {
-    list: computed(() => charactersResource.value() ?? []),
-    isLoading: charactersResource.isLoading,
-    current: currentCharacter,
-    relation: characterRelationManager,
-
-    select: (characterId: string) => {
-      selectedCharacterId.set(characterId);
-    },
-
-    create: (request: CharacterRequest) => {
-      const projectId = currentProject()?.id;
-      if (!projectId) return;
-
-      characterService.create(projectId, request).subscribe((newCharacter) => {
-        charactersResource.update((list) => [...(list ?? []), newCharacter]);
-      });
-    },
-
-    update: (characterId: string, request: CharacterRequest) => {
-      const projectId = currentProject()?.id;
-      if (!projectId) return;
-
-      characterService.update(projectId, characterId, request).subscribe((updatedBook) => {
-        charactersResource.update((list) =>
-          (list ?? []).map((c) => (c.id === characterId ? updatedBook : c)),
-        );
-      });
-    },
-
-    delete: (characterId: string) => {
-      const projectId = currentProject()?.id;
-      if (!projectId) return;
-
-      characterService.delete(projectId, characterId).subscribe(() => {
-        charactersResource.update((list) => (list ?? []).filter((c) => c.id !== characterId));
-      });
-    },
-  };
+    ...entityManager,
+    relation: characterRelationManager
+  }
 }

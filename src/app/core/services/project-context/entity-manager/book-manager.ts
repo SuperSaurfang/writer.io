@@ -1,6 +1,6 @@
 import { Book, BookRequest } from '@app/core/models';
 import { ChapterManager, createChapterManager } from './chapter-manager';
-import { EntityListManager, ManagerDeps } from './entity-manager';
+import { createEnityListManager, EntityListManager, listResourceUpdater, ManagerDeps } from './entity-manager';
 import { computed, inject, linkedSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
@@ -22,12 +22,10 @@ export function createBookManager(deps: BookManagerDeps): BookManager {
         return null;
       }
 
-      // Falls bereits ein Buch gewählt ist und dieses noch in der Liste existiert (z. B. nach Update), beibehalten!
       if (previous && books.some((b) => b.id === previous.value)) {
         return previous.value;
       }
 
-      // Ansonsten automatisch das erste Buch auswählen
       return books[0].id;
     },
   });
@@ -48,41 +46,20 @@ export function createBookManager(deps: BookManagerDeps): BookManager {
     currentProject: currentProject,
   });
 
+  const entityManager = createEnityListManager<Book, BookRequest>({
+    currentProject: currentProject,
+    selectedId: selectedBookId,
+    currentListResource: booksResource,
+    stateUpdater: listResourceUpdater(booksResource),
+    api: {
+      create: (projectId, request) => bookService.create(projectId, request),
+      update: (projectId, bookId, request) => bookService.update(projectId, bookId, request),
+      delete: (projectId, bookId) => bookService.delete(projectId, bookId)
+    }
+  })
+
   return {
-    list: computed(() => booksResource.value() ?? []),
-    isLoading: booksResource.isLoading,
-    current: currentBook,
-    chapter: chapterManager,
-
-    select: (bookId: string) => {
-      selectedBookId.set(bookId);
-    },
-
-    create: (request: BookRequest) => {
-      const projectId = currentProject()?.id;
-      if (!projectId) return;
-
-      bookService.create(projectId, request).subscribe((newBook) => {
-        booksResource.update((list) => [...(list ?? []), newBook]);
-      });
-    },
-
-    update: (bookId: string, request: BookRequest) => {
-      const projectId = currentProject()?.id;
-      if (!projectId) return;
-
-      bookService.update(projectId, bookId, request).subscribe((updated) => {
-        booksResource.update((list) => (list ?? []).map((b) => (b.id === bookId ? updated : b)));
-      });
-    },
-
-    delete: (bookId: string) => {
-      const projectId = currentProject()?.id;
-      if (!projectId) return;
-
-      bookService.delete(projectId, bookId).subscribe(() => {
-        booksResource.update((list) => (list ?? []).filter((b) => b.id !== bookId));
-      });
-    },
-  };
+    ...entityManager,
+    chapter: chapterManager
+  }
 }
