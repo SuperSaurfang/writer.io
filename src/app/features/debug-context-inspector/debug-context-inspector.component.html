@@ -1,51 +1,79 @@
 @if (devMode) {
-      <button class="debug-toggle" (click)="isOpen.set(!isOpen())">
-        🐞 Context
-      </button>
+  <button class="debug-toggle" (click)="isOpen.set(!isOpen())">🐞 Context</button>
 
-      @if (isOpen()) {
-        <aside class="debug-panel">
-          <header>
-            <strong>ProjectContext Inspector</strong>
-            <button (click)="isOpen.set(false)">✕</button>
-          </header>
+  @if (isOpen()) {
+    <aside class="debug-panel">
+      <header>
+        <strong>ProjectContext Inspector</strong>
+        <button (click)="isOpen.set(false)">✕</button>
+      </header>
 
-          <section>
-            <h4>Aktiver State</h4>
-            <ul>
-              <li><strong>Projekt:</strong> {{ ctx.currentProject()?.name ?? 'null' }} ({{ ctx.currentProject()?.id ?? '-' }})</li>
-              <li><strong>Buch:</strong> {{ ctx.book.current()?.title ?? 'null' }} ({{ ctx.book.current()?.id ?? '-' }})</li>
-              <li><strong>Kapitel:</strong> {{ ctx.book.chapter.current()?.title ?? 'null' }}</li>
-              <li><strong>Loading:</strong> Bücher={{ ctx.book.isLoading() }} | Kapitel={{ ctx.book.chapter.isLoading() }}</li>
-            </ul>
-          </section>
+      <section>
+        <h4>Aktiver State</h4>
+        <ul>
+          <li><strong>Projekt:</strong> {{ ctx.currentProject()?.name ?? 'null' }} ({{ ctx.currentProject()?.id ?? '-' }})</li>
+          <li><strong>Buch:</strong> {{ ctx.book.current()?.title ?? 'null' }} ({{ ctx.book.current()?.id ?? '-' }})</li>
+          <li><strong>Kapitel:</strong> {{ ctx.book.chapter.current()?.title ?? 'null' }}</li>
+          <li><strong>Charakter:</strong> {{ ctx.character.current()?.firstName ?? 'null' }}</li>
+          <li><strong>Beziehungen:</strong> ({{ ctx.character.relation.current()?.id ?? '-' }})</li>
+          <li><strong>Timeline Event:</strong> ({{ ctx.timeline.current()?.title ?? 'null' }})</li>
+          <li>
+            <strong>Loading:</strong>
+            Bücher={{ ctx.book.isLoading() }} 
+            | Kapitel={{ ctx.book.chapter.isLoading() }} 
+            | Charakter: {{ ctx.character.isLoading() }} 
+            | Beziehungen: {{ ctx.character.relation.isLoading() }} 
+            | Timeline Events {{ ctx.timeline.isLoading() }}
+          </li>
+        </ul>
+      </section>
 
-          <section>
-            <h4>Projekte</h4>
-            <div class="actions">
-              @for (p of manager.projects(); track p.id) {
-                <button (click)="manager.setProject(p)">Projekt: {{ p.name }}</button>
-              }
-              
-            </div>
-            <h4>Bücher</h4>
-            <div class="actions">
-              @for (b of ctx.book.list(); track b.id) {
-                <button (click)="ctx.book.select(b.id)">Buch: {{ b.title }}</button>
-              }
-            </div>
-            <h4>Chapter</h4>
-            <div class="actions">
-              @for (c of ctx.book.current()?.chapters; track c.id) {
-                <button (click)="ctx.book.chapter.select(c.id)">{{c.title}}</button>
-              }
-            </div>
-          </section>
+      <section>
+        <h4>Projekte</h4>
+        <div class="actions">
+          @for (p of manager.projects(); track p.id) {
+            <button (click)="manager.setProject(p)">Projekt: {{ p.name }}</button>
+          }
+        </div>
+        <h4>Bücher</h4>
+        <div class="actions">
+          @for (b of ctx.book.list(); track b.id) {
+            <button (click)="ctx.book.select(b.id)">Buch: {{ b.title }}</button>
+          }
+        </div>
+        <h4>Chapter</h4>
+        <div class="actions">
+          @for (c of ctx.book.current()?.chapters; track c.id) {
+            <button (click)="ctx.book.chapter.select(c.id)">{{ c.title }}</button>
+          }
+        </div>
 
-          <details>
-            <summary>Raw JSON (Current Chapter)</summary>
-            <pre>{{ ctx.book.chapter.current() | json }}</pre>
-          </details>
-        </aside>
-      }
-    }
+        <h4>Charaktere</h4>
+        <div class="actions">
+          @for (c of ctx.character.list(); track c.id) {
+            <button (click)="ctx.character.select(c.id)">{{ c.firstName }}</button>
+          }
+        </div>
+
+        <h4>Beziehungen</h4>
+        <div class="actions">
+          @for (c of ctx.character.relation.list(); track c.id) {
+            <button (click)="ctx.character.relation.select(c.id)">{{ c.targetCharacterId }}</button>
+          }
+        </div>
+
+        <h4>Timeline Events</h4>
+        <div class="actions">
+          @for (c of ctx.timeline.list(); track c.id) {
+            <button (click)="ctx.timeline.select(c.id)">{{ c.title }}</button>
+          }
+        </div>
+      </section>
+
+      <details>
+        <summary>Raw JSON (Current Chapter)</summary>
+        <pre>{{ ctx.book.chapter.current() | json }}</pre>
+      </details>
+    </aside>
+  }
+}
