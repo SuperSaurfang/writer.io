@@ -1,19 +1,20 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import {
-  MAT_DIALOG_DATA,
   MatDialogContent,
   MatDialogRef,
   MatDialogTitle,
 } from '@angular/material/dialog';
 import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { CharactersService } from '@app/core/services';
-import type { Character, CharacterRequest } from '@app/core/models';
-import { DialogActions, DialogError } from '@app/shared';
+import { DialogActions } from '@app/shared';
+import { form, maxLength, pattern, required, FormField } from '@angular/forms/signals';
 
-export interface CreateCharacterDialogData {
-  projectId: string;
+type CharacterRequestFormModel = {
+  firstName: string,
+  lastName: string,
+  nickname: string,
+  role: string
 }
 
 @Component({
@@ -28,58 +29,35 @@ export interface CreateCharacterDialogData {
     MatLabel,
     ReactiveFormsModule,
     DialogActions,
-    DialogError,
-  ],
+    FormField
+],
   templateUrl: './create-character-dialog.html',
 })
 export class CreateCharacterDialog {
-  private readonly formBuilder = inject(FormBuilder);
-  private readonly charactersService = inject(CharactersService);
-  private readonly dialogRef = inject(MatDialogRef<CreateCharacterDialog, Character>);
-
-  protected readonly data = inject<CreateCharacterDialogData>(MAT_DIALOG_DATA);
-  protected readonly isSaving = signal(false);
-  protected readonly error = signal<string | null>(null);
-  protected readonly form = this.formBuilder.nonNullable.group({
-    firstName: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]],
-    lastName: ['', Validators.maxLength(100)],
-    nickname: ['', Validators.maxLength(100)],
-    role: ['', Validators.maxLength(200)],
+  private readonly dialogRef: MatDialogRef<CreateCharacterDialog, CharacterRequestFormModel> = inject(MatDialogRef<CreateCharacterDialog, CharacterRequestFormModel>);
+  private readonly charachterRequestFormModel = signal<CharacterRequestFormModel>({
+    firstName: '',
+    lastName: '',
+    nickname: '',
+    role: ''
   });
 
+  public characterRequestForm = form(this.charachterRequestFormModel, (schemaPath) => {
+    required(schemaPath.firstName, { message: 'Bitte gib einen Vornamen ein.' }),
+    pattern(schemaPath.firstName, /\S/, {message: 'Bitte gib einen Vornamen ein.'}),
+    maxLength(schemaPath.firstName, 100, {message: 'Der Vorname darf höchstens 100 Zeichen lang sein.'})
+    maxLength(schemaPath.lastName, 100, {message: 'Der Nachname darf höchstens 100 Zeichen lang sein.'})
+    maxLength(schemaPath.nickname, 100, {message: 'Der Spitzname darf höchstens 100 Zeichen lang sein.'})
+    maxLength(schemaPath.role, 200, {message: 'Die Rolle darf höchstens 200 Zeichen lang sein.'})
+  })
+
   protected save(): void {
-    if (this.form.invalid || this.isSaving()) {
-      this.form.markAllAsTouched();
+    if (this.characterRequestForm().invalid()) {
+      this.characterRequestForm().markAsTouched();
       return;
     }
 
-    this.isSaving.set(true);
-    this.error.set(null);
-    const values = this.form.getRawValue();
-    const request: CharacterRequest = {
-      firstName: values.firstName.trim(),
-      lastName: values.lastName.trim() || null,
-      nickname: values.nickname.trim() || null,
-      age: null,
-      gender: null,
-      appearance: null,
-      role: values.role.trim() || null,
-      summary: null,
-      motivation: null,
-      goals: null,
-      dreams: null,
-      biography: null,
-      customFields: { fields: [] },
-    };
-
-    this.charactersService.create(this.data.projectId, request).subscribe({
-      next: (character) => this.dialogRef.close(character),
-      error: (error: unknown) => {
-        console.error('Charakter konnte nicht erstellt werden.', error);
-        this.isSaving.set(false);
-        this.error.set('Der Charakter konnte nicht erstellt werden. Bitte versuche es erneut.');
-      },
-    });
+    this.dialogRef.close(this.charachterRequestFormModel());
   }
 
   protected cancel(): void {

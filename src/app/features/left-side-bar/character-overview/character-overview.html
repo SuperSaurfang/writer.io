@@ -1,62 +1,27 @@
-<aside class="character-overview" aria-label="Charakterübersicht">
-  <app-side-bar-header
-    (action)="openCreateCharacterDialog()"
-    [actionDisabled]="!projectId() || isLoading() || isDeleting() || error() !== null"
-    actionLabel="Charakter anlegen"
-    title="Charaktere"
-  >
-    <mat-icon titleIcon aria-hidden="true">groups</mat-icon>
-    <mat-icon actionIcon aria-hidden="true">add</mat-icon>
-  </app-side-bar-header>
+<app-side-bar-header (action)="openCreateCharacterDialog()" actionLabel="Charakter anlegen" title="Charaktere">
+  <mat-icon titleIcon aria-hidden="true">groups</mat-icon>
+  <mat-icon actionIcon aria-hidden="true">add</mat-icon>
+</app-side-bar-header>
 
-  @if (!projectId()) {
-    <p class="sidebar-message">Öffne ein Projekt, um dessen Charaktere anzuzeigen.</p>
-  } @else if (isLoading()) {
-    <mat-progress-bar mode="indeterminate" aria-label="Charaktere werden geladen" />
-  } @else if (error(); as errorMessage) {
-    <p class="sidebar-message" role="alert">{{ errorMessage }}</p>
-    <button matButton="outlined" type="button" (click)="retry()">Erneut versuchen</button>
+<section aria-label="Charaktere">
+  @if (characters().length === 0) {
+    <p class="sidebar-message">Noch keine Charaktere angelegt.</p>
   } @else {
-    <section class="sidebar-section" aria-label="Charaktere">
-
-      @if (actionError(); as actionErrorMessage) {
-        <p class="sidebar-message" role="alert">{{ actionErrorMessage }}</p>
+    <ul class="character-list" aria-label="Charakterliste">
+      @for (character of characters(); track character.id) {
+        <li class="character-item">
+          <span class="character-copy">
+            <a matButton="text" class="character-name" routerLink="/app/character" (click)="openCharacter(character)">
+              <mat-icon aria-hidden="true">person</mat-icon>
+              <span>{{ characterDisplayName(character) }}</span>
+            </a>
+          </span>
+          <button matIconButton class="delete-character-button" type="button" [attr.aria-label]="'Charakter ' + characterDisplayName(character) + ' löschen'" (click)="openDeleteCharacterDialog(character)">
+            <mat-icon aria-hidden="true">delete</mat-icon>
+          </button>
+        </li>
       }
-      @if (isDeleting()) {
-        <mat-progress-bar mode="indeterminate" aria-label="Charakter wird gelöscht" />
-      }
-
-      @if (characters().length === 0) {
-        <p class="sidebar-message">Noch keine Charaktere angelegt.</p>
-      } @else {
-        <ul class="character-list" aria-label="Charakterliste">
-          @for (character of characters(); track character.id) {
-            <li class="character-item">
-              <span class="character-copy">
-                <a
-                  matButton="text"
-                  class="character-name"
-                  routerLink="/app/character"
-                  (click)="openCharacter(character)"
-                >
-                  <mat-icon aria-hidden="true">person</mat-icon>
-                  <span>{{ characterDisplayName(character) }}</span>
-                </a>
-              </span>
-              <button
-                matIconButton
-                class="delete-character-button"
-                type="button"
-                [attr.aria-label]="'Charakter ' + characterDisplayName(character) + ' löschen'"
-                [disabled]="isDeleting()"
-                (click)="openDeleteCharacterDialog(character)"
-              >
-                <mat-icon aria-hidden="true">delete</mat-icon>
-              </button>
-            </li>
-          }
-        </ul>
-      }
-    </section>
+    </ul>
   }
-</aside>
+</section>
+

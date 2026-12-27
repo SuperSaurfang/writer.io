@@ -183,9 +183,9 @@ protected selectChapter(chapterId: string): void {
   }
 
   protected deleteBook(): void {
-    const projectId = this.ctx.currentProject();
+    const project = this.ctx.currentProject();
     const book = this.ctx.book.current();
-    if (!projectId || !book) {
+    if (!project || !book) {
       return;
     }
 

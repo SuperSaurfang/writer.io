@@ -1,87 +1,76 @@
 :host {
   display: block;
-}
-
-:host([hidden]) {
-  display: none;
-}
-
-.character-overview {
   padding: 1rem;
-}
 
-.sidebar-section {
-  margin-bottom: 1.5rem;
-}
+  .character-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-.character-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+  .character-item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+  }
 
-.character-item {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  min-width: 0;
-}
+  .character-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
 
-.character-copy {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
+  .character-name {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
 
-.character-name {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.5rem;
-  width: 100%;
-  min-width: 0;
-  text-align: left;
-}
+  .character-name mat-icon {
+    flex: 0 0 auto;
+  }
 
-.character-name mat-icon {
-  flex: 0 0 auto;
-}
+  .character-name span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
-.character-name span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.delete-character-button {
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity 120ms ease,
-    transform 120ms ease;
-  transform: translateX(0.25rem);
-}
-
-.character-item:hover .delete-character-button,
-.delete-character-button:focus-visible {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateX(0);
-}
-
-.sidebar-message {
-  color: var(--mat-sys-on-surface-variant);
-}
-
-@media (hover: none) {
   .delete-character-button {
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 120ms ease,
+      transform 120ms ease;
+    transform: translateX(0.25rem);
+  }
+
+  .character-item:hover .delete-character-button,
+  .delete-character-button:focus-visible {
     opacity: 1;
     pointer-events: auto;
     transform: translateX(0);
+  }
+
+  .sidebar-message {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  @media (hover: none) {
+    .delete-character-button {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
   }
 }

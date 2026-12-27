@@ -1,55 +1,48 @@
 <h2 mat-dialog-title>Charakter anlegen</h2>
 
-<form [formGroup]="form" (ngSubmit)="save()">
+<form >
   <mat-dialog-content class="dialog-form-content">
     <mat-form-field appearance="outline">
       <mat-label>Vorname</mat-label>
-      <input matInput formControlName="firstName" maxlength="100" required />
-      @if (
-        form.controls.firstName.hasError('required') || form.controls.firstName.hasError('pattern')
-      ) {
-        <mat-error>Bitte gib einen Vornamen ein.</mat-error>
-      } @else if (form.controls.firstName.hasError('maxlength')) {
-        <mat-error>Der Vorname darf höchstens 100 Zeichen lang sein.</mat-error>
+      <input matInput [formField]="characterRequestForm.firstName" />
+      @for (error of characterRequestForm.firstName().errors(); track error) {
+        <mat-error>{{ error.message }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
       <mat-label>Nachname</mat-label>
-      <input matInput formControlName="lastName" maxlength="100" />
+      <input matInput [formField]="characterRequestForm.lastName" />
       <mat-hint>Optional</mat-hint>
-      @if (form.controls.lastName.hasError('maxlength')) {
-        <mat-error>Der Nachname darf höchstens 100 Zeichen lang sein.</mat-error>
+      @for (error of characterRequestForm.lastName().errors(); track error) {
+        <mat-error>{{ error.message }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
       <mat-label>Spitzname</mat-label>
-      <input matInput formControlName="nickname" maxlength="100" />
+      <input matInput [formField]="characterRequestForm.nickname" />
       <mat-hint>Optional</mat-hint>
-      @if (form.controls.nickname.hasError('maxlength')) {
-        <mat-error>Der Spitzname darf höchstens 100 Zeichen lang sein.</mat-error>
+      @for (error of characterRequestForm.nickname().errors(); track error) {
+        <mat-error>{{ error.message }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
       <mat-label>Rolle</mat-label>
-      <input matInput formControlName="role" maxlength="200" />
+      <input matInput [formField]="characterRequestForm.role" />
       <mat-hint>Optional, zum Beispiel „Erfinderin“ oder „Mentor“</mat-hint>
-      @if (form.controls.role.hasError('maxlength')) {
-        <mat-error>Die Rolle darf höchstens 200 Zeichen lang sein.</mat-error>
+      @for (error of characterRequestForm.role().errors(); track error) {
+        <mat-error>{{ error.message }}</mat-error>
       }
     </mat-form-field>
-
-    <app-dialog-error [message]="error()" />
   </mat-dialog-content>
 
   <app-dialog-actions
     primaryLabel="Charakter anlegen"
     pendingLabel="Wird erstellt …"
-    [isBusy]="isSaving()"
-    [isDisabled]="form.invalid"
-    [submitForm]="true"
+    [isDisabled]="characterRequestForm().invalid()"
     (cancel)="cancel()"
+    (confirm)="save()"
   />
 </form>
