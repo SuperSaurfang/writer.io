@@ -1,0 +1,15 @@
+<mat-form-field class="full-width" appearance="outline">
+  <mat-label>{{ label() }}</mat-label>
+  <mat-select [multiple]="multiple()" [placeholder]="placeholder() ?? ''" [disabled]="disabled()" [value]="value()" (selectionChange)="value.set($event.value)" (blur)="touched.set(true)">
+    @for (option of options(); track option) {
+      <mat-option [value]="option">{{ option }}</mat-option>
+    }
+  </mat-select>
+  @if (hint()) {
+    <mat-hint>{{ hint() }}</mat-hint>
+  }
+
+  @for (error of errors(); track error) {
+    <mat-error>{{ error.message }}</mat-error>
+  }
+</mat-form-field>

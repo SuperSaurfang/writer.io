@@ -1,0 +1,11 @@
+<mat-form-field class="full-width" appearance="outline">
+  <mat-label>{{ label() }}</mat-label>
+  <input matInput [placeholder]="placeholder() ?? ''" [disabled]="disabled()" [value]="value()" (input)="value.set($event.target.value)" (blur)="touched.set(true)" />
+  @if (hint()) {
+    <mat-hint>{{ hint() }}</mat-hint>
+  }
+
+  @for (error of errors(); track error) {
+    <mat-error>{{error.message}}</mat-error>
+  }
+</mat-form-field>

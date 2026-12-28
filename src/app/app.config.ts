@@ -1,4 +1,4 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideAppInitializer, inject } from '@angular/core';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideAppInitializer, inject, LOCALE_ID } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 
@@ -23,6 +23,7 @@ import {
 } from './core/services';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
+import { provideNativeDateAdapter } from '@angular/material/core';
 
 const AUTH_ICONS = ['google-logo'];
 
@@ -38,10 +39,16 @@ const appInitializer = () => {
       });
 }
 
+function provideLocale() {
+  return { provide: LOCALE_ID, useValue: 'de-DE' }
+}
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(),
+    provideNativeDateAdapter(),
+    provideLocale(),
     provideAppInitializer(appInitializer),
     provideRouter(routes),
     provideEnvironment(),

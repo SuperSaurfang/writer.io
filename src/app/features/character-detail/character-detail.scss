@@ -2,188 +2,32 @@
   display: block;
   height: 100%;
   overflow: auto;
-}
 
-.character-detail {
   box-sizing: border-box;
-  width: min(100%, 1100px);
   margin: 0 auto;
-  padding: clamp(1rem, 3vw, 2.5rem);
-}
+  padding: 2rem;
 
-.page-header {
-  display: grid;
-  gap: 1.25rem;
-  margin-bottom: 2rem;
-}
-
-.page-header > a {
-  justify-self: start;
-}
-
-.eyebrow {
-  margin: 0 0 0.25rem;
-  color: var(--mat-sys-on-surface-variant);
-}
-
-h1,
-h2 {
-  margin: 0;
-}
-
-h1 {
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-}
-
-.form-section {
-  margin-bottom: 2rem;
-}
-
-.form-section h2 {
-  margin-bottom: 1rem;
-  font-size: 1.25rem;
-}
-
-.custom-fields-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.custom-fields-header h2 {
-  margin-bottom: 0;
-}
-
-.field-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem 1rem;
-}
-
-.field-grid mat-form-field {
-  width: 100%;
-}
-
-.field-grid textarea {
-  resize: vertical;
-}
-
-.field-grid mat-checkbox {
-  align-self: center;
-  min-height: 3.5rem;
-}
-
-.custom-field-item {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  min-width: 0;
-}
-
-.custom-field-control {
-  flex: 1;
-  min-width: 0;
-}
-
-.field-description {
-  color: var(--mat-sys-on-surface-variant);
-}
-
-.relationship-list {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.relationship-item {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 0.75rem;
-}
-
-.relationship-details {
-  min-width: 0;
-}
-
-.relationship-partner {
-  color: var(--mat-sys-primary);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.relationship-partner:hover {
-  text-decoration: underline;
-}
-
-.relationship-label,
-.relationship-status,
-.relationship-description {
-  margin: 0.25rem 0 0;
-}
-
-.relationship-status,
-.relationship-description {
-  color: var(--mat-sys-on-surface-variant);
-}
-
-.relationship-actions {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.field-error,
-.page-error {
-  color: var(--mat-sys-error);
-}
-
-.save-message {
-  color: var(--mat-sys-primary);
-}
-
-.form-footer {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--mat-sys-outline-variant);
-}
-
-.record-metadata {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  color: var(--mat-sys-on-surface-variant);
-  font-size: 0.875rem;
-}
-
-@media (max-width: 700px) {
-  .field-grid {
-    grid-template-columns: minmax(0, 1fr);
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    column-gap: 12px;
   }
 
-  .form-footer {
-    align-items: stretch;
-    flex-direction: column;
+  .identity-data {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    column-gap: 20px;
+    padding: 1rem 0;
   }
 
-  .custom-fields-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
+  .narrative-data {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    padding: 1rem 0;
 
-  .relationship-item {
-    gap: 0.5rem;
-    padding: 0.75rem;
+    .full-width {
+      grid-column: 1 / -1;
+    }
   }
 }

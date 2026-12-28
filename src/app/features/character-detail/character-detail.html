@@ -1,429 +1,112 @@
-<main class="character-detail">
-  @if (isLoading()) {
-    <mat-progress-bar mode="indeterminate" aria-label="Charakter wird geladen" />
-  } @else if (error(); as errorMessage) {
-    <p class="page-error" role="alert">{{ errorMessage }}</p>
-  } @else if (character(); as currentCharacter) {
-    <header class="page-header">
-      <h1>Charakterprofil: {{ currentCharacter.firstName }} {{ currentCharacter.lastName }}</h1>
-    </header>
+<app-floating-action-group>
+  <button matMiniFab type="button" (click)="openCreateCustomFieldDialog()" matTooltip="Benutzerdefiniertes Feld hinzufügen" aria-label="Benutzerdefiniertes Feld hinzufügen">
+    <mat-icon aria-hidden="true">post_add</mat-icon>
+  </button>
 
-    <form class="character-form" (submit)="save($event)">
-      <section class="form-section" aria-labelledby="identity-heading">
-        <h2 id="identity-heading">Stammdaten</h2>
-        <div class="field-grid">
-          <mat-form-field appearance="outline">
-            <mat-label>Vorname</mat-label>
-            <input
-              matInput
-              aria-label="Vorname"
-              [formField]="characterForm.firstName"
-              (input)="clearSaveFeedback()"
-            />
-            @if (
-              characterForm.firstName().touched() && firstError(characterForm.firstName());
-              as message
-            ) {
-              <mat-error>{{ message }}</mat-error>
-            }
-          </mat-form-field>
+  <button matMiniFab type="button" matTooltip="Beziehung hinzufügen" aria-label="Beziehung hinzufügen">
+    <mat-icon aria-hidden="true">group_add</mat-icon>
+  </button>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Nachname</mat-label>
-            <input matInput [formField]="characterForm.lastName" (input)="clearSaveFeedback()" />
-            @if (
-              characterForm.lastName().touched() && firstError(characterForm.lastName());
-              as message
-            ) {
-              <mat-error>{{ message }}</mat-error>
-            }
-          </mat-form-field>
+  <button matMiniFab type="button" matTooltip="Änderungen anzeigen" aria-label="Änderungen anzeigen">
+    <mat-icon aria-hidden="true">history</mat-icon>
+  </button>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Spitzname</mat-label>
-            <input matInput [formField]="characterForm.nickname" (input)="clearSaveFeedback()" />
-            @if (
-              characterForm.nickname().touched() && firstError(characterForm.nickname());
-              as message
-            ) {
-              <mat-error>{{ message }}</mat-error>
-            }
-          </mat-form-field>
+  <button matMiniFab type="button" matTooltip="Speichern" aria-label="Speichern">
+    <mat-icon aria-hidden="true">save</mat-icon>
+  </button>
+</app-floating-action-group>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Alter</mat-label>
-            <input
-              matInput
-              type="number"
-              step="1"
-              [formField]="characterForm.age"
-              (input)="clearSaveFeedback()"
-            />
-            @if (characterForm.age().touched() && firstError(characterForm.age()); as message) {
-              <mat-error>{{ message }}</mat-error>
-            }
-          </mat-form-field>
+<header class="page-header">
+  <h1>Charakterprofil: {{ character()?.firstName }} {{ character()?.lastName }}</h1>
+</header>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Geschlecht / Selbstbeschreibung</mat-label>
-            <input matInput [formField]="characterForm.gender" (input)="clearSaveFeedback()" />
-            @if (
-              characterForm.gender().touched() && firstError(characterForm.gender());
-              as message
-            ) {
-              <mat-error>{{ message }}</mat-error>
-            }
-          </mat-form-field>
+<mat-divider></mat-divider>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Rolle</mat-label>
-            <input matInput [formField]="characterForm.role" (input)="clearSaveFeedback()" />
-            @if (characterForm.role().touched() && firstError(characterForm.role()); as message) {
-              <mat-error>{{ message }}</mat-error>
-            }
-          </mat-form-field>
-        </div>
-      </section>
+<app-detail-section title="Stammdaten" subtitle="Grundlegende Identität, Alter und narrative Rolle der Figur.">
+  <div class="identity-data">
+    <mat-form-field appearance="outline">
+      <mat-label>Vorname</mat-label>
+      <input matInput [formField]="characterForm.firstName" />
+    </mat-form-field>
 
-      <section class="form-section" aria-labelledby="story-heading">
-        <h2 id="story-heading">Hintergrund und Geschichte</h2>
-        <div class="field-grid">
-          <mat-form-field appearance="outline">
-            <mat-label>Aussehen</mat-label>
-            <textarea
-              matInput
-              rows="4"
-              [formField]="characterForm.appearance"
-              (input)="clearSaveFeedback()"
-            ></textarea>
-            @if (
-              characterForm.appearance().touched() && firstError(characterForm.appearance());
-              as message
-            ) {
-              <mat-error>{{ message }}</mat-error>
-            }
-          </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Nachname</mat-label>
+      <input matInput [formField]="characterForm.lastName" />
+    </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Kurzbeschreibung</mat-label>
-            <textarea
-              matInput
-              rows="4"
-              [formField]="characterForm.summary"
-              (input)="clearSaveFeedback()"
-            ></textarea>
-            @if (
-              characterForm.summary().touched() && firstError(characterForm.summary());
-              as message
-            ) {
-              <mat-error>{{ message }}</mat-error>
-            }
-          </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Spitzname</mat-label>
+      <input matInput [formField]="characterForm.nickname" />
+    </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Motivation</mat-label>
-            <textarea
-              matInput
-              rows="4"
-              [formField]="characterForm.motivation"
-              (input)="clearSaveFeedback()"
-            ></textarea>
-            @if (
-              characterForm.motivation().touched() && firstError(characterForm.motivation());
-              as message
-            ) {
-              <mat-error>{{ message }}</mat-error>
-            }
-          </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Alter</mat-label>
+      <input matInput [formField]="characterForm.age" />
+    </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Ziele</mat-label>
-            <textarea
-              matInput
-              rows="4"
-              [formField]="characterForm.goals"
-              (input)="clearSaveFeedback()"
-            ></textarea>
-            @if (characterForm.goals().touched() && firstError(characterForm.goals()); as message) {
-              <mat-error>{{ message }}</mat-error>
-            }
-          </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Geschlecht</mat-label>
+      <input matInput [formField]="characterForm.gender" />
+    </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Träume</mat-label>
-            <textarea
-              matInput
-              rows="4"
-              [formField]="characterForm.dreams"
-              (input)="clearSaveFeedback()"
-            ></textarea>
-            @if (
-              characterForm.dreams().touched() && firstError(characterForm.dreams());
-              as message
-            ) {
-              <mat-error>{{ message }}</mat-error>
-            }
-          </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Rolle</mat-label>
+      <input matInput [formField]="characterForm.role" />
+    </mat-form-field>
+  </div>
+</app-detail-section>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Biografie</mat-label>
-            <textarea
-              matInput
-              rows="4"
-              [formField]="characterForm.biography"
-              (input)="clearSaveFeedback()"
-            ></textarea>
-            @if (
-              characterForm.biography().touched() && firstError(characterForm.biography());
-              as message
-            ) {
-              <mat-error>{{ message }}</mat-error>
-            }
-          </mat-form-field>
-        </div>
-      </section>
+<mat-divider></mat-divider>
 
-      <section class="form-section" aria-labelledby="custom-fields-heading">
-        <header class="section-header custom-fields-header">
-          <h2 id="custom-fields-heading">Zusätzliche Informationen</h2>
-          <button
-            matButton="outlined"
-            type="button"
-            aria-label="Benutzerdefiniertes Feld hinzufügen"
-            [disabled]="isSaving()"
-            (click)="openCreateCustomFieldDialog()"
-          >
-            <mat-icon aria-hidden="true">add</mat-icon>
-            Feld hinzufügen
-          </button>
-        </header>
+<app-detail-section title="Hintergrund und Geschichte" subtitle="Äußere Erscheinung, innere Antriebe und Lebensgeschichte.">
+  <div class="narrative-data">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Biografie</mat-label>
+      <textarea matInput [formField]="characterForm.biography"></textarea>
+    </mat-form-field>
 
-        @if (formModel().customFields.fields.length > 0) {
-          <div class="field-grid">
-            @for (field of formModel().customFields.fields; track field.key; let index = $index) {
-              <div class="custom-field-item">
-                <div class="custom-field-control">
-                  @if (field.type === 'boolean') {
-                    <mat-checkbox
-                      [checked]="field.value === true"
-                      [disabled]="isSaving()"
-                      (change)="updateCustomBoolean(index, $event)"
-                    >
-                      {{ field.label }}
-                    </mat-checkbox>
-                  } @else {
-                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                      <mat-label>{{ field.label }}</mat-label>
-                      @switch (field.type) {
-                        @case ('text') {
-                          <input
-                            matInput
-                            maxlength="4000"
-                            [attr.aria-label]="field.label"
-                            [value]="textValue(field.value)"
-                            [disabled]="isSaving()"
-                            (input)="updateCustomText(index, $event)"
-                          />
-                        }
-                        @case ('multilineText') {
-                          <textarea
-                            matInput
-                            rows="4"
-                            maxlength="4000"
-                            [attr.aria-label]="field.label"
-                            [value]="textValue(field.value)"
-                            [disabled]="isSaving()"
-                            (input)="updateCustomText(index, $event)"
-                          ></textarea>
-                        }
-                        @case ('number') {
-                          <input
-                            matInput
-                            type="number"
-                            [attr.aria-label]="field.label"
-                            [value]="numberValue(field.value)"
-                            [disabled]="isSaving()"
-                            (input)="updateCustomNumber(index, $event)"
-                          />
-                        }
-                        @case ('date') {
-                          <input
-                            matInput
-                            type="date"
-                            [attr.aria-label]="field.label"
-                            [value]="textValue(field.value)"
-                            [disabled]="isSaving()"
-                            (input)="updateCustomText(index, $event)"
-                          />
-                        }
-                        @case ('select') {
-                          <mat-select
-                            [attr.aria-label]="field.label"
-                            [value]="textValue(field.value)"
-                            [disabled]="isSaving()"
-                            (selectionChange)="updateCustomSelection(index, $event)"
-                          >
-                            @for (option of field.options ?? []; track option) {
-                              <mat-option [value]="option">{{ option }}</mat-option>
-                            }
-                          </mat-select>
-                        }
-                        @case ('multiSelect') {
-                          <mat-select
-                            multiple
-                            [attr.aria-label]="field.label"
-                            [value]="selectedOptions(field.value)"
-                            [disabled]="isSaving()"
-                            (selectionChange)="updateCustomSelection(index, $event)"
-                          >
-                            @for (option of field.options ?? []; track option) {
-                              <mat-option [value]="option">{{ option }}</mat-option>
-                            }
-                          </mat-select>
-                        }
-                      }
-                      @if (field.description) {
-                        <mat-hint>{{ field.description }}</mat-hint>
-                      }
-                    </mat-form-field>
-                  }
-                  @if (customFieldError(index); as message) {
-                    <p class="field-error" role="alert">{{ message }}</p>
-                  }
-                </div>
-                <button
-                  matIconButton
-                  type="button"
-                  [attr.aria-label]="'Feld ' + field.label + ' entfernen'"
-                  [disabled]="isSaving()"
-                  (click)="removeCustomField(index)"
-                >
-                  <mat-icon aria-hidden="true">delete</mat-icon>
-                </button>
-              </div>
-            }
-          </div>
-        } @else {
-          <p class="field-description">Noch keine benutzerdefinierten Felder angelegt.</p>
-        }
-      </section>
+    <mat-form-field appearance="outline">
+      <mat-label>Aussehen</mat-label>
+      <textarea matInput [formField]="characterForm.appearance"></textarea>
+    </mat-form-field>
 
-      <section class="form-section" aria-labelledby="relationships-heading">
-        <header class="section-header custom-fields-header">
-          <h2 id="relationships-heading">Beziehungen</h2>
-          <button
-            matButton="outlined"
-            type="button"
-            aria-label="Beziehung hinzufügen"
-            [disabled]="
-              isSaving() || isRelationActionPending() || projectCharacters().length <= 1
-            "
-            (click)="openCreateRelationshipDialog()"
-          >
-            <mat-icon aria-hidden="true">add</mat-icon>
-            Beziehung hinzufügen
-          </button>
-        </header>
+    <mat-form-field appearance="outline">
+      <mat-label>Motivation</mat-label>
+      <textarea matInput [formField]="characterForm.motivation"></textarea>
+    </mat-form-field>
 
-        @if (relationActionError(); as message) {
-          <p class="page-error" role="alert">{{ message }}</p>
-        }
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Kurzbeschreibung</mat-label>
+      <textarea matInput [formField]="characterForm.summary"></textarea>
+    </mat-form-field>
 
-        @if (isLoadingRelations()) {
-          <mat-progress-bar mode="indeterminate" aria-label="Beziehungen werden geladen" />
-        } @else if (relationsError(); as message) {
-          <p class="page-error" role="alert">{{ message }}</p>
-          <button matButton="text" type="button" (click)="reloadRelationships()">
-            Erneut versuchen
-          </button>
-        } @else if (characterRelations().length === 0) {
-          @if (projectCharacters().length <= 1) {
-            <p class="field-description">
-              Lege zuerst einen weiteren Charakter an, um eine Beziehung hinzuzufügen.
-            </p>
-          } @else {
-            <p class="field-description">Für diesen Charakter gibt es noch keine Beziehungen.</p>
-          }
-        } @else {
-          <ul class="relationship-list">
-            @for (relation of characterRelations(); track relation.id) {
-              <li class="relationship-item">
-                @let partner = relationPartner(relation);
-                <div class="relationship-details">
-                  @if (partner) {
-                    <a
-                      class="relationship-partner"
-                      routerLink="/app/character"
-                      (click)="projectSession.selectCharacter(partner.id)"
-                    >
-                      {{ characterDisplayName(partner) }}
-                    </a>
-                  }
-                  <p class="relationship-label">
-                    {{ relationLabelForCurrentCharacter(relation) }}
-                  </p>
-                  <p class="relationship-status">
-                    Status: {{ relationStatusLabel(relation.status) }}
-                  </p>
-                  @if (relation.description) {
-                    <p class="relationship-description">{{ relation.description }}</p>
-                  }
-                </div>
-                <div class="relationship-actions">
-                  <button
-                    matIconButton
-                    type="button"
-                    [disabled]="isSaving() || isRelationActionPending()"
-                    [attr.aria-label]="
-                      'Beziehung mit ' +
-                      (partner ? characterDisplayName(partner) : 'Charakter') +
-                      ' bearbeiten'
-                    "
-                    (click)="openEditRelationshipDialog(relation)"
-                  >
-                    <mat-icon aria-hidden="true">edit</mat-icon>
-                  </button>
-                  <button
-                    matIconButton
-                    type="button"
-                    [disabled]="isSaving() || isRelationActionPending()"
-                    [attr.aria-label]="
-                      'Beziehung mit ' +
-                      (partner ? characterDisplayName(partner) : 'Charakter') +
-                      ' löschen'
-                    "
-                    (click)="deleteRelationship(relation)"
-                  >
-                    <mat-icon aria-hidden="true">delete</mat-icon>
-                  </button>
-                </div>
-              </li>
-            }
-          </ul>
-        }
-      </section>
+    <mat-form-field appearance="outline">
+      <mat-label>Ziele</mat-label>
+      <textarea matInput [formField]="characterForm.goals"></textarea>
+    </mat-form-field>
 
-      @if (saveError(); as errorMessage) {
-        <p class="page-error" role="alert">{{ errorMessage }}</p>
-      }
-      @if (saveMessage(); as message) {
-        <p class="save-message" role="status">{{ message }}</p>
-      }
+    <mat-form-field appearance="outline">
+      <mat-label>Träume</mat-label>
+      <textarea matInput [formField]="characterForm.dreams"></textarea>
+    </mat-form-field>
+  </div>
+</app-detail-section>
 
-      <footer class="form-footer">
-        <div class="record-metadata">
-          <span>Erstellt am {{ formatDate(currentCharacter.createdAt) }}</span>
-          <span>Zuletzt bearbeitet am {{ formatDate(currentCharacter.lastEditedAt) }}</span>
-        </div>
-        <button
-          matButton="filled"
-          type="submit"
-          [disabled]="characterForm().invalid() || !customFieldsValid() || isSaving()"
-        >
-          <mat-icon aria-hidden="true">save</mat-icon>
-          {{ isSaving() ? 'Wird gespeichert …' : 'Änderungen speichern' }}
-        </button>
-      </footer>
-    </form>
-  }
-</main>
+<mat-divider></mat-divider>
+
+<app-detail-section title="Zusätzliche Informationen" subtitle="Individuelle Merkmale, Eigenheiten und Sinneswahrnehmung.">
+  <app-character-custom-fields [customFields]="character()?.customFields.fields ?? []" [customValuesForm]="characterForm.customFieldValues"></app-character-custom-fields>
+</app-detail-section>
+
+<section>
+  <header></header>
+</section>
+
+<mat-divider></mat-divider>
+
+<section>
+  <header>
+    <h2>Beziehungen</h2>
+    <span>Verbindungen zu anderen Figuren in deiner Geschichte.</span>
+  </header>
+</section>

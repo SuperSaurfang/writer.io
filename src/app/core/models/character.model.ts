@@ -1,14 +1,13 @@
 export type CharacterCustomFieldType =
   'text' | 'multilineText' | 'number' | 'date' | 'boolean' | 'select' | 'multiSelect';
 
-export type JsonValue =
-  null | boolean | number | string | readonly JsonValue[] | { readonly [key: string]: JsonValue };
+export type CustomFieldFormValue = string | number | boolean | Date | string[] | null;
 
 export interface CharacterCustomField {
   key: string;
   label: string;
   type: CharacterCustomFieldType;
-  value: JsonValue;
+  value: CustomFieldFormValue;
   order: number;
   description: string | null;
   options: readonly string[] | null;

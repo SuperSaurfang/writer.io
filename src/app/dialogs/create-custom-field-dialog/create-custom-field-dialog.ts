@@ -50,7 +50,7 @@ export interface CreateCustomFieldDialogResult {
   templateUrl: './create-custom-field-dialog.html',
 })
 export class CreateCustomFieldDialog {
-  private readonly dialogRef = inject(
+  private readonly dialogRef: MatDialogRef<CreateCustomFieldDialog, CreateCustomFieldDialogResult> = inject(
     MatDialogRef<CreateCustomFieldDialog, CreateCustomFieldDialogResult>,
   );
   private readonly formModel = signal<CustomFieldDraft>(emptyCustomFieldDraft());

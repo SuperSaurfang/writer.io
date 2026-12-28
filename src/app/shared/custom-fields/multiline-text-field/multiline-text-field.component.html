@@ -1,0 +1,11 @@
+<mat-form-field class="full-width" appearance="outline">
+  <mat-label>{{ label() }}</mat-label>
+  <textarea #textarea matInput [rows]="rows()" [placeholder]="placeholder() ?? ''" [disabled]="disabled()" [value]="value()" (input)="value.set(textarea.value)" (blur)="touched.set(true)" ></textarea>
+  @if (hint()) {
+    <mat-hint>{{ hint() }}</mat-hint>
+  }
+
+  @for (error of errors(); track error) {
+    <mat-error>{{error.message}}</mat-error>
+  }
+</mat-form-field>

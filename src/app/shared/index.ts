@@ -9,3 +9,5 @@ export * from './quick-note/quick-note.component';
 export * from './breadcumbs/breadcumbs.component';
 export * from './project-selector/project-selector.component';
 export * from './book-selector/book-selector.component';
+export * from './detail-section/detail-section.component';
+export * from './floating-action-group';

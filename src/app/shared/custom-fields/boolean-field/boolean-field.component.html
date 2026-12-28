@@ -1,0 +1,17 @@
+<div class="full-width">
+  <div>
+    <mat-checkbox [checked]="checked()" (change)="checked.update((val) => !val)">
+      {{ hint() }}
+    </mat-checkbox>
+  </div>
+
+  <div class="wrapper mat-mdc-form-field-subscript-wrapper">
+    @if (hint()) {
+      <mat-hint>{{ hint() }}</mat-hint>
+    }
+
+    @for (error of errors(); track error) {
+      <mat-error>{{ error.message }}</mat-error>
+    }
+  </div>
+</div>

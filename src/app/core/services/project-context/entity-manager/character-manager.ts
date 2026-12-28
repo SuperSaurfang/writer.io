@@ -1,4 +1,4 @@
-import { Character, CharacterRequest } from '@app/core/models';
+import { Character, CharacterCustomField, CharacterRequest } from '@app/core/models';
 import { createEnityListManager, EntityListManager, listResourceUpdater, ManagerDeps } from './entity-manager';
 import {
   CharacterRelationManager,
@@ -10,6 +10,8 @@ import { rxResource } from '@angular/core/rxjs-interop';
 
 export type CharacterManager = EntityListManager<Character, CharacterRequest> & {
   readonly relation: CharacterRelationManager;
+  addCustomField(customField: CharacterCustomField): void
+  removeCustomField(customFieldKey: string): void
 };
 
 type CharacterManagerDeps = ManagerDeps;
@@ -58,6 +60,38 @@ export function createCharacterManager(deps: CharacterManagerDeps): CharacterMan
 
   return {
     ...entityManager,
-    relation: characterRelationManager
+    relation: characterRelationManager,
+    addCustomField: (customField: CharacterCustomField) => {
+      charactersResource.update((values) => {
+        return values?.map((c) => {
+          if(c.id !== selectedCharacterId()) {
+            return c;
+          }
+
+          return {
+            ...c,
+            customFields: {
+              fields: [...c.customFields.fields, customField]
+            }
+          }
+        })
+      })
+    },
+    removeCustomField: (customFieldKey: string) => {
+      charactersResource.update((values) => {
+        return values?.map((c) => {
+          if(c.id !== selectedCharacterId()) {
+            return c;
+          }
+
+          return {
+            ...c,
+            customFields: {
+              fields: c.customFields.fields.filter((f) => f.key !== customFieldKey)
+            }
+          }
+        })
+      })
+    }
   }
 }

@@ -1,0 +1,35 @@
+@let formTree = customValuesForm();
+
+@if (customFields().length === 0 || formTree.length === 0) {
+  <mat-hint>Es wurden noch keine Felder angelegt</mat-hint>
+} @else {
+  @for (customField of customFields(); track customField.key) {
+    @let field = formTree[customField.key];
+
+    @if (field()) {
+      @switch (customField.type) {
+        @case ('text') {
+          <app-text-field [label]="customField.label" [hint]="customField.description" [formField]="asString(field)"></app-text-field>
+        }
+        @case ('multilineText') {
+          <app-multiline-text-field [label]="customField.label" [hint]="customField.description" [formField]="asString(field)"></app-multiline-text-field>
+        }
+        @case ('number') {
+          <app-number-field [label]="customField.label" [hint]="customField.description" [formField]="asNumber(field)"></app-number-field>
+        }
+        @case ('date') {
+          <app-date-field [label]="customField.label" [hint]="customField.description" [formField]="asDate(field)"></app-date-field>
+        }
+        @case ('boolean') {
+          <app-boolean-field [label]="customField.label" [hint]="customField.description" [formField]="asBoolean(field)"></app-boolean-field>
+        }
+        @case ('select') {
+          <app-select-field [label]="customField.label" [hint]="customField.description" [formField]="asString(field)" [options]="customField.options"></app-select-field>
+        }
+        @case ('multiSelect') {
+          <app-select-field multiple [label]="customField.label" [hint]="customField.description" [formField]="asString(field)" [options]="customField.options"></app-select-field>
+        }
+      }
+    }
+  }
+}

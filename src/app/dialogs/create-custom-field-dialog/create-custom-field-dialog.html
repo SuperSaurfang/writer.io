@@ -2,7 +2,7 @@
 
 <form (submit)="save($event)">
   <mat-dialog-content class="dialog-form-content custom-field-dialog-content">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-form-field appearance="outline">
       <mat-label>Feldname</mat-label>
       <input matInput aria-label="Feldname" [formField]="customFieldForm.label" />
       @if (customFieldForm.label().touched() && firstError(customFieldForm.label()); as message) {
@@ -10,7 +10,7 @@
       }
     </mat-form-field>
 
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-form-field appearance="outline">
       <mat-label>Feldtyp</mat-label>
       <mat-select
         aria-label="Feldtyp"
@@ -23,7 +23,7 @@
       </mat-select>
     </mat-form-field>
 
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-form-field appearance="outline">
       <mat-label>Beschreibung</mat-label>
       <input matInput [formField]="customFieldForm.description" />
       <mat-hint>Optional</mat-hint>
@@ -36,7 +36,7 @@
     </mat-form-field>
 
     @if (isSelectionFieldType(customFieldForm.type().value())) {
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-form-field appearance="outline">
         <mat-label>Auswahlmöglichkeiten</mat-label>
         <input matInput aria-label="Auswahlmöglichkeiten" [formField]="customFieldForm.options" />
         <mat-hint>Kommagetrennte Werte, zum Beispiel: Verbündete, Neutral, Feind</mat-hint>
