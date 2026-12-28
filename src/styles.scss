@@ -73,28 +73,26 @@ body {
   margin: 0 0 0.25rem;
 }
 
-.editor-page .milkdown-mount > .milkdown {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+.milkdown-mount .milkdown .ProseMirror {
+  padding-top: 8px;
+  box-sizing: border-box;
 }
 
-.editor-page .milkdown-mount > .milkdown > .ProseMirror {
-  flex: 1;
-  min-height: 100%;
-}
+.milkdown {
+  --crepe-color-background: var(--mat-sys-surface) !important;
+  --crepe-color-on-background: var(--mat-sys-on-surface) !important;
 
-.editor-page .editor-content.has-chapter-title .milkdown-mount > .milkdown > .ProseMirror {
-  padding-block-start: 0;
-}
+  --crepe-color-surface: var(--mat-sys-surface-container) !important;
+  --crepe-color-surface-low: var(--mat-sys-surface-container-low) !important;
+  --crepe-color-on-surface: var(--mat-sys-on-surface) !important;
+  --crepe-color-on-surface-variant: var(--mat-sys-on-surface-variant) !important;
 
-.editor-page
-  .editor-content.has-matching-chapter-heading
-  .milkdown-mount
-  > .milkdown
-  > .ProseMirror
-  > h1:first-child {
-  display: none;
+  --crepe-color-primary: var(--mat-sys-primary) !important;
+  --crepe-color-outline: var(--mat-sys-outline-variant) !important;
+  --crepe-color-hover: var(--mat-sys-surface-container-highest) !important;
+  --crepe-color-selected: var(--mat-sys-secondary-container) !important;
+  --crepe-color-inline-code: var(--mat-sys-tertiary) !important;
+  --crepe-color-inline-area: var(--mat-sys-surface-container-high) !important;
 }
 
 .menu-item {

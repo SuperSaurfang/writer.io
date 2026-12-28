@@ -1,63 +1,44 @@
+<app-floating-action-group>
+  <mat-button-toggle-group [value]="activeView()" (change)="activeView.set($event.value)" [hideSingleSelectionIndicator]="true">
+    <mat-button-toggle value="editor">Editor</mat-button-toggle>
+    <mat-button-toggle value="chapter-planer">Kapitel Planer</mat-button-toggle>
+  </mat-button-toggle-group>
+
+  <app-language-selector [(language)]="selectedLanguage"></app-language-selector>
+
+  @for (action of editorActions(); track action.id) {
+    <button
+      type="button"
+      matMiniFab
+      [attr.aria-label]="action.label"
+      [matTooltip]="action.label"
+      [disabled]="action.disabled!"
+      (click)="action.onClick()"
+    >
+      <mat-icon aria-hidden="true">{{ action.icon }}</mat-icon>
+    </button>
+  }
+</app-floating-action-group>
+
 <section class="editor-page" aria-label="Geschichte schreiben">
-  <div class="editor-content" [class.has-chapter-title]="chapter() !== null">
-    <div class="editor-actions" aria-label="Editoraktionen">
-      <mat-form-field appearance="outline" class="spellcheck-language" subscriptSizing="dynamic">
-        <mat-label>Sprache</mat-label>
-        <mat-select
-          [value]="spellcheckLanguage()"
-          (selectionChange)="updateSpellcheckLanguage($event)"
-          aria-label="Sprache für die Rechtschreibprüfung"
-        >
-          <mat-option value="de-DE">Deutsch</mat-option>
-          <mat-option value="en-US">English (US)</mat-option>
-          <mat-option value="en-GB">English (UK)</mat-option>
-          <mat-option value="fr-FR">Français</mat-option>
-          <mat-option value="es-ES">Español</mat-option>
-          <mat-option value="it-IT">Italiano</mat-option>
-          <mat-option value="nl-NL">Nederlands</mat-option>
-        </mat-select>
-      </mat-form-field>
-
-      <button
-        type="button"
-        matMiniFab
-        [attr.aria-label]="
-          isRawMarkdown() ? 'Zur Editoransicht wechseln' : 'Zur Markdown-Ansicht wechseln'
-        "
-        [matTooltip]="
-          isRawMarkdown() ? 'Zur Editoransicht wechseln' : 'Zur Markdown-Ansicht wechseln'
-        "
-        (click)="toggleEditorMode()"
-      >
-        <mat-icon aria-hidden="true">{{ isRawMarkdown() ? 'edit_note' : 'code' }}</mat-icon>
-      </button>
-    </div>
-
-    <div class="editor-surface">
-      <div class="chapter-title-row">
-        <input
-          class="chapter-title-input"
-          type="text"
-          required
-          maxlength="200"
-          [(ngModel)]="title"
-          aria-label="Kapitelüberschrift"
-          placeholder="Kapitelüberschrift"
-          spellcheck="true"
-          [attr.lang]="spellcheckLanguage()"
-          ,
-          (ngModelChange)="queueChapterSave()"
-        />
-      </div>
-      <div #editorMount class="milkdown-mount" [hidden]="isRawMarkdown()"></div>
-      <textarea
-        [hidden]="!isRawMarkdown()"
-        [(ngModel)]="markdown"
-        (ngModelChange)="queueChapterSave()"
-        aria-label="Markdown-Quelltext der Geschichte"
-        [attr.lang]="spellcheckLanguage()"
+    <div class="chapter-title-row">
+      <input
+        class="chapter-title-input"
+        type="text"
+        required
+        maxlength="200"
+        [(ngModel)]="title"
+        aria-label="Kapitelüberschrift"
+        placeholder="Kapitelüberschrift"
         spellcheck="true"
-      ></textarea>
+        [attr.lang]="spellcheckLanguage()"
+        ,
+        (ngModelChange)="queueChapterSave()"
+      />
     </div>
-  </div>
+    @if (isRawMarkdown()) {
+      <div #editorMount class="milkdown-mount"></div>
+    } @else {
+      <textarea [(ngModel)]="markdown" (ngModelChange)="queueChapterSave()" aria-label="Markdown-Quelltext der Geschichte" [attr.lang]="spellcheckLanguage()" spellcheck="true"></textarea>
+    }
 </section>

@@ -1,0 +1,19 @@
+<button
+    matButton="outlined"
+    [matMenuTriggerFor]="langMenu"
+    class="lang-button"
+    [matTooltip]="tooltip()"
+  >
+    <mat-icon>language</mat-icon>
+    <span>{{ language().label }}</span>
+    <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+  </button>
+
+  <mat-menu #langMenu="matMenu">
+  @for (lang of languages(); track lang.code) {
+    <button mat-menu-item (click)="language.set(lang)">
+      <mat-icon>{{ language().code === lang.code ? 'check' : '' }}</mat-icon>
+      <span>{{ lang.label }}</span>
+    </button>
+  }
+</mat-menu>

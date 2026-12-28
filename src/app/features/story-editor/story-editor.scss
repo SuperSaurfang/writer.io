@@ -1,143 +1,77 @@
 @use '@angular/material' as mat;
 
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  min-width: 0;
-  min-height: 0;
-}
+  overflow: hidden;
 
-.editor-page {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  box-sizing: border-box;
-  height: 100%;
-  min-height: 0;
-}
-
-.editor-message {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.editor-content {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-}
-
-.chapter-title-row {
-  flex: none;
-  padding: 24px 120px 0;
-}
-
-.chapter-title-input {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 800px;
-  padding: 0 0 4px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--mat-sys-on-surface);
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(2rem, 4vw, 2.5rem);
-  font-weight: 400;
-  line-height: 1.2;
-}
-
-.chapter-title-input:focus-visible {
-  border-bottom-color: var(--mat-sys-primary);
-  outline: none;
-}
-
-.chapter-title-error {
-  margin: 4px 0 0;
-  color: var(--mat-sys-error);
-  font: var(--mat-sys-body-small);
-}
-
-.editor-actions {
-  position: absolute;
-  top: 12px;
-  right: 16px;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.spellcheck-language {
-  flex: none;
-  width: 150px;
-
-  @include mat.form-field-overrides(
-    (
-      container-height: 40px,
-      container-vertical-padding: 8px,
-    )
-  );
-}
-
-.editor-status,
-.editor-error {
-  margin: 0;
-}
-
-.editor-error {
-  color: var(--mat-sys-error);
-}
-
-.editor-content[hidden] {
-  display: none;
-}
-
-.editor-surface {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-  overflow: auto;
-  background: rgb(255, 253, 251);
-}
-
-.milkdown-mount {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-}
-
-.milkdown-mount[hidden],
-.editor-surface textarea[hidden] {
-  display: none;
-}
-
-.editor-surface textarea {
-  display: block;
-  flex: 1;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 0;
-  padding: 60px 120px;
-  padding-top: 0;
-  border: 0;
-  background: rgb(255, 253, 251);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-large);
-  resize: none;
-}
-
-@media (max-width: 900px) {
-  .chapter-title-row {
-    padding-inline: 32px;
+  app-floating-action-group {
+    flex-shrink: 0;
+    padding: 2rem 2rem 0 0;
   }
 
-  .editor-surface textarea {
-    padding-inline: 32px;
+  .editor-page {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .milkdown-mount {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .chapter-title-row {
+    padding: 0 120px;
+    flex-shrink: 0;
+  }
+
+  .editor-page textarea {
+    display: block;
+    flex: 1;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 0;
+    padding: 60px 120px;
+    padding-top: 0;
+    border: 0;
+    background: rgb(255, 253, 251);
+    color: var(--mat-sys-on-surface);
+    font: var(--mat-sys-body-large);
+    resize: none;
+  }
+
+  .chapter-title-input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0 0 4px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--mat-sys-on-surface);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(2rem, 4vw, 2.5rem);
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .chapter-title-input:focus-visible {
+    border-bottom-color: var(--mat-sys-primary);
+    outline: none;
+  }
+
+  @media (max-width: 900px) {
+    .chapter-title-row {
+      padding-inline: 32px;
+    }
+
+    .editor-surface textarea {
+      padding-inline: 32px;
+    }
   }
 }

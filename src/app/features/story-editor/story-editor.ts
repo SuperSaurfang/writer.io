@@ -1,27 +1,15 @@
-import {
-  Component,
-  DestroyRef,
-  effect,
-  ElementRef,
-  inject,
-  linkedSignal,
-  OnInit,
-  signal,
-  untracked,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, DestroyRef, effect, ElementRef, inject, linkedSignal, OnInit, signal, untracked, viewChild } from '@angular/core';
 import { MatMiniFabButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatOption } from '@angular/material/core';
-import { MatSelect } from '@angular/material/select';
 import type { MatSelectChange } from '@angular/material/select';
 import { FormsModule } from '@angular/forms';
 import { ProjectContextService, SideBarToggleService } from '@app/core/services';
 import { AiAssistantWorkspaceService } from '@app/core/services/ai-assistant-workspace';
 import { Crepe, CrepeFeature } from '@milkdown/crepe';
 import { replaceAll } from '@milkdown/kit/utils';
+import { LanguageOption, EditorAction, FloatingActionGroupComponent, LanguageSelectorComponent } from '@app/shared';
+import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
 
 const SPELLCHECK_LANGUAGE_STORAGE_KEY = 'writer.story-editor.spellcheck-language';
 const DEFAULT_SPELLCHECK_LANGUAGE = 'de-DE';
@@ -34,29 +22,51 @@ function readSpellcheckLanguage(): string {
   }
 }
 
+type ActiveView = 'editor' | 'chapter-planer';
+
+
+
 @Component({
   selector: 'app-story-editor',
-  imports: [
-    MatMiniFabButton,
-    MatIcon,
-    MatTooltip,
-    MatFormField,
-    MatLabel,
-    MatOption,
-    MatSelect,
-    FormsModule,
-  ],
+  imports: [MatMiniFabButton, MatIcon, MatTooltip, MatButtonToggleGroup, MatButtonToggle, FormsModule, FloatingActionGroupComponent, LanguageSelectorComponent],
   templateUrl: './story-editor.html',
   styleUrl: './story-editor.scss',
 })
 export class StoryEditor implements OnInit {
   private readonly editorMount = viewChild<ElementRef<HTMLDivElement>>('editorMount');
+
   private ctx = inject(ProjectContextService);
   private aiAssistantWorkspace = inject(AiAssistantWorkspaceService);
   private sideBarToggleService = inject(SideBarToggleService);
   private readonly destroyRef = inject(DestroyRef);
 
-  isRawMarkdown = signal(false);
+  protected readonly editorActions = computed<readonly EditorAction[]>(() => [
+    {
+      id: 'markdown',
+      icon: this.isRawMarkdown() ? 'edit_note' : 'code',
+      label: this.isRawMarkdown() ? 'Zur Editoransicht wechseln' : 'Zur Markdown-Ansicht wechseln',
+      onClick: () => this.toggleEditorMode(),
+    },
+    {
+      id: 'history',
+      icon: 'history',
+      label: 'Änderungen anzeigen',
+      disabled: true,
+      onClick: () => {},
+    },
+    {
+      id: 'zen',
+      icon: this.isZenMode() ? 'fullscreen_exit' : 'fullscreen',
+      label: this.isZenMode() ? 'Zen Modus verlassen' : 'Zum Zen Modus wechseln',
+      disabled: true,
+      onClick: () => this.toggleZenMode(),
+    },
+  ]);
+
+  isRawMarkdown = signal(true);
+  isZenMode = signal(false);
+  activeView = signal<ActiveView>('editor');
+  selectedLanguage = signal<LanguageOption>({ code: 'de-DE', label: 'Deutsch' });
   chapter = this.ctx.book.chapter.current;
   title = linkedSignal(() => this.chapter()?.title);
   markdown = linkedSignal(() => this.chapter()?.markdownContent ?? '');
@@ -119,13 +129,17 @@ export class StoryEditor implements OnInit {
       }
     });
   }
-  
+
   ngOnInit(): void {
     this.sideBarToggleService.toggleSideBar('left', 'books', true);
   }
 
   toggleEditorMode() {
     this.isRawMarkdown.update((current) => !current);
+  }
+
+  toggleZenMode() {
+    this.isZenMode.update((current) => !current);
   }
 
   updateSpellcheckLanguage(event: MatSelectChange): void {
