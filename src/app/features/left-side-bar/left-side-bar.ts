@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { SideBarToggleService } from '@app/core/services';
 import { BookOverview } from './book-overview';
 import { CharacterOverview } from './character-overview';
-import { SearchComponent } from './search/search.component';
+import { SearchComponent } from './search';
 
 @Component({
   selector: 'app-left-side-bar',

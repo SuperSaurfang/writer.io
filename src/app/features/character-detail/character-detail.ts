@@ -8,7 +8,7 @@ import { ProjectContextService } from '@app/core/services';
 import { DetailSectionComponent, FloatingActionGroupComponent } from '@app/shared';
 import { Character, CharacterCustomField, CharacterCustomFieldType, CustomFieldFormValue } from '@app/core/models';
 import { MatDivider } from '@angular/material/divider';
-import { CharacterCustomFieldsComponent } from './character-custom-fields/character-custom-fields.component';
+import { CharacterCustomFieldsComponent } from './character-custom-fields';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatDialog } from '@angular/material/dialog';
 import { CreateCustomFieldDialog, CreateCustomFieldDialogResult } from '@app/dialogs';
