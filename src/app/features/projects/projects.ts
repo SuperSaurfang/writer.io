@@ -14,9 +14,7 @@ import {
   ProjectManagerService,
 } from '@app/core/services';
 import type { Book, Project } from '@app/core/models';
-import { ConfirmDeleteDialog } from '@app/shared';
-import type { ConfirmDeleteDialogData } from '@app/shared';
-import { UpsertProjectDialog, UpsertBookDialog } from '@app/dialogs';
+import { UpsertProjectDialog, UpsertBookDialog, ConfirmDeleteDialog, ConfirmDeleteDialogData } from '@app/dialogs';
 
 @Component({
   selector: 'app-projects',

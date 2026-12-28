@@ -5,7 +5,7 @@ import {
   MatDialogRef,
   MatDialogTitle,
 } from '@angular/material/dialog';
-import { DialogActions } from './dialog-actions';
+import { DialogActions } from '../../shared/dialogs-actions/dialog-actions';
 
 export type DeletableItemType =
   | 'Projekt'

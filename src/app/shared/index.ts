@@ -1,13 +1,14 @@
+/**
+ * Custom fields are a submodule these are common shared components
+ */
 export * from './resize';
-export * from './resize-control/resize-control.component';
-export * from './dialogs/dialog-actions';
-export * from './dialogs/dialog-error';
-export * from './dialogs/confirm-delete-dialog';
-export * from './side-bar-header/side-bar-header.component';
-export * from './user/user.component';
-export * from './quick-note/quick-note.component';
-export * from './breadcumbs/breadcumbs.component';
-export * from './project-selector/project-selector.component';
-export * from './book-selector/book-selector.component';
-export * from './detail-section/detail-section.component';
+export * from './resize-control';
+export * from './dialogs-actions';
+export * from './side-bar-header';
+export * from './user';
+export * from './quick-note';
+export * from './breadcumbs';
+export * from './project-selector';
+export * from './book-selector';
+export * from './detail-section';
 export * from './floating-action-group';

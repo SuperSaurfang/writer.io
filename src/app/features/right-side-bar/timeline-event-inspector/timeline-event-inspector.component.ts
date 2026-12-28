@@ -7,10 +7,9 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatOption } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
-import { ConfirmDeleteDialog } from '@app/shared';
-import type { ConfirmDeleteDialogData } from '@app/shared';
 import type { TimelineEventRequest, TimelineStoryPosition } from '@app/core/models';
 import { TimelineWorkspaceService } from '@app/core/services/timeline-workspace';
+import { ConfirmDeleteDialog, ConfirmDeleteDialogData } from '@app/dialogs';
 
 const STORY_POSITIONS: readonly { value: TimelineStoryPosition; label: string }[] = [
   { value: 'beforeStory', label: 'Vor der Story' },

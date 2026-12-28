@@ -27,14 +27,11 @@
         <mat-error>{{error.message}}</mat-error>
       }
     </mat-form-field>
-
-    <app-dialog-error [message]="error()" />
   </mat-dialog-content>
 
   <app-dialog-actions
     [primaryLabel]="isEditing ? 'Änderungen speichern' : 'Projekt erstellen'"
     [pendingLabel]="isEditing ? 'Wird gespeichert …' : 'Wird erstellt …'"
-    [isBusy]="isSaving()"
     [isDisabled]="projectForm().invalid()"
     (confirm)="save()"
     (cancel)="cancel()"

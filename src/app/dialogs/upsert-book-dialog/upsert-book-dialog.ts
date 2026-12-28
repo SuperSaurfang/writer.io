@@ -10,7 +10,7 @@ import {
 import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import type { Book, BookRequest } from '@app/core/models';
-import { DialogActions, DialogError } from '@app/shared';
+import { DialogActions } from '@app/shared';
 import { form, maxLength, pattern, required, FormField } from '@angular/forms/signals';
 
 export interface UpsertBookDialogData {
@@ -31,7 +31,6 @@ export interface UpsertBookDialogData {
     MatButton,
     ReactiveFormsModule,
     DialogActions,
-    DialogError,
     FormField
 ],
   templateUrl: './upsert-book-dialog.html',
@@ -45,7 +44,7 @@ export class UpsertBookDialog {
     coverImage: this.data.book?.coverImage ?? '',
     description: this.data.book?.description ?? ''
   });
-  protected readonly error = signal<string | null>(null);
+
   bookForm = form(this.bookFormModel, (schemaPath) => {
     required(schemaPath.title, {message: 'Bitte gib einen Buchtitel ein'})
     pattern(schemaPath.title, /\S/, {message: 'Bitte gib einen Buchtitel ein'})
@@ -61,7 +60,7 @@ export class UpsertBookDialog {
 
     const file = input.files[0];
     if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
-      this.error.set('Bitte wähle ein Bild mit höchstens 5 MB.');
+      //this.error.set('Bitte wähle ein Bild mit höchstens 5 MB.');
       return;
     }
 

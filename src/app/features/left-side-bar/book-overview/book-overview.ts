@@ -8,15 +8,16 @@ import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/m
 import { Router } from '@angular/router';
 import { ProjectContextService } from '@app/core/services';
 import type { BookRequest, ChapterRequest, ChapterSummary } from '@app/core/models';
-import { ConfirmDeleteDialog, SideBarHeaderComponent } from '@app/shared';
-import type { ConfirmDeleteDialogData } from '@app/shared';
+import { SideBarHeaderComponent } from '@app/shared';
 import {
   UpsertBookDialog,
   UpsertChapterDialog,
   BookExportDialog,
-  UpsertChapterDialogData as UpsertChapterDialogData,
+  UpsertChapterDialogData,
   BookExportDialogData,
   UpsertBookDialogData,
+  ConfirmDeleteDialog,
+  ConfirmDeleteDialogData
 } from '@app/dialogs';
 import { MatListItem, MatNavList } from '@angular/material/list';
 

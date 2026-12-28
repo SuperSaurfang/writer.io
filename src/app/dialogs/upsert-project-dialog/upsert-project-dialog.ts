@@ -10,7 +10,7 @@ import {
 import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import type { Project } from '@app/core/models';
-import { DialogActions, DialogError } from '@app/shared';
+import { DialogActions } from '@app/shared';
 
 type ProjectFormModel = {
   projectName: string;
@@ -30,7 +30,6 @@ type ProjectFormModel = {
     MatLabel,
     ReactiveFormsModule,
     DialogActions,
-    DialogError,
     FormField,
   ],
   templateUrl: './upsert-project-dialog.html',
@@ -44,8 +43,6 @@ export class UpsertProjectDialog {
     genre: this.project?.genre ?? '',
   });
 
-  protected readonly isSaving = signal(false);
-  protected readonly error = signal<string | null>(null);
   projectForm = form<ProjectFormModel>(this.formModel, (schemaPath) => {
     (required(schemaPath.projectName, { message: 'Bitte gib einen Projektnamen ein.' }),
       maxLength(schemaPath.projectName, 200, {
@@ -64,11 +61,10 @@ export class UpsertProjectDialog {
   }
 
   protected save(): void {
-    if (this.projectForm().invalid() || this.isSaving()) {
+    if (this.projectForm().invalid()) {
       this.projectForm().markAsTouched();
       return;
     }
-    this.error.set(null);
 
     this.dialogRef.close({
       id: this.project?.id ?? '',
