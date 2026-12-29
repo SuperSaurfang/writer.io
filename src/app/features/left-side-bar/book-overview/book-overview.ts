@@ -1,14 +1,14 @@
 import { Component, inject } from '@angular/core';
-import { CdkDrag, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import type { CdkDragDrop } from '@angular/cdk/drag-drop';
-import { MatIconButton } from '@angular/material/button';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { Router } from '@angular/router';
 import { ProjectContextService } from '@app/core/services';
 import type { BookRequest, ChapterRequest, ChapterSummary } from '@app/core/models';
-import { SideBarHeaderComponent } from '@app/shared';
+import { SideBarHeaderComponent, SideBarListComponent, SideBarListItemComponent } from '@app/shared';
 import {
   UpsertBookDialog,
   UpsertChapterDialog,
@@ -19,23 +19,24 @@ import {
   ConfirmDeleteDialog,
   ConfirmDeleteDialogData
 } from '@app/dialogs';
-import { MatListItem, MatNavList } from '@angular/material/list';
 
 @Component({
   selector: 'app-book-overview',
   imports: [
     CdkDrag,
     CdkDropList,
+    CdkDragHandle,
     MatIcon,
+    MatButton,
     MatIconButton,
     MatMenu,
     MatMenuTrigger,
     MatMenuContent,
     MatMenuItem,
-    MatNavList,
-    MatListItem,
     SideBarHeaderComponent,
-  ],
+    SideBarListComponent,
+    SideBarListItemComponent
+],
   templateUrl: './book-overview.html',
   styleUrl: './book-overview.scss',
 })

@@ -3,33 +3,26 @@
   <mat-icon actionIcon aria-hidden="true">more_vert</mat-icon>
 </app-side-bar-header>
 
-<mat-nav-list cdkDropList (cdkDropListDropped)="onDrop($event)">
+<app-side-bar-list cdkDropList (cdkDropListDropped)="onDrop($event)">
   @for (chapter of ctx.book.current()?.chapters; track chapter.id) {
-    <a
-      class="chapter-list-item"
-      mat-list-item
-      cdkDrag
-      [activated]="chapter.id === ctx.book.chapter.current()?.id"
-      (click)="selectChapter(chapter.id)">
-      
-      <mat-icon class="chapter-drag-indicator" matListItemIcon cdkDragHandle>drag_indicator</mat-icon>
-      
-      <span matListItemTitle>{{ chapter.title }}</span>
+    <app-side-bar-list-item cdkDrag>
+      <span listPrefix class="chapter-icon-swap">
+        <mat-icon class="icon-default" aria-hidden="true">description</mat-icon>
+        <mat-icon class="icon-drag" cdkDragHandle aria-hidden="true">drag_indicator</mat-icon>
+      </span>
 
-      <button
-        class="chapter-menu-trigger"
-        mat-icon-button
-        matListItemMeta
-        [matMenuTriggerFor]="chapterActionsMenu"
-        [matMenuTriggerData]="{ chapter: chapter }"
-        (click)="$event.stopPropagation();">
+      <a listContent class="chapter-list-item" matButton="text" (click)="selectChapter(chapter.id)">
+        <span matListItemTitle>{{ chapter.title }}</span>
+      </a>
+
+      <button class="chapter-menu-trigger" mat-icon-button listAction [matMenuTriggerFor]="chapterActionsMenu" [matMenuTriggerData]="{ chapter: chapter }" (click)="$event.stopPropagation()">
         <mat-icon>more_vert</mat-icon>
       </button>
-    </a>
-  } @empty {
-    <p class="empty-hint">Noch keine Kapitel vorhanden.</p>
+    </app-side-bar-list-item>
   }
-</mat-nav-list>
+
+  <p class="listEmpty">Noch keine Kapitel vorhanden.</p>
+</app-side-bar-list>
 
 <mat-menu #bookActionsMenu="matMenu">
   <ng-template matMenuContent>

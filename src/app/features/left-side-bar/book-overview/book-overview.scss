@@ -5,26 +5,47 @@
   padding: 1rem;
 
   .chapter-list-item {
+    display: flex;
     align-items: center;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
 
-    .chapter-drag-indicator,
-    .chapter-menu-trigger {
+  .chapter-icon-swap {
+    display: inline-grid;
+    place-items: center;
+
+    mat-icon {
+      grid-area: 1 / 1;
+      transition: opacity 150ms ease;
+    }
+
+    .icon-default {
+      opacity: 1;
+      pointer-events: none; // Klicks gehen direkt durch zum Drag-Handle darunter
+    }
+
+    .icon-drag {
+      opacity: 0;
+      cursor: grab;
+      touch-action: none;
+
+      &:active {
+        cursor: grabbing;
+      }
+    }
+  }
+
+  app-side-bar-list-item:hover .chapter-icon-swap {
+    .icon-default {
       opacity: 0;
     }
 
-    &:focus,
-    &:has(.chapter-menu-trigger[aria-expanded='true']),
-    &:hover {
-      .chapter-drag-indicator,
-      .chapter-menu-trigger {
-        opacity: 1;
-      }
-
-      @include mat.list-overrides(
-        (
-          list-item-container-color: color-mix(in srgb, var(--mat-sys-on-surface) 8%, transparent),
-        )
-      );
+    .icon-drag {
+      opacity: 1;
     }
   }
 }
