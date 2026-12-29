@@ -13,3 +13,4 @@ export * from './book-selector';
 export * from './detail-section';
 export * from './floating-action-group';
 export * from './language-selector';
+export * from './side-bar-list';

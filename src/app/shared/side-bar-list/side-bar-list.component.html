@@ -1,0 +1,9 @@
+<ul class="side-bar-list">
+  <ng-content select="app-side-bar-list-item"></ng-content>
+</ul>
+
+@if (items().length === 0) {
+  <div class="sidebar-message">
+    <ng-content select="[listEmpty]">Keine Einträge vorhanden.</ng-content>
+  </div>
+}

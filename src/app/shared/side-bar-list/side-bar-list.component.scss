@@ -1,0 +1,25 @@
+:host {
+  .side-bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .side-bar-list:empty {
+    display: none;
+  }
+
+  .side-bar-list-item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .sidebar-message {
+    color: var(--mat-sys-on-surface-variant);
+  }
+}

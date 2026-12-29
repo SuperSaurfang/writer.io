@@ -5,12 +5,12 @@ import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { ProjectContextService } from '@app/core/services';
 import type { Character, CharacterRequest } from '@app/core/models';
-import { SideBarHeaderComponent } from '@app/shared';
+import { SideBarHeaderComponent, SideBarListComponent, SideBarListItemComponent } from '@app/shared';
 import { CreateCharacterDialog, ConfirmDeleteDialog, ConfirmDeleteDialogData } from '@app/dialogs';
 
 @Component({
   selector: 'app-character-overview',
-  imports: [MatButton, MatIcon, MatIconButton, RouterLink, SideBarHeaderComponent],
+  imports: [MatButton, MatIcon, MatIconButton, RouterLink, SideBarHeaderComponent, SideBarListComponent, SideBarListItemComponent],
   templateUrl: './character-overview.html',
   styleUrl: './character-overview.scss',
 })

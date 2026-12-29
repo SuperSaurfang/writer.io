@@ -1,0 +1,38 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+
+  .side-bar-list-content {
+    flex: 1;
+  }
+
+  .side-bar-list-prefix,
+  .side-bar-list-action {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .side-bar-list-prefix:empty,
+  .side-bar-list-action:empty {
+    display: none;
+  }
+
+  .side-bar-list-action {
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 120ms ease,
+      transform 120ms ease;
+    transform: translateX(0.25rem);
+  }
+
+  &:hover .side-bar-list-action,
+  .side-bar-list-action:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+}
