@@ -2,6 +2,51 @@
   <mat-icon>add_notes</mat-icon>
 </button>
 
-<mat-menu #quickNoteMenu="matMenu">
-  <p>Quick Note Menu</p>
+<mat-menu #quickNoteMenu="matMenu" xPosition="before" class="quick-note-menu">
+  <div cdkTrapFocus class="note-container" (click)="$event.stopPropagation()" (keydown.tab)="$event.stopPropagation()">
+    <div class="note-header">
+      <h4>
+        <mat-icon>sticky_note_2</mat-icon>
+        <span>Schnelle Notiz erstellen</span>
+      </h4>
+      <button matIconButton (click)="onMenuClose()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <mat-divider>/</mat-divider>
+    <div class="note-content">
+      <mat-chip-listbox [value]="noteForm.type().value()" (change)="onTypeChange($event)" hideSingleSelectionIndicator>
+        @for (noteType of noteTypes(); track $index) {
+          <mat-chip-option [value]="noteType.value">{{ noteType.label }}</mat-chip-option>
+        }
+      </mat-chip-listbox>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Titel</mat-label>
+        <input matInput [formField]="noteForm.title" />
+        @for (error of noteForm.title().errors(); track error) {
+          <mat-error>{{error.message}}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Text</mat-label>
+        <textarea matInput [formField]="noteForm.text" ></textarea>
+        @for (error of noteForm.text().errors(); track error) {
+          <mat-error>{{error.message}}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-chip-listbox [value]="noteForm.context().value()" (change)="onContextChange($event)" aria-label="Chip examples">
+        <mat-chip-option selected>
+          <mat-icon matChipLeadingIcon>link</mat-icon>
+          {{ currentContext() }}
+        </mat-chip-option>
+      </mat-chip-listbox>
+    </div>
+    <mat-divider></mat-divider>
+    <div class="note-actions">
+      <button (click)="onSave()" matButton="filled" class="note-action-button">Speichern</button>
+    </div>
+  </div>
 </mat-menu>

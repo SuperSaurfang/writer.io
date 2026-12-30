@@ -101,3 +101,12 @@ body {
   justify-content: space-between;
   width: 100%;
 }
+
+.quick-note-menu.mat-mdc-menu-panel {
+  max-width: none;
+  width: 380px;
+
+  @include mat.menu-overrides((
+    container-shape: var(--mat-sys-corner-medium)
+  ));
+}

@@ -1,0 +1,28 @@
+.note-container {
+  padding: 8px 16px;
+}
+
+.note-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  h4 {
+    display: flex;
+    align-items: center;
+    margin-top: 0;
+  }
+}
+
+.note-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.note-actions {
+    display: flex;
+
+    .note-action-button {
+        margin-left: auto;
+    }
+}
